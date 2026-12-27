@@ -1594,7 +1594,8 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
                             progress = { stats.overallProgress },
                             modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
                             color = accent,
-                            trackColor = Ink.copy(alpha = 0.45f)
+                            trackColor = Ink.copy(alpha = 0.45f),
+                            drawStopIndicator = {}
                         )
                         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             Surface(
@@ -1723,7 +1724,8 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
                                 .height(4.dp)
                                 .clip(CircleShape),
                             color = characterAccent,
-                            trackColor = Ink.copy(alpha = 0.5f)
+                            trackColor = Ink.copy(alpha = 0.5f),
+                            drawStopIndicator = {}
                         )
                     }
                 }
@@ -1774,7 +1776,37 @@ private fun GalleryPreview(character: Character, progress: Progress, initialInde
         character.stages.indices.filter { it < progress.completed }
     }
     if (unlocked.isEmpty()) {
-        Text("Этот этап ещё не открыт")
+        Box(
+            modifier = Modifier.fillMaxSize().padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = Panel,
+                border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.35f))
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    GalleryLockIcon(modifier = Modifier.size(36.dp))
+                    Text(
+                        "Этот этап ещё не открыт",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Paper,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        "Откройте хотя бы один этап героини в игре, чтобы просматривать арты.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Muted,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
         return
     }
     val n = unlocked.size
