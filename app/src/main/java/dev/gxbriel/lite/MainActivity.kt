@@ -1486,7 +1486,7 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
 
     val cardRequestSize = with(density) {
         val horizontalPadding = 32.dp
-        val spacing = (10 * (columnCount - 1)).dp
+        val spacing = (12 * (columnCount - 1)).dp
         val cardWidth = ((screenWidthDp.dp - horizontalPadding - spacing) / columnCount)
             .coerceAtLeast(80.dp)
             .roundToPx()
@@ -1525,7 +1525,7 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
         columns = GridCells.Fixed(columnCount),
         state = gridState,
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -1536,86 +1536,101 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     "Галерея героинь",
-                    fontSize = 28.sp,
+                    fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = Panel,
                     border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                "Всего: ${stats.total}  •  Завершено: ${stats.completed}",
-                                color = Paper,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Box {
-                                Surface(
-                                    onClick = { sortMenuExpanded = true },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = Ink.copy(alpha = 0.6f),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.4f))
+                            listOf(
+                                "Всего" to stats.total.toString(),
+                                "Готово" to stats.completed.toString(),
+                                "В игре" to stats.inProgress.toString(),
+                                "Новые" to stats.notStarted.toString()
+                            ).forEach { (label, value) ->
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .background(Ink.copy(alpha = 0.38f), RoundedCornerShape(12.dp))
+                                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(
-                                        sortMode.label,
+                                        value,
                                         color = Paper,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
                                     )
-                                }
-                                DropdownMenu(
-                                    expanded = sortMenuExpanded,
-                                    onDismissRequest = { sortMenuExpanded = false }
-                                ) {
-                                    GallerySortMode.entries.forEach { mode ->
-                                        DropdownMenuItem(
-                                            text = { Text(mode.label) },
-                                            onClick = {
-                                                sortMode = mode
-                                                sortMenuExpanded = false
-                                                galleryPrefs.edit().putString("gallery_sort_mode", mode.key).apply()
-                                            }
-                                        )
-                                    }
+                                    Text(
+                                        label,
+                                        color = Muted,
+                                        fontSize = 10.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                         }
-                        Text(
-                            "В процессе: ${stats.inProgress}  •  Не начато: ${stats.notStarted}",
-                            color = Muted,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
                         LinearProgressIndicator(
                             progress = { stats.overallProgress },
                             modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
                             color = accent,
                             trackColor = Ink.copy(alpha = 0.45f)
                         )
+                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Surface(
+                                onClick = { sortMenuExpanded = true },
+                                shape = RoundedCornerShape(12.dp),
+                                color = Ink.copy(alpha = 0.55f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.38f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    "Сортировка: ${sortMode.label}",
+                                    color = Paper,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = sortMenuExpanded,
+                                onDismissRequest = { sortMenuExpanded = false }
+                            ) {
+                                GallerySortMode.entries.forEach { mode ->
+                                    DropdownMenuItem(
+                                        text = { Text(mode.label) },
+                                        onClick = {
+                                            sortMode = mode
+                                            sortMenuExpanded = false
+                                            galleryPrefs.edit().putString("gallery_sort_mode", mode.key).apply()
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1662,18 +1677,14 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
                             ))
                     )
                     Box(
-                        Modifier.align(Alignment.TopEnd).padding(8.dp)
-                            .background(Ink.copy(alpha = 0.76f), CircleShape)
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                        Modifier.align(Alignment.TopEnd).padding(6.dp)
+                            .background(Ink.copy(alpha = 0.72f), CircleShape)
+                            .padding(horizontal = 7.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            status.label,
-                            color = when (status) {
-                                GalleryHeroineStatus.COMPLETED -> characterAccent
-                                GalleryHeroineStatus.IN_PROGRESS -> Paper
-                                GalleryHeroineStatus.NOT_STARTED -> Muted
-                            },
-                            fontSize = 10.sp,
+                            "${progress.completed.coerceAtMost(stageCount)}/$stageCount",
+                            color = Paper,
+                            fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
@@ -1693,28 +1704,27 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "${progress.completed.coerceAtMost(stageCount)}/$stageCount",
-                                color = Muted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            LinearProgressIndicator(
-                                progress = { totalFraction },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(start = 8.dp)
-                                    .height(4.dp)
-                                    .clip(CircleShape),
-                                color = characterAccent,
-                                trackColor = Ink.copy(alpha = 0.5f)
-                            )
-                        }
+                        Text(
+                            status.label,
+                            color = when (status) {
+                                GalleryHeroineStatus.COMPLETED -> characterAccent
+                                GalleryHeroineStatus.IN_PROGRESS -> Paper.copy(alpha = 0.85f)
+                                GalleryHeroineStatus.NOT_STARTED -> Muted
+                            },
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        LinearProgressIndicator(
+                            progress = { totalFraction },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                                .clip(CircleShape),
+                            color = characterAccent,
+                            trackColor = Ink.copy(alpha = 0.5f)
+                        )
                     }
                 }
             }
