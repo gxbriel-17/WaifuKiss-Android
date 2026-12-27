@@ -66,7 +66,7 @@ data class MonetizationConfig(
     val interstitialCooldownSeconds: Int = 180,
     val newGameGracePeriodSeconds: Int = 180,
     val postRewardedInterstitialCooldownSeconds: Int = 120,
-    val adsEnabled: Boolean = true,
+    val adsEnabled: Boolean = !BuildConfig.BENCHMARK_TRACE,
     val isDebugBuild: Boolean = BuildConfig.DEBUG || BuildConfig.USE_YANDEX_DEMO_ADS,
     val adUnits: AdUnitIds = AdUnitIds(),
     val appMetricaApiKey: String = "84fdad59-1244-4169-8b84-f637388e1b43"
@@ -128,7 +128,7 @@ object SdkBridge {
             AppMetrica.activate(appContext, metricaConfig)
             analyticsEnabled = true
         }
-        YandexAds.initialize(appContext) { onAdsInitialized() }
+        if (config.adsEnabled) YandexAds.initialize(appContext) { onAdsInitialized() }
     }
 
     fun track(event: String, params: Map<String, Any> = emptyMap()) {

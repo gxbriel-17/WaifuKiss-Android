@@ -75,19 +75,26 @@ class GalleryScrollBenchmark {
 }
 
 @RunWith(AndroidJUnit4::class)
-class ArtworkBlurBenchmark {
+class TapAcceptanceBenchmark {
     @get:Rule val benchmarkRule = MacrobenchmarkRule()
 
-    // A focused frame-timing check. Input injection alone does not verify game acceptance.
-    @Test fun blurDuringTapping() = benchmarkRule.measureRepeated(
+    @Test fun sustained() = measure(6, 30_000)
+    @Test fun fastSustained() = measure(8, 30_000)
+    @Test fun intensive() = measure(10, 10_000)
+
+    private fun measure(tps: Int, durationMs: Int) = benchmarkRule.measureRepeated(
         packageName = targetAppId,
         metrics = listOf(FrameTimingMetric()),
-        iterations = 1,
+        iterations = 5,
         startupMode = StartupMode.WARM,
         compilationMode = CompilationMode.Partial(),
         setupBlock = {
             check(targetAppId.endsWith(".benchmark"))
-            device.executeShellCommand("am force-stop $targetAppId")
+            // Reset only the isolated test app, then seed the same real 400 HP stage.
+            device.executeShellCommand("pm clear $targetAppId")
+            device.executeShellCommand(
+                "am start -W -n $targetAppId/dev.gxbriel.lite.BenchmarkSeedActivity"
+            )
             pressHome()
             startActivityAndWait()
             val play = By.text(java.util.regex.Pattern.compile("Играть|Продолжить"))
@@ -95,23 +102,35 @@ class ArtworkBlurBenchmark {
             check(device.wait(Until.hasObject(By.text(GAME_TAP_HINT)), STARTUP_TIMEOUT_MS))
         }
     ) {
-        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val automation = instrumentation.uiAutomation
         val x = device.displayWidth / 2f
         val y = device.displayHeight * 0.42f
+        val count = tps * durationMs / 1000
         val start = android.os.SystemClock.uptimeMillis()
-        repeat(80) { index ->
-            val wait = start + index * 125L - android.os.SystemClock.uptimeMillis()
+        var first = 0L
+        var last = 0L
+        repeat(count) { index ->
+            val due = start + index * 1000L / tps
+            val wait = due - android.os.SystemClock.uptimeMillis()
             if (wait > 0) android.os.SystemClock.sleep(wait)
             val now = android.os.SystemClock.uptimeMillis()
             val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, y, 0)
             val up = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_UP, x, y, 0)
             try {
+                if (index == 0) first = now
+                last = now
                 check(automation.injectInputEvent(down, false))
-                check(automation.injectInputEvent(up, false))
+                check(automation.injectInputEvent(up, index == count - 1))
             } finally {
                 down.recycle()
                 up.recycle()
             }
         }
+        val rate = (count - 1) * 1000.0 / (last - first).coerceAtLeast(1)
+        instrumentation.sendStatus(0, android.os.Bundle().apply {
+            putString("tapDriver", "target=$tps sent=$count actualTps=$rate durationMs=$durationMs")
+        })
+        // Game acceptance and changes are counted from the app trace sections.
     }
 }

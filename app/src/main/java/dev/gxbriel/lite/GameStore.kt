@@ -288,6 +288,10 @@ class GameStore(context: Context, private val catalog: Catalog) {
         if (!canAdvance) {
             return TapCalculationResult(0, 0, 0)
         }
+        if (BuildConfig.BENCHMARK_TRACE) {
+            android.os.Trace.beginSection("WaifuTapAccepted")
+            android.os.Trace.endSection()
+        }
         val nowNs = System.nanoTime()
         comboEngine.registerTap(nowNs)
         updateComboVisualState(nowNs)
@@ -300,6 +304,10 @@ class GameStore(context: Context, private val catalog: Catalog) {
         )
         val next = if (tapCalc.totalMilliHp > 0) old.advanceMilli(character.stages, tapCalc.totalMilliHp.toLong()) else old
         if (old != next) {
+            if (BuildConfig.BENCHMARK_TRACE) {
+                android.os.Trace.beginSection("WaifuTapChanged")
+                android.os.Trace.endSection()
+            }
             state[character.id] = next
             dirty.add(character.id)
             if (old.completed != next.completed || old.awaitingNext != next.awaitingNext) {
