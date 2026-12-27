@@ -58,6 +58,7 @@ class BoostManager(
         if (!canAdvanceProgress) {
             return TapCalculationResult(0, 0, 0)
         }
+        val previousState = state
         val wasTapPower = state.isTapPowerActive
         val wasOverdrive = state.isOverdriveActive
 
@@ -76,7 +77,7 @@ class BoostManager(
         if (wasOverdrive && !state.isOverdriveActive) {
             MonetizationAnalytics.overdriveCompleted()
         }
-        onStateChanged(state)
+        if (next != previousState) onStateChanged(next)
         return result
     }
 

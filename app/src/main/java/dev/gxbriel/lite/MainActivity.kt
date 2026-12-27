@@ -34,6 +34,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -119,6 +120,7 @@ class MainActivity : ComponentActivity() {
     private var sessionJankFrames = 0L
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        FogNoiseCache.prewarm()
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -1316,9 +1318,9 @@ internal fun GameScreen(character: Character, p: Progress, accent: Color, store:
                 stageReady && !initiallyAwaiting,
                 Modifier.fillMaxSize()
             ) {
+                store.tap(character)
                 if (store.haptics) hapticEngine.tap(store.comboMultiplier)
                 if (store.sounds) sfx.playTap()
-                store.tap(character)
             }
             LiquidComboIndicator(
                 visualState = store.comboVisualState,
@@ -2302,6 +2304,11 @@ private fun PrimaryButton(
     }
 }
 
+internal fun artworkBlurFraction(progress: Float): Float {
+    val t = ((progress.coerceIn(0f, 1f) - 0.55f) / 0.45f).coerceIn(0f, 1f)
+    return 1f - t * t * (3f - 2f * t)
+}
+
 @Composable
 private fun Artwork(character: Character, index: Int, modifier: Modifier = Modifier,
                     saturation: Float = 1f, revealProgress: State<Float>? = null,
@@ -2323,16 +2330,22 @@ private fun Artwork(character: Character, index: Int, modifier: Modifier = Modif
         ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation.coerceIn(0f, 1f)) })
     }
     val artworkModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && revealProgress != null) {
+        val density = LocalDensity.current
+        val initialRadius = with(density) { 5.dp.toPx() }
+        val initialBlur = remember(initialRadius) { BlurEffect(initialRadius, initialRadius, TileMode.Decal) }
+        // The radius is constant while fog is visible. Avoid invalidating the
+        // artwork layer on every animation frame in that interval.
+        val blurFraction = remember(revealProgress) {
+            androidx.compose.runtime.derivedStateOf { artworkBlurFraction(revealProgress.value) }
+        }
         modifier.graphicsLayer {
-            // Blur the opaque source image on the GPU only where the spatial fog mask
-            // has begun to uncover it; the PNG alpha channel remains untouched.
-            val p = revealProgress.value.coerceIn(0f, 1f)
-            val fadeT = ((p - 0.55f) / 0.45f).coerceIn(0f, 1f)
-            val blurFade = fadeT * fadeT * (3f - 2f * fadeT)
-            // Keep the revealed art soft while clouds remain, then sharpen it
-            // continuously from 55% HP to full clarity at 100%.
-            val radius = 5.dp.toPx() * (1f - blurFade)
-            renderEffect = if (radius > 0.25f) BlurEffect(radius, radius, TileMode.Decal) else null
+            val fraction = blurFraction.value
+            val radius = initialRadius * fraction
+            renderEffect = when {
+                fraction == 1f -> initialBlur
+                radius > 0.25f -> BlurEffect(radius, radius, TileMode.Decal)
+                else -> null
+            }
         }
     } else {
         modifier
@@ -2388,6 +2401,7 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
     val pressed by interaction.collectIsPressedAsState()
     val scope = rememberCoroutineScope()
     val tapZoom = remember { Animatable(1f) }
+    val zoomJob = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
     val artworkBaseScale = 1.05f
     var artSize by remember { mutableStateOf(IntSize.Zero) }
     // Non-snapshot holder: tracking the pointer itself does not invalidate composition.
@@ -2405,10 +2419,10 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
         val ny = ((p.y / artSize.height) - 0.5f) * 2f
         Offset(-ny * 3.5f, nx * 3.5f)
     } else Offset.Zero
-    val tiltX by animateFloatAsState(tiltTarget.x,
+    val tiltXState = animateFloatAsState(tiltTarget.x,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
         label = "tiltX")
-    val tiltY by animateFloatAsState(tiltTarget.y,
+    val tiltYState = animateFloatAsState(tiltTarget.y,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
         label = "tiltY")
     val bursts = remember(character.id, index) { mutableListOf<Burst>() }
@@ -2464,7 +2478,8 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
             }
             touch[0] = null
             if (!reducedEffects) {
-                scope.launch {
+                zoomJob[0]?.cancel()
+                zoomJob[0] = scope.launch {
                     tapZoom.snapTo(1.03f)
                     tapZoom.animateTo(
                         targetValue = 1f,
@@ -2495,8 +2510,8 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                     scaleX = artworkBaseScale * tapZoom.value
                     scaleY = artworkBaseScale * tapZoom.value
                     transformOrigin = zoomOrigin
-                    rotationX = tiltX
-                    rotationY = tiltY
+                    rotationX = tiltXState.value
+                    rotationY = tiltYState.value
                     cameraDistance = 14f * density
                 }) {
                 stage -> Artwork(
@@ -2510,45 +2525,66 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                 )
             }
         }
-        if (hasActiveBursts) Canvas(Modifier.matchParentSize()) {
-            val time = now.longValue
-            for (burst in bursts) {
-                val duration = if (burst.isCelebration) 1_050_000_000f else 520_000_000f
-                val t = ((time - burst.born) / duration).coerceIn(0f, 1f)
-                val alpha = (1f - t) * 0.85f
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        listOf(accent.copy(alpha = alpha * 0.45f), Color.Transparent),
-                        center = burst.point,
-                        radius = (26f + 32f * t).dp.toPx()
-                    ),
-                    radius = (26f + 32f * t).dp.toPx(),
-                    center = burst.point
-                )
-                drawCircle(accent.copy(alpha = alpha * 0.7f),
-                    radius = (12f + 64f * t).dp.toPx(), center = burst.point,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.4.dp.toPx()))
-                drawCircle(Paper.copy(alpha = alpha * 0.5f),
-                    radius = (6f + 42f * t).dp.toPx(), center = burst.point,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx()))
-                val count = if (burst.isCelebration) 10 else 4
-                val step = if (burst.isCelebration) 36f else 40f
-                val startAngle = if (burst.isCelebration) 0f else -150f
-                repeat(count) { i ->
-                    val angle = (startAngle + i * step) * Math.PI.toFloat() / 180f
-                    val maxDist = if (burst.isCelebration) 96f else 54f
-                    val distance = (12f + maxDist * t).dp.toPx()
-                    val x = burst.point.x + cos(angle) * distance
-                    val y = burst.point.y + sin(angle) * distance - 15.dp.toPx() * t
-                    val s = (5f + 2f * (1f - t)).dp.toPx()
-                    heart.apply {
-                        reset()
-                        moveTo(x, y + s)
-                        cubicTo(x - s * 2, y - s * 0.5f, x - s * 0.8f, y - s * 1.7f, x, y - s * 0.35f)
-                        cubicTo(x + s * 0.8f, y - s * 1.7f, x + s * 2, y - s * 0.5f, x, y + s)
-                        close()
+        if (hasActiveBursts) {
+            val heartBitmap = remember {
+                val sizePx = 48
+                val bmp = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
+                val c = android.graphics.Canvas(bmp)
+                val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    style = android.graphics.Paint.Style.FILL
+                }
+                val cx = sizePx / 2f
+                val cy = sizePx / 2f
+                val s = sizePx * 0.26f
+                val path = android.graphics.Path().apply {
+                    moveTo(cx, cy + s)
+                    cubicTo(cx - s * 2f, cy - s * 0.5f, cx - s * 0.8f, cy - s * 1.7f, cx, cy - s * 0.35f)
+                    cubicTo(cx + s * 0.8f, cy - s * 1.7f, cx + s * 2f, cy - s * 0.5f, cx, cy + s)
+                    close()
+                }
+                c.drawPath(path, p)
+                bmp.asImageBitmap()
+            }
+            Canvas(Modifier.matchParentSize()) {
+                val time = now.longValue
+                val accentFilter = androidx.compose.ui.graphics.ColorFilter.tint(accent)
+                val paperFilter = androidx.compose.ui.graphics.ColorFilter.tint(Paper)
+                for (burst in bursts) {
+                    val duration = if (burst.isCelebration) 1_050_000_000f else 520_000_000f
+                    val t = ((time - burst.born) / duration).coerceIn(0f, 1f)
+                    val alpha = (1f - t) * 0.85f
+                    drawCircle(
+                        color = accent.copy(alpha = alpha * 0.22f),
+                        radius = (26f + 32f * t).dp.toPx(),
+                        center = burst.point
+                    )
+                    drawCircle(accent.copy(alpha = alpha * 0.7f),
+                        radius = (12f + 64f * t).dp.toPx(), center = burst.point,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.4.dp.toPx()))
+                    drawCircle(Paper.copy(alpha = alpha * 0.5f),
+                        radius = (6f + 42f * t).dp.toPx(), center = burst.point,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx()))
+                    val count = if (burst.isCelebration) 10 else 4
+                    val step = if (burst.isCelebration) 36f else 40f
+                    val startAngle = if (burst.isCelebration) 0f else -150f
+                    repeat(count) { i ->
+                        val angle = (startAngle + i * step) * Math.PI.toFloat() / 180f
+                        val maxDist = if (burst.isCelebration) 96f else 54f
+                        val distance = (12f + maxDist * t).dp.toPx()
+                        val x = burst.point.x + cos(angle) * distance
+                        val y = burst.point.y + sin(angle) * distance - 15.dp.toPx() * t
+                        val s = (5f + 2f * (1f - t)).dp.toPx()
+                        val drawSize = (s * 4f).toInt().coerceAtLeast(1)
+                        val half = drawSize / 2
+                        drawImage(
+                            image = heartBitmap,
+                            dstOffset = androidx.compose.ui.unit.IntOffset(x.toInt() - half, y.toInt() - half),
+                            dstSize = androidx.compose.ui.unit.IntSize(drawSize, drawSize),
+                            alpha = alpha,
+                            colorFilter = if (i % 2 == 0) accentFilter else paperFilter
+                        )
                     }
-                    drawPath(heart, if (i % 2 == 0) accent.copy(alpha = alpha) else Paper.copy(alpha = alpha))
                 }
             }
         }

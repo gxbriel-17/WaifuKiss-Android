@@ -6,7 +6,7 @@ plugins {
 
 val edition = providers.gradleProperty("edition").orElse("hentai-clicker-desu").get()
 val applicationId = providers.gradleProperty("gameId").orElse(
-    if (edition == "hentai-clicker-desu") "dev.gxbriel.hentaiclickerdesu"
+    if (edition == "hentai-clicker-desu") "com.gxbriel.waifukiss"
     else "dev.gxbriel.lite.${edition.replace('-', '_')}"
 ).get()
 
@@ -18,7 +18,8 @@ android {
         minSdk = 26
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        testInstrumentationRunnerArguments["targetAppId"] = "$applicationId.benchmark"
+        testInstrumentationRunnerArguments["targetAppId"] = providers.gradleProperty("profileTargetId")
+            .orElse("$applicationId.benchmark").get()
         if (providers.gradleProperty("perfettoTracing").orNull == "true") {
             testInstrumentationRunnerArguments["androidx.benchmark.perfettoSdkTracing.enable"] = "true"
         }

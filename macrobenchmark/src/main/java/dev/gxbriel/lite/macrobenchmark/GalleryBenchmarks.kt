@@ -15,12 +15,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 internal const val STARTUP_TIMEOUT_MS = 10_000L
-internal const val GALLERY_BUTTON = "Галерея тян"
+internal const val GALLERY_BUTTON = "Коллекция"
 private const val GAME_TAP_HINT = "Касайся изображения, чтобы продолжить"
 
 internal val targetAppId: String
     get() = InstrumentationRegistry.getArguments().getString("targetAppId")
-        ?: "dev.gxbriel.hentaiclickerdesu"
+        ?: "com.gxbriel.waifukiss.benchmark"
 
 @RunWith(AndroidJUnit4::class)
 class StartupBenchmark {
@@ -75,34 +75,64 @@ class GalleryScrollBenchmark {
 }
 
 @RunWith(AndroidJUnit4::class)
-class RapidGameTapBenchmark {
-    @get:Rule
-    val benchmarkRule = MacrobenchmarkRule()
+class TapAcceptanceBenchmark {
+    @get:Rule val benchmarkRule = MacrobenchmarkRule()
 
-    @Test
-    fun twelveTapsPerSecond() = benchmarkRule.measureRepeated(
+    @Test fun sustained() = measure(6, 5_000)
+    @Test fun fastSustained() = measure(8, 5_000)
+    @Test fun intensive() = measure(10, 5_000)
+    @Test fun stressDiagnostic() = measure(12, 1_000, 1)
+    @Test fun peakDiagnostic() = measure(15, 1_000, 1)
+
+    private fun measure(tps: Int, durationMs: Int, repeats: Int = 3) = benchmarkRule.measureRepeated(
         packageName = targetAppId,
         metrics = listOf(FrameTimingMetric()),
-        iterations = 5,
+        iterations = repeats,
         startupMode = StartupMode.WARM,
         compilationMode = CompilationMode.Partial(),
         setupBlock = {
+            check(targetAppId.endsWith(".benchmark"))
+            // Reset only the isolated test app, then seed the same real 400 HP stage.
+            device.executeShellCommand("pm clear $targetAppId")
+            device.executeShellCommand(
+                "am start -W -n $targetAppId/dev.gxbriel.lite.BenchmarkSeedActivity"
+            )
             pressHome()
             startActivityAndWait()
-            val playButton = sequenceOf("Играть", "Продолжить")
-                .mapNotNull { label -> device.wait(Until.findObject(By.text(label)), STARTUP_TIMEOUT_MS) }
-                .firstOrNull()
-            checkNotNull(playButton) { "Game entry button did not appear" }.click()
-            check(device.wait(Until.hasObject(By.text(GAME_TAP_HINT)), STARTUP_TIMEOUT_MS)) {
-                "Game artwork did not appear"
-            }
+            val play = By.text(java.util.regex.Pattern.compile("Играть|Продолжить"))
+            checkNotNull(device.wait(Until.findObject(play), STARTUP_TIMEOUT_MS)).click()
+            check(device.wait(Until.hasObject(By.text(GAME_TAP_HINT)), STARTUP_TIMEOUT_MS))
         }
     ) {
-        val x = device.displayWidth / 2
-        val y = (device.displayHeight * 0.42f).toInt()
-        repeat(20) {
-            check(device.click(x, y)) { "Tap $it was not delivered" }
-            Thread.sleep(80L)
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val automation = instrumentation.uiAutomation
+        val x = device.displayWidth / 2f
+        val y = device.displayHeight * 0.42f
+        val count = tps * durationMs / 1000
+        val start = android.os.SystemClock.uptimeMillis()
+        var first = 0L
+        var last = 0L
+        repeat(count) { index ->
+            val due = start + index * 1000L / tps
+            val wait = due - android.os.SystemClock.uptimeMillis()
+            if (wait > 0) android.os.SystemClock.sleep(wait)
+            val now = android.os.SystemClock.uptimeMillis()
+            val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, y, 0)
+            val up = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_UP, x, y, 0)
+            try {
+                if (index == 0) first = now
+                last = now
+                check(automation.injectInputEvent(down, false))
+                check(automation.injectInputEvent(up, index == count - 1))
+            } finally {
+                down.recycle()
+                up.recycle()
+            }
         }
+        val rate = (count - 1) * 1000.0 / (last - first).coerceAtLeast(1)
+        instrumentation.sendStatus(0, android.os.Bundle().apply {
+            putString("tapDriver", "target=$tps sent=$count actualTps=$rate durationMs=$durationMs")
+        })
+        // Game acceptance and changes are counted from the app trace sections.
     }
 }

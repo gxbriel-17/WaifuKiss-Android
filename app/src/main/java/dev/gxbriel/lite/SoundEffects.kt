@@ -8,6 +8,7 @@ import kotlin.random.Random
 class SoundEffects(context: Context) {
     private val pool: SoundPool
     private val tapIds: IntArray
+    private val commands = AudioCommandQueue()
 
     init {
         val attrs = AudioAttributes.Builder()
@@ -30,10 +31,10 @@ class SoundEffects(context: Context) {
         if (tapIds.isEmpty()) return
         val id = tapIds[Random.nextInt(tapIds.size)]
         val rate = 0.94f + Random.nextFloat() * 0.12f
-        pool.play(id, 0.72f, 0.72f, 1, 0, rate)
+        commands.submit { pool.play(id, 0.72f, 0.72f, 1, 0, rate) }
     }
 
     fun release() {
-        pool.release()
+        commands.close { pool.release() }
     }
 }

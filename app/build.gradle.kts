@@ -82,6 +82,7 @@ android {
         versionName = providers.gradleProperty("gameVersionName").orElse("1.1").get()
         resValue("string", "app_name", providers.gradleProperty("gameName").orElse("Waifu Kiss").get())
         buildConfigField("boolean", "USE_YANDEX_DEMO_ADS", "false")
+        buildConfigField("boolean", "BENCHMARK_TRACE", "false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     sourceSets["main"].assets.setSrcDirs(listOf(stagedEditionAssets))
@@ -118,6 +119,7 @@ android {
         }
         create("benchmark") {
             initWith(getByName("release"))
+            buildConfigField("boolean", "BENCHMARK_TRACE", "true")
             applicationIdSuffix = ".benchmark"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")

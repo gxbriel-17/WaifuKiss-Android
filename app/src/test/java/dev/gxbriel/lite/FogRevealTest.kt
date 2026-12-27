@@ -7,6 +7,14 @@ import org.junit.Test
 class FogRevealTest {
 
     @Test
+    fun artworkBlur_staysConstantUntilFogEndsAndClearsAtCompletion() {
+        org.junit.Assert.assertEquals(1f, artworkBlurFraction(0f), 0f)
+        org.junit.Assert.assertEquals(1f, artworkBlurFraction(0.55f), 0f)
+        org.junit.Assert.assertEquals(0.5f, artworkBlurFraction(0.775f), 0.0001f)
+        org.junit.Assert.assertEquals(0f, artworkBlurFraction(1f), 0f)
+    }
+
+    @Test
     fun isValidRadialGradientRadius_rejectsZeroNegativeAndNonFinite() {
         assertFalse(isValidRadialGradientRadius(0f))
         assertFalse(isValidRadialGradientRadius(-0f))
