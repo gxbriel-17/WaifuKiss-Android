@@ -1632,9 +1632,10 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
                 ((progress.completed + currentFraction) / stageCount).coerceIn(0f, 1f)
             val characterAccent = Color(character.color)
             val coverStage = currentStage
+            val previewStage = (progress.completed - 1).coerceAtLeast(0)
 
             Card(
-                onClick = { onPreview(character, coverStage) },
+                onClick = { onPreview(character, previewStage) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(2f / 3f)
@@ -1760,7 +1761,7 @@ private fun GalleryLockIcon(modifier: Modifier = Modifier) {
 @Composable
 private fun GalleryPreview(character: Character, progress: Progress, initialIndex: Int, accent: Color) {
     val unlocked = remember(character.id, progress.completed) {
-        character.stages.indices.filter { progress.visible(it, character.stages) }
+        character.stages.indices.filter { it < progress.completed }
     }
     if (unlocked.isEmpty()) {
         Text("Этот этап ещё не открыт")
