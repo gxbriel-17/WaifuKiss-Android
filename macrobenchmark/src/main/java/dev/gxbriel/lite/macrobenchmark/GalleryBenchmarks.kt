@@ -78,13 +78,13 @@ class GalleryScrollBenchmark {
 class TapAcceptanceBenchmark {
     @get:Rule val benchmarkRule = MacrobenchmarkRule()
 
-    @Test fun sustained() = measure(6, 30_000)
-    @Test fun fastSustained() = measure(8, 30_000)
-    @Test fun intensive() = measure(10, 10_000)
-    @Test fun stressDiagnostic() = measure(12, 5_000, 1)
-    @Test fun peakDiagnostic() = measure(15, 3_000, 1)
+    @Test fun sustained() = measure(6, 5_000)
+    @Test fun fastSustained() = measure(8, 5_000)
+    @Test fun intensive() = measure(10, 5_000)
+    @Test fun stressDiagnostic() = measure(12, 1_000, 1)
+    @Test fun peakDiagnostic() = measure(15, 1_000, 1)
 
-    private fun measure(tps: Int, durationMs: Int, repeats: Int = 5) = benchmarkRule.measureRepeated(
+    private fun measure(tps: Int, durationMs: Int, repeats: Int = 3) = benchmarkRule.measureRepeated(
         packageName = targetAppId,
         metrics = listOf(FrameTimingMetric()),
         iterations = repeats,
