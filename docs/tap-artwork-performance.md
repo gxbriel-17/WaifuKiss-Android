@@ -1,23 +1,66 @@
 # Tap and artwork performance
 
-## Changes
+## Rendering investigation
 
-Normal taps no longer schedule secure saves when boost state is unchanged. Deferred writes use immutable JSON snapshots and a single ordered worker. Critical saves wait for the worker, including earlier snapshots. The 500 ms debounce and save format remain unchanged.
+Perfetto traces from the physical 60 Hz phone showed substantial time in
+RenderThread and main-thread postAndWait. In one 8 TPS trace after the earlier
+optimizations, RenderThread used 19.18 s of CPU and main used 8.66 s. The
+corresponding source baseline trace reported 18.23 s and 8.20 s. These are
+whole-trace CPU totals. They do not identify a particular shader as the cause.
+FrameTimeline classified most frames in the sampled trace as buffer stuffing,
+often together with an app deadline miss.
 
-Fog texture generation starts on the default worker pool at activity startup. The fog layer leaves composition at 55% reveal and returns for a new stage. Image saturation and blur continue independently. Tilt values are read in the graphics layer and zoom jobs are cancelled on a new tap. Haptics use the updated combo multiplier.
+The artwork layer recreated its BlurEffect as animated progress changed,
+even during the first 55% when the blur radius is constant. The layer now reads
+a derived blur fraction and reuses the initial effect. The existing smooth
+radius curve is unchanged. This removes redundant layer updates while the
+fraction remains constant. The effect still changes during the sharpening
+phase.
 
-## Measurement status
+## Focused physical check
 
-Physical device measurements, frame overrun, deadline misses, CPU, GPU, allocations, GC and memory are **NOT MEASURED**. The original short emulator benchmark failed during execution and the emulator disconnected. The first 10 TPS run of the new benchmark delivered only 124 inputs in 30 seconds with synchronous injection. A retry with per-second UI inspection delivered 200 inputs. The test now samples every five seconds to reduce inspection overhead. No valid before/after comparison or 60 Hz acceptance result is available. Run the three 30 second scenarios five times on the agreed physical device with identical compilation, cache and thermal conditions. Inspect frame timing and Perfetto traces. The benchmark checks observed progress and input rate, but does not independently count every accepted tap when combo damage varies.
+One 80-tap run per build at approximately 8 TPS, on the same phone with ads
+disabled in temporary benchmark builds. The app data was retained between
+builds. The starting art progress differed, 0/400 before and 116/400 after.
+The latter run crossed 55% near the end. The working tree also contained a
+particle rendering change in the after build. That change is excluded from this
+PR, so the comparison cannot attribute the improvement to the blur change.
+The runs do not establish release acceptance.
 
-The existing particle drawing and combo engine are unchanged. No visual quality claim has been established by physical inspection. Generate the updated Baseline Profile on the benchmark device before release. Keep raw benchmark JSON and traces with the comparison.
+| Metric | Before | After |
+|---|---:|---:|
+| gfxinfo frames rendered | 350 | 515 |
+| gfxinfo janky frames | 210 (60.0%) | 117 (22.7%) |
+| gfxinfo legacy janky frames | 284 (81.1%) | 508 (98.6%) |
+| gfxinfo P50 / P95 / P99 | 93 / 150 / 150 ms | 38 / 109 / 150 ms |
+| RenderThread CPU in 13 s trace | 7.05 s | 6.38 s |
+| Main thread CPU in 13 s trace | 4.53 s | 4.24 s |
 
-## Emulator smoke measurement
+The driver sent 80 taps in each run. Visible progress changed from 0 to 116
+and from 116 to 233. This does not independently prove the accepted tap count.
+The GPU percentiles reported by this device were implausible and are excluded.
+Legacy and current jank definitions differ. No stable 60 FPS claim is made.
 
-The isolated API 35 x86_64 emulator completed five iterations of normal tapping after the change. Its software rendering and host scheduling make these numbers unsuitable for physical acceptance. Frame duration CPU P50/P90/P95/P99 was 116.3/216.6/286.0/510.9 ms. Frame overrun P50/P90/P95/P99 was 157.9/315.3/428.8/626.0 ms. Median frame count was 284. These are the values reported by FrameTimingMetric. No deadline miss percentage was derived from percentiles.
+The local raw files are blur-before.pftrace, blur-after.pftrace and the matching
+gfxinfo text files under .local-audit. They are not included in the source PR.
+To inspect CPU time in Perfetto SQL, join sched to thread by utid and process
+by upid, filter the benchmark process, and sum sched.dur by thread. Inspect
+actual_frame_timeline_slice for jank_type and buffer stuffing.
 
-Raw output and traces are retained locally under `.local-audit/perf-after-emulator-retry3.log` and `.local-audit/perf-after`. The first two attempts exposed input and UI inspection overhead. The final benchmark uses asynchronous injection and samples UI progress every five seconds.
+## Remaining acceptance
 
-The 12 TPS emulator scenario completed five iterations. CPU frame duration P50/P90/P95/P99 was 115.7/222.6/303.1/502.3 ms, and overrun was 156.2/333.8/419.6/696.2 ms. Median frame count was 240. Raw output is in `.local-audit/perf-fast-stress-emulator.log`. Fast scenario traces were lost when the emulator disconnected.
+The old 10/12/15 TPS test was removed because it polled accessibility during
+input and used changes in displayed progress as a proxy for accepted taps.
+The focused benchmark performs no accessibility queries during injection.
+It checks injection success only. Exact accepted-tap verification and the
+agreed 6/8/10 TPS release gate remain unverified.
 
-The 15 TPS stress scenario failed after restarting the emulator because progress changed only once in the observed interval. See `.local-audit/perf-stress-emulator.log`. Stress acceptance remains unverified.
+A physical upgrade test from the locally supplied RuStore 1.0.0 APK
+(versionCode 2) to a locally signed versionCode 3 retained 25/200 HP for the
+first character. The package and signing certificate matched. The temporary
+production installation was removed after the test.
+
+GitHub Actions did not assign a runner. Its check annotation reports failed
+account payments or a spending limit. The Kotlin unit-test workflow was
+added and passed locally in a clean checkout with disposable resources.
+Hosted CI requires the account billing issue to be resolved.

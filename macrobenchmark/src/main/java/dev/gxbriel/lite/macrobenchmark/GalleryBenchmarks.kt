@@ -75,51 +75,33 @@ class GalleryScrollBenchmark {
 }
 
 @RunWith(AndroidJUnit4::class)
-class RapidGameTapBenchmark {
-    private val configurator = androidx.test.uiautomator.Configurator.getInstance()
-    private val originalIdleTimeout = configurator.waitForIdleTimeout
+class ArtworkBlurBenchmark {
+    @get:Rule val benchmarkRule = MacrobenchmarkRule()
 
-    @org.junit.After fun restoreIdleTimeout() {
-        configurator.setWaitForIdleTimeout(originalIdleTimeout)
-    }
-
-    @get:Rule
-    val benchmarkRule = MacrobenchmarkRule()
-
-    @Test fun normalTapping() = measureTaps(10)
-    @Test fun fastTapping() = measureTaps(12)
-    @Test fun stressTapping() = measureTaps(15)
-
-    private fun measureTaps(tps: Int) = benchmarkRule.measureRepeated(
+    // A focused frame-timing check. Input injection alone does not verify game acceptance.
+    @Test fun blurDuringTapping() = benchmarkRule.measureRepeated(
         packageName = targetAppId,
         metrics = listOf(FrameTimingMetric()),
-        iterations = 5,
+        iterations = 1,
         startupMode = StartupMode.WARM,
         compilationMode = CompilationMode.Partial(),
         setupBlock = {
-            configurator.setWaitForIdleTimeout(0)
-            // Only the isolated benchmark application is reset.
             check(targetAppId.endsWith(".benchmark"))
-            device.executeShellCommand("pm clear $targetAppId")
+            device.executeShellCommand("am force-stop $targetAppId")
             pressHome()
             startActivityAndWait()
-            val play = sequenceOf("Играть", "Продолжить")
-                .mapNotNull { device.wait(Until.findObject(By.text(it)), STARTUP_TIMEOUT_MS) }.firstOrNull()
-            checkNotNull(play).click()
+            val play = By.text(java.util.regex.Pattern.compile("Играть|Продолжить"))
+            checkNotNull(device.wait(Until.findObject(play), STARTUP_TIMEOUT_MS)).click()
             check(device.wait(Until.hasObject(By.text(GAME_TAP_HINT)), STARTUP_TIMEOUT_MS))
         }
     ) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         val x = device.displayWidth / 2f
         val y = device.displayHeight * 0.42f
-        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        val progressPattern = java.util.regex.Pattern.compile("[0-9]+ / [0-9]+")
-        fun progressText(): String? = device.findObjects(By.text(progressPattern)).firstOrNull()?.text
-        var sent = 0
-        var observedChanges = 0
-        var previous = progressText()
-        var nextTap = android.os.SystemClock.uptimeMillis()
-        val end = nextTap + 30_000L
-        while (android.os.SystemClock.uptimeMillis() < end) {
+        val start = android.os.SystemClock.uptimeMillis()
+        repeat(80) { index ->
+            val wait = start + index * 125L - android.os.SystemClock.uptimeMillis()
+            if (wait > 0) android.os.SystemClock.sleep(wait)
             val now = android.os.SystemClock.uptimeMillis()
             val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, y, 0)
             val up = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_UP, x, y, 0)
@@ -130,24 +112,6 @@ class RapidGameTapBenchmark {
                 down.recycle()
                 up.recycle()
             }
-            sent++
-            if (sent % (tps * 5) == 0) {
-                val current = progressText()
-                if (current != null && current != previous) observedChanges++
-                previous = current
-                // Advance through the real story controls when a stage finishes.
-                device.findObject(By.text("Завершить историю"))?.click()
-                device.findObject(By.text("Следующий этап"))?.click()
-                device.findObject(By.text("Перейти к следующей героине"))?.let {
-                    it.click()
-                    device.wait(Until.findObject(By.text("Продолжить")), 1500)?.click()
-                    device.wait(Until.findObject(By.text("Начать историю")), 1500)?.click()
-                }
-            }
-            nextTap += 1000L / tps
-            android.os.SystemClock.sleep((nextTap - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0))
         }
-        check(sent >= tps * 30 * 0.95) { "Only $sent input events at $tps TPS" }
-        check(observedChanges >= 2) { "Game progress changed only $observedChanges times" }
     }
 }

@@ -2303,6 +2303,11 @@ private fun PrimaryButton(
     }
 }
 
+internal fun artworkBlurFraction(progress: Float): Float {
+    val t = ((progress.coerceIn(0f, 1f) - 0.55f) / 0.45f).coerceIn(0f, 1f)
+    return 1f - t * t * (3f - 2f * t)
+}
+
 @Composable
 private fun Artwork(character: Character, index: Int, modifier: Modifier = Modifier,
                     saturation: Float = 1f, revealProgress: State<Float>? = null,
@@ -2324,16 +2329,22 @@ private fun Artwork(character: Character, index: Int, modifier: Modifier = Modif
         ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation.coerceIn(0f, 1f)) })
     }
     val artworkModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && revealProgress != null) {
+        val density = LocalDensity.current
+        val initialRadius = with(density) { 5.dp.toPx() }
+        val initialBlur = remember(initialRadius) { BlurEffect(initialRadius, initialRadius, TileMode.Decal) }
+        // The radius is constant while fog is visible. Avoid invalidating the
+        // artwork layer on every animation frame in that interval.
+        val blurFraction = remember(revealProgress) {
+            androidx.compose.runtime.derivedStateOf { artworkBlurFraction(revealProgress.value) }
+        }
         modifier.graphicsLayer {
-            // Blur the opaque source image on the GPU only where the spatial fog mask
-            // has begun to uncover it; the PNG alpha channel remains untouched.
-            val p = revealProgress.value.coerceIn(0f, 1f)
-            val fadeT = ((p - 0.55f) / 0.45f).coerceIn(0f, 1f)
-            val blurFade = fadeT * fadeT * (3f - 2f * fadeT)
-            // Keep the revealed art soft while clouds remain, then sharpen it
-            // continuously from 55% HP to full clarity at 100%.
-            val radius = 5.dp.toPx() * (1f - blurFade)
-            renderEffect = if (radius > 0.25f) BlurEffect(radius, radius, TileMode.Decal) else null
+            val fraction = blurFraction.value
+            val radius = initialRadius * fraction
+            renderEffect = when {
+                fraction == 1f -> initialBlur
+                radius > 0.25f -> BlurEffect(radius, radius, TileMode.Decal)
+                else -> null
+            }
         }
     } else {
         modifier
