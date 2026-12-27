@@ -44,8 +44,7 @@ import kotlin.math.floor
 
 data class ComboVisualState(
     val multiplier: Float = 1f,
-    val energy: Float = 0f,
-    val frameNanos: Long = 0L
+    val energy: Float = 0f
 )
 
 /** Transparent, non-interactive rendering of the approved Liquid Combo reference. */

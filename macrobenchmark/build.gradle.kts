@@ -6,7 +6,7 @@ plugins {
 
 val edition = providers.gradleProperty("edition").orElse("hentai-clicker-desu").get()
 val applicationId = providers.gradleProperty("gameId").orElse(
-    if (edition == "hentai-clicker-desu") "dev.gxbriel.hentaiclickerdesu"
+    if (edition == "hentai-clicker-desu") "com.gxbriel.waifukiss"
     else "dev.gxbriel.lite.${edition.replace('-', '_')}"
 ).get()
 

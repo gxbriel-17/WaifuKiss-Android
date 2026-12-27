@@ -18,6 +18,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.async
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -126,8 +131,9 @@ private fun tileableNoise(x: Float, y: Float, period: Int): Float {
     return (a * (1f - u) + b * u) * (1f - v) + (c * (1f - u) + d * u) * v
 }
 
-private object FogNoiseCache {
-    val bitmap: Bitmap by lazy {
+internal object FogNoiseCache {
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+    val bitmap = scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
         val size = 256
         val pixels = IntArray(size * size)
         for (y in 0 until size) {
@@ -143,21 +149,13 @@ private object FogNoiseCache {
         }
         Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
     }
-    val image: ImageBitmap by lazy { bitmap.asImageBitmap() }
-    val shader: BitmapShader by lazy {
-        BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT).apply {
-            // RuntimeShader input buffers default to nearest-neighbor sampling,
-            // which exposes the noise texel grid when the fog fills a card.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                setFilterMode(BitmapShader.FILTER_MODE_LINEAR)
-            }
-        }
-    }
+    fun prewarm() { bitmap.start() }
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 private fun AgslCloudLayer(
+    bitmap: Bitmap,
     progress: State<Float>,
     timeState: State<Float>?,
     accent: Color,
@@ -165,7 +163,11 @@ private fun AgslCloudLayer(
     touchPulse: () -> Float,
 ) {
     val shader = remember {
-        RuntimeShader(CLOUD_AGSL).apply { setInputBuffer("iNoise", FogNoiseCache.shader) }
+        RuntimeShader(CLOUD_AGSL).apply {
+            val noise = BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+            noise.setFilterMode(BitmapShader.FILTER_MODE_LINEAR)
+            setInputBuffer("iNoise", noise)
+        }
     }
     val brush = remember(shader) { ShaderBrush(shader) }
     Canvas(modifier = Modifier.fillMaxSize()) {
@@ -188,6 +190,26 @@ private fun AgslCloudLayer(
  */
 @Composable
 fun FogRevealBox(
+    progress: State<Float>, accent: Color, lastTouchNormalized: Offset,
+    touchPulse: () -> Float, reducedEffects: Boolean,
+    modifier: Modifier = Modifier, content: @Composable () -> Unit
+) {
+    val bitmap = produceState<Bitmap?>(null) { value = FogNoiseCache.bitmap.await() }
+    val visible = produceState(true, progress) {
+        snapshotFlow { progress.value < 0.55f }.distinctUntilChanged().collect { value = it }
+    }
+    Box(modifier) {
+        Box(Modifier.fillMaxSize()) { content() }
+        val ready = bitmap.value
+        if (visible.value && ready != null) {
+            FogLayer(ready, progress, accent, lastTouchNormalized, touchPulse, reducedEffects, Modifier.fillMaxSize()) {}
+        }
+    }
+}
+
+@Composable
+private fun FogLayer(
+    bitmap: Bitmap,
     progress: State<Float>,
     accent: Color,
     lastTouchNormalized: Offset,
@@ -217,9 +239,9 @@ fun FogRevealBox(
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !reducedEffects) {
-            AgslCloudLayer(progress, timeState, accent, lastTouchNormalized, touchPulse)
+            AgslCloudLayer(bitmap, progress, timeState, accent, lastTouchNormalized, touchPulse)
         } else {
-            val noise = remember { FogNoiseCache.image }
+            val noise = remember(bitmap) { bitmap.asImageBitmap() }
             val layerPaint = remember { Paint() }
             val noiseCenters = remember {
                 listOf(Offset(0.28f, 0.32f), Offset(0.72f, 0.56f), Offset(0.43f, 0.82f))

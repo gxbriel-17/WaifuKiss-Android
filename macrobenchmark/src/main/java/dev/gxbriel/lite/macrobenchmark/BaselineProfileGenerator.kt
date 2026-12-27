@@ -38,4 +38,19 @@ class BaselineProfileGenerator {
         gallery.fling(Direction.DOWN)
         gallery.fling(Direction.UP)
     }
+    @Test
+    fun gameAndTapsProfile() = baselineProfileRule.collect(
+        packageName = targetAppId,
+        includeInStartupProfile = false
+    ) {
+        startActivityAndWait()
+        val play = sequenceOf("Играть", "Продолжить")
+            .mapNotNull { device.wait(Until.findObject(By.text(it)), STARTUP_TIMEOUT_MS) }.firstOrNull()
+        checkNotNull(play).click()
+        check(device.wait(Until.hasObject(By.text("Касайся изображения, чтобы продолжить")), STARTUP_TIMEOUT_MS))
+        repeat(20) {
+            check(device.click(device.displayWidth / 2, (device.displayHeight * 0.42f).toInt()))
+            Thread.sleep(80)
+        }
+    }
 }

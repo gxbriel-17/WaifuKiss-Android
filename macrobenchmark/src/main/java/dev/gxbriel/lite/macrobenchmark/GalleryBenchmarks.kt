@@ -15,12 +15,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 internal const val STARTUP_TIMEOUT_MS = 10_000L
-internal const val GALLERY_BUTTON = "Галерея тян"
+internal const val GALLERY_BUTTON = "Коллекция"
 private const val GAME_TAP_HINT = "Касайся изображения, чтобы продолжить"
 
 internal val targetAppId: String
     get() = InstrumentationRegistry.getArguments().getString("targetAppId")
-        ?: "dev.gxbriel.hentaiclickerdesu"
+        ?: "com.gxbriel.waifukiss.benchmark"
 
 @RunWith(AndroidJUnit4::class)
 class StartupBenchmark {
@@ -79,30 +79,68 @@ class RapidGameTapBenchmark {
     @get:Rule
     val benchmarkRule = MacrobenchmarkRule()
 
-    @Test
-    fun twelveTapsPerSecond() = benchmarkRule.measureRepeated(
+    @Test fun normalTapping() = measureTaps(10)
+    @Test fun fastTapping() = measureTaps(12)
+    @Test fun stressTapping() = measureTaps(15)
+
+    private fun measureTaps(tps: Int) = benchmarkRule.measureRepeated(
         packageName = targetAppId,
         metrics = listOf(FrameTimingMetric()),
         iterations = 5,
         startupMode = StartupMode.WARM,
         compilationMode = CompilationMode.Partial(),
         setupBlock = {
+            // Only the isolated benchmark application is reset.
+            check(targetAppId.endsWith(".benchmark"))
+            device.executeShellCommand("pm clear $targetAppId")
             pressHome()
             startActivityAndWait()
-            val playButton = sequenceOf("Играть", "Продолжить")
-                .mapNotNull { label -> device.wait(Until.findObject(By.text(label)), STARTUP_TIMEOUT_MS) }
-                .firstOrNull()
-            checkNotNull(playButton) { "Game entry button did not appear" }.click()
-            check(device.wait(Until.hasObject(By.text(GAME_TAP_HINT)), STARTUP_TIMEOUT_MS)) {
-                "Game artwork did not appear"
-            }
+            val play = sequenceOf("Играть", "Продолжить")
+                .mapNotNull { device.wait(Until.findObject(By.text(it)), STARTUP_TIMEOUT_MS) }.firstOrNull()
+            checkNotNull(play).click()
+            check(device.wait(Until.hasObject(By.text(GAME_TAP_HINT)), STARTUP_TIMEOUT_MS))
         }
     ) {
-        val x = device.displayWidth / 2
-        val y = (device.displayHeight * 0.42f).toInt()
-        repeat(20) {
-            check(device.click(x, y)) { "Tap $it was not delivered" }
-            Thread.sleep(80L)
+        val x = device.displayWidth / 2f
+        val y = device.displayHeight * 0.42f
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val progressPattern = java.util.regex.Pattern.compile("[0-9]+ / [0-9]+")
+        fun progressText(): String? = device.findObjects(By.text(progressPattern)).firstOrNull()?.text
+        var sent = 0
+        var observedChanges = 0
+        var previous = progressText()
+        var nextTap = android.os.SystemClock.uptimeMillis()
+        val end = nextTap + 30_000L
+        while (android.os.SystemClock.uptimeMillis() < end) {
+            val now = android.os.SystemClock.uptimeMillis()
+            val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, y, 0)
+            val up = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_UP, x, y, 0)
+            try {
+                check(automation.injectInputEvent(down, true))
+                check(automation.injectInputEvent(up, true))
+            } finally {
+                down.recycle()
+                up.recycle()
+            }
+            sent++
+            if (sent % tps == 0) {
+                val current = progressText()
+                if (current != null && current != previous) observedChanges++
+                previous = current
+                // Complete the story and use the default next heroine when necessary.
+                for (label in listOf("Завершить историю", "Перейти к следующей героине")) {
+                    device.findObject(By.text(label))?.let { button ->
+                        button.click()
+                        device.waitForIdle(1000)
+                        device.findObject(By.text("Продолжить"))?.click()
+                        device.findObject(By.text("Начать историю"))?.click()
+                    }
+                }
+            }
+            nextTap += 1000L / tps
+            android.os.SystemClock.sleep((nextTap - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0))
         }
+        check(sent >= tps * 30 * 0.95) { "Only $sent input events at $tps TPS" }
+        check(observedChanges >= 5) { "Game progress changed only $observedChanges times" }
     }
 }

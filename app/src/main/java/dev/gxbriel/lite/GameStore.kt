@@ -212,7 +212,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     private var secureSaveScheduled = false
     private val secureSaveTask = Runnable {
         secureSaveScheduled = false
-        persistSecureState()
+        persistSecureState(asynchronous = true)
     }
 
     private fun scheduleSecureSave() {
@@ -222,7 +222,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
         }
     }
 
-    fun persistSecureState() {
+    fun persistSecureState(asynchronous: Boolean = false) {
         handler.removeCallbacks(secureSaveTask)
         secureSaveScheduled = false
         val st = boostManager.state
@@ -250,7 +250,8 @@ class GameStore(context: Context, private val catalog: Catalog) {
                 })
             } ?: put("pending_transition", JSONObject.NULL)
         }
-        secureSave.writeJson(obj)
+        val snapshot = obj.toString()
+        if (asynchronous) secureSave.enqueue(snapshot) else secureSave.writeSnapshot(snapshot)
     }
 
     fun setHapticsEnabled(enabled: Boolean) {
@@ -529,8 +530,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
         val energy = if (multiplier > 1f) comboEngine.energyFraction(nowNs) else 0f
         comboVisualBacking.value = ComboVisualState(
             multiplier = multiplier,
-            energy = energy,
-            frameNanos = nowNs
+            energy = energy
         )
         if (energy > 0f && isAppForeground && !isFullscreenAdShowing) {
             scheduleComboFrame()
@@ -570,6 +570,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     }
 
     fun destroy() {
+        if (secureSaveScheduled) persistSecureState()
         cancelComboFrame()
         handler.removeCallbacksAndMessages(null)
         adManager.destroy()

@@ -119,6 +119,7 @@ class MainActivity : ComponentActivity() {
     private var sessionJankFrames = 0L
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        FogNoiseCache.prewarm()
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -1316,9 +1317,9 @@ internal fun GameScreen(character: Character, p: Progress, accent: Color, store:
                 stageReady && !initiallyAwaiting,
                 Modifier.fillMaxSize()
             ) {
+                store.tap(character)
                 if (store.haptics) hapticEngine.tap(store.comboMultiplier)
                 if (store.sounds) sfx.playTap()
-                store.tap(character)
             }
             LiquidComboIndicator(
                 visualState = store.comboVisualState,
@@ -2388,6 +2389,7 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
     val pressed by interaction.collectIsPressedAsState()
     val scope = rememberCoroutineScope()
     val tapZoom = remember { Animatable(1f) }
+    val zoomJob = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
     val artworkBaseScale = 1.05f
     var artSize by remember { mutableStateOf(IntSize.Zero) }
     // Non-snapshot holder: tracking the pointer itself does not invalidate composition.
@@ -2405,10 +2407,10 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
         val ny = ((p.y / artSize.height) - 0.5f) * 2f
         Offset(-ny * 3.5f, nx * 3.5f)
     } else Offset.Zero
-    val tiltX by animateFloatAsState(tiltTarget.x,
+    val tiltXState = animateFloatAsState(tiltTarget.x,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
         label = "tiltX")
-    val tiltY by animateFloatAsState(tiltTarget.y,
+    val tiltYState = animateFloatAsState(tiltTarget.y,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
         label = "tiltY")
     val bursts = remember(character.id, index) { mutableListOf<Burst>() }
@@ -2464,7 +2466,8 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
             }
             touch[0] = null
             if (!reducedEffects) {
-                scope.launch {
+                zoomJob[0]?.cancel()
+                zoomJob[0] = scope.launch {
                     tapZoom.snapTo(1.03f)
                     tapZoom.animateTo(
                         targetValue = 1f,
@@ -2495,8 +2498,8 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                     scaleX = artworkBaseScale * tapZoom.value
                     scaleY = artworkBaseScale * tapZoom.value
                     transformOrigin = zoomOrigin
-                    rotationX = tiltX
-                    rotationY = tiltY
+                    rotationX = tiltXState.value
+                    rotationY = tiltYState.value
                     cameraDistance = 14f * density
                 }) {
                 stage -> Artwork(

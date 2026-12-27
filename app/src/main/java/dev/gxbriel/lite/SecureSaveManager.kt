@@ -5,6 +5,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import org.json.JSONObject
+import android.util.Log
 import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
@@ -41,11 +42,25 @@ class SecureSaveManager(context: Context) {
     }
 
     /** Writes only authenticated ciphertext. A failure leaves the last good save untouched. */
-    fun writeJson(json: JSONObject): Boolean = synchronized(this) {
+    fun writeJson(json: JSONObject): Boolean = writePayload(json.toString())
+
+    fun enqueue(snapshot: String) {
+        writer.enqueue(snapshot, ::writePayload)
+    }
+
+    // A critical write waits behind all older snapshots.
+    fun writeSnapshot(snapshot: String): Boolean = try {
+        writer.confirm(snapshot, ::writePayload)
+    } catch (error: Exception) {
+        Log.e("SecureSave", "Unable to confirm save", error)
+        false
+    }
+
+    private fun writePayload(snapshot: String): Boolean = synchronized(this) {
         try {
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
-            val encrypted = cipher.doFinal(json.toString().toByteArray(Charsets.UTF_8))
+            val encrypted = cipher.doFinal(snapshot.toByteArray(Charsets.UTF_8))
             val payload = "v2:" + Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" +
                 Base64.encodeToString(encrypted, Base64.NO_WRAP)
             val tmp = File(appContext.filesDir, "secure_monetization_v2.tmp")
@@ -60,7 +75,8 @@ class SecureSaveManager(context: Context) {
                 Files.move(tmp.toPath(), primaryFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
             }
             true
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            Log.e("SecureSave", "Unable to write save", error)
             false
         }
     }
@@ -110,6 +126,7 @@ class SecureSaveManager(context: Context) {
     }
 
     companion object {
+        private val writer = OrderedSaveQueue()
         private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
         private const val KEY_ALIAS = "hentai_clicker_lite_save_key_v2"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
