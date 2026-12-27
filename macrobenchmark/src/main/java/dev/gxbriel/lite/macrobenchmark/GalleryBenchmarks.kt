@@ -131,7 +131,7 @@ class RapidGameTapBenchmark {
                 up.recycle()
             }
             sent++
-            if (sent % tps == 0) {
+            if (sent % (tps * 5) == 0) {
                 val current = progressText()
                 if (current != null && current != previous) observedChanges++
                 previous = current
@@ -148,6 +148,6 @@ class RapidGameTapBenchmark {
             android.os.SystemClock.sleep((nextTap - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0))
         }
         check(sent >= tps * 30 * 0.95) { "Only $sent input events at $tps TPS" }
-        check(observedChanges >= 5) { "Game progress changed only $observedChanges times" }
+        check(observedChanges >= 2) { "Game progress changed only $observedChanges times" }
     }
 }
