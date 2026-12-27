@@ -1,0 +1,142 @@
+package dev.gxbriel.lite
+
+import android.content.Context
+import com.yandex.mobile.ads.common.YandexAds
+import io.appmetrica.analytics.AppMetrica
+import io.appmetrica.analytics.AppMetricaConfig
+
+enum class BoostType(val analyticsKey: String, val adUnitKey: String) {
+    TAP_POWER("tap_power", "rewarded_tap_power"),
+    TENDERNESS_WAVE("tenderness_wave", "rewarded_tenderness_wave")
+}
+
+data class AdUnitIds(
+    val mainBanner: String = "R-M-20503458-1",
+    val rewardedTapPower: String = "R-M-20503458-2",
+    val rewardedTendernessWave: String = "R-M-20503458-3",
+    val interstitialCharacterUnlock: String = "R-M-20503458-5"
+) {
+    fun resolveRewarded(type: BoostType, isDebug: Boolean): String {
+        val prod = when (type) {
+            BoostType.TAP_POWER -> rewardedTapPower
+            BoostType.TENDERNESS_WAVE -> rewardedTendernessWave
+        }
+        return if (isDebug) DEMO_REWARDED else prod
+    }
+
+    fun resolveInterstitial(isDebug: Boolean): String {
+        return if (isDebug) DEMO_INTERSTITIAL else interstitialCharacterUnlock
+    }
+
+    fun resolveBanner(isDebug: Boolean): String {
+        return if (isDebug) DEMO_BANNER else mainBanner
+    }
+
+    fun validateReleaseIds() {
+        val allIds = listOf(
+            mainBanner,
+            rewardedTapPower,
+            rewardedTendernessWave,
+            interstitialCharacterUnlock
+        )
+        require(allIds.all { it.isNotBlank() }) {
+            "Yandex production ad units must be non-blank in release builds"
+        }
+        require(allIds.none { it.startsWith("demo-", ignoreCase = true) }) {
+            "Yandex demo ad units must not be used in release builds"
+        }
+    }
+
+    companion object {
+        const val DEMO_BANNER = "demo-banner-yandex"
+        const val DEMO_REWARDED = "demo-rewarded-yandex"
+        const val DEMO_INTERSTITIAL = "demo-interstitial-yandex"
+    }
+}
+
+data class MonetizationConfig(
+    val yandexAppId: String = "20503458",
+    val baseTapPower: Int = 1,
+    val boostBudgetHp: Int = 300,
+    val tapPowerMultiplier: Int = 3,
+    val tapPowerMaxTaps: Int = 150,
+    val tendernessWaveHpPerSec: Int = 5,
+    val tendernessWaveDurationSec: Int = 120,
+    val freeCharacterCount: Int = 3,
+    val interstitialCooldownSeconds: Int = 180,
+    val newGameGracePeriodSeconds: Int = 180,
+    val postRewardedInterstitialCooldownSeconds: Int = 120,
+    val adsEnabled: Boolean = true,
+    val isDebugBuild: Boolean = BuildConfig.DEBUG || BuildConfig.USE_YANDEX_DEMO_ADS,
+    val adUnits: AdUnitIds = AdUnitIds(),
+    val appMetricaApiKey: String = "84fdad59-1244-4169-8b84-f637388e1b43"
+)
+
+object BannerLayoutConfig {
+    const val FIXED_HEIGHT_DP = 50
+    const val SAFE_GAME_CONTENT_GAP_DP = 12
+}
+
+object MonetizationAnalytics {
+    fun track(event: String, params: Map<String, Any> = emptyMap()) {
+        SdkBridge.track(event, params)
+    }
+
+    fun rewardedRequested(type: BoostType) = track("rewarded_requested", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
+    fun rewardedLoaded(type: BoostType) = track("rewarded_loaded", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
+    fun rewardedLoadFailed(type: BoostType, reason: String) = track("rewarded_load_failed", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded", "reason" to reason))
+    fun rewardedShown(type: BoostType) = track("rewarded_shown", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
+    fun rewardedCompleted(type: BoostType) = track("rewarded_completed", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
+    fun rewardedDismissed(type: BoostType) = track("rewarded_dismissed", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
+    fun rewardGranted(type: BoostType) = track("reward_granted", mapOf("boost_type" to type.analyticsKey))
+    fun rewardDuplicatePrevented(type: BoostType) = track("reward_duplicate_prevented", mapOf("boost_type" to type.analyticsKey))
+    fun boostActivated(type: BoostType) = track("boost_activated", mapOf("boost_type" to type.analyticsKey))
+    fun boostCompleted(type: BoostType) = track("boost_completed", mapOf("boost_type" to type.analyticsKey))
+    fun overdriveActivated() = track("overdrive_activated")
+    fun overdriveCompleted() = track("overdrive_completed")
+    fun characterCompleted(characterIndex: Int) = track("character_completed", mapOf("character_index" to characterIndex))
+    fun characterUnlockRequested(characterIndex: Int) = track("character_unlock_requested", mapOf("character_index" to characterIndex))
+    fun characterUnlockCompleted(characterIndex: Int) = track("character_unlock_completed", mapOf("character_index" to characterIndex))
+    fun interstitialShown(characterIndex: Int) = track("interstitial_shown", mapOf("character_index" to characterIndex, "ad_format" to "interstitial"))
+    fun interstitialDismissed(characterIndex: Int) = track("interstitial_dismissed", mapOf("character_index" to characterIndex, "ad_format" to "interstitial"))
+    fun interstitialSkippedCooldown(characterIndex: Int) = track("interstitial_skipped_cooldown", mapOf("character_index" to characterIndex, "reason" to "cooldown"))
+    fun interstitialSkippedOffline(characterIndex: Int) = track("interstitial_skipped_offline", mapOf("character_index" to characterIndex, "reason" to "offline"))
+    fun interstitialSkippedFreeCharacters(characterIndex: Int) = track("interstitial_skipped_free_characters", mapOf("character_index" to characterIndex, "reason" to "free_character"))
+    fun interstitialSkippedNoFill(characterIndex: Int) = track("interstitial_skipped_no_fill", mapOf("character_index" to characterIndex, "reason" to "no_fill"))
+    fun interstitialShowFailed(characterIndex: Int, reason: String) = track("interstitial_show_failed", mapOf("character_index" to characterIndex, "ad_format" to "interstitial", "reason" to reason))
+    fun characterUnlockBlockedOffline(characterIndex: Int) = track("character_unlock_blocked_offline", mapOf("character_index" to characterIndex, "reason" to "offline"))
+    fun saveIntegrityFailed(reason: String) = track("save_integrity_failed", mapOf("reason" to reason))
+}
+
+object SdkBridge {
+    private var initialized = false
+    private var analyticsEnabled = false
+
+    fun init(
+        context: Context,
+        config: MonetizationConfig = MonetizationConfig(),
+        onAdsInitialized: () -> Unit = {}
+    ) {
+        if (initialized) {
+            onAdsInitialized()
+            return
+        }
+        initialized = true
+        val appContext = context.applicationContext
+        if (config.appMetricaApiKey.isNotBlank()) {
+            val metricaConfig = AppMetricaConfig.newConfigBuilder(config.appMetricaApiKey).build()
+            AppMetrica.activate(appContext, metricaConfig)
+            analyticsEnabled = true
+        }
+        YandexAds.initialize(appContext) { onAdsInitialized() }
+    }
+
+    fun track(event: String, params: Map<String, Any> = emptyMap()) {
+        if (!analyticsEnabled) return
+        if (params.isEmpty()) {
+            AppMetrica.reportEvent(event)
+        } else {
+            AppMetrica.reportEvent(event, params)
+        }
+    }
+}

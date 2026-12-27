@@ -1,0 +1,5726 @@
+{
+  "schema": 1,
+  "characters": [
+    {
+      "position": 0,
+      "id": "reika",
+      "name": "Рэйка",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/reika/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "2b0239c09c48c139c53627ac5377d414d63c6c0c5e41056c4e07d540936d4f59",
+          "bytes": 175992,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 1,
+      "id": "satomi",
+      "name": "Сатоми",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/satomi/05.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "a3bad91e0a9d379c77067c880ba901f7df1126a499612ceec6f6b7a7f6e98795",
+          "bytes": 186928,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/satomi/02.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "f6e2201af44189b4e1a41b839e241f2092aef34c6cab1abf8648e8681e60e677",
+          "bytes": 170310,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/satomi/03.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "28c39407d28c7ca43a2e02d73cb3eeccf1bbd3c8eaac3089e819b45285fac39b",
+          "bytes": 171532,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/satomi/04.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "e38315e0e8e60c675778ad1c2cfde5dff84978522ab51247d5670c1b992d7bfb",
+          "bytes": 171930,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "id": "mizuki",
+      "name": "Мидзуки",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/mizuki/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "b2b5debbc83d86e89bfde27100fa0f092c191bcccb9bca23230d45e8f758f679",
+          "bytes": 1263376,
+          "dimensions": [
+            4096,
+            6144
+          ]
+        }
+      ]
+    },
+    {
+      "position": 3,
+      "id": "hina",
+      "name": "Хина",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/hina/01.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "f88e8495da8270cfda5a319a5864213b0d1dce985c3072e2f0750c567288fb88",
+          "bytes": 2251938,
+          "dimensions": [
+            1664,
+            2432
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/hina/02.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "042141bbb18257f0daa4e8ec38f385842fd638fb8f6253adf00b0430f600b8fa",
+          "bytes": 2298528,
+          "dimensions": [
+            1664,
+            2432
+          ]
+        }
+      ]
+    },
+    {
+      "position": 4,
+      "id": "reina_new",
+      "name": "Ринэ",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/reina_new/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "cbdd292cf08b5fd6ae073c06a8d3aaa23335477bd5762da97f6308ffa18093e1",
+          "bytes": 1229896,
+          "dimensions": [
+            4096,
+            6144
+          ]
+        }
+      ]
+    },
+    {
+      "position": 5,
+      "id": "ran",
+      "name": "Ран",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/ran/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "55b5206255fbd71d82fc2ef597ebba258b51cf009d56d1f656baafd6378020aa",
+          "bytes": 216038,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 6,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Йор Форджер",
+      "id": "yor_forger",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/yor_forger/1.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "4f6956d4dee8e4126cf14221f01ced1ca50e75e5a10072a155e91d11bd5efc72",
+          "bytes": 2279490,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/yor_forger/2.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "87b0f8dbab2611e4fe67dddb094e438e7c7c7733f298f0a7532450bccf245b82",
+          "bytes": 2296058,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/yor_forger/3.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "a85cc36884f7e2bbc468b2c20240f9e74394357588f905811ce7cca0557e2116",
+          "bytes": 2425954,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/yor_forger/4.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "2130f3079fd3f91bf70b5c6e54869f8ee4b2c12152d55a3a9768c70a715358b9",
+          "bytes": 2260416,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        }
+      ]
+    },
+    {
+      "position": 7,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Ария",
+      "id": "aria",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/aria/127356936.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "dd1fa6c1a1568764583096be9ef2dacfeb063092499b309d912355431ed8a542",
+          "bytes": 1863134,
+          "dimensions": [
+            3200,
+            4676
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/aria/127356938.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "7f7a5c362905dacd2f8ddda5334a7f20299afbcea760b6bdfec3eeb9864f09f0",
+          "bytes": 1692332,
+          "dimensions": [
+            3200,
+            4676
+          ]
+        }
+      ]
+    },
+    {
+      "position": 8,
+      "id": "selestia",
+      "name": "Селестия",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/selestia/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "a6d403ca33c06425d05db321e931e770d89a3d40c7d73a70c97a18d16dbe09aa",
+          "bytes": 3115250,
+          "dimensions": [
+            1536,
+            2040
+          ]
+        }
+      ]
+    },
+    {
+      "position": 9,
+      "id": "elise",
+      "name": "Элиз",
+      "color": "#77A8DF",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/elise/75745792.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "e063e7474bc8022c3190b31bf12be67a2abbb1c45cc03f1bc02f620026433a49",
+          "bytes": 155952,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 10,
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "name": "Флора",
+      "id": "flora",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/flora/108248792.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "dde27536d626227ab2de36d375f07627c6fa69e5999e46766e7d3b12328cb765",
+          "bytes": 160260,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/flora/108248858.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "87aa9b31d96aaacaa5b6368156afd7bc2ce9809ff5622ce83f0a9c1de038f0cc",
+          "bytes": 164072,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/flora/108248937.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "e49bb5d35584427f6ae711d50578b1cfb89f93d0fefba0034ce407f9edd42365",
+          "bytes": 175286,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/flora/108248936.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "6a495f4a4b49659982007213c966efdd42369e01c9d757fc44c9198cb086a49c",
+          "bytes": 170404,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 11,
+      "id": "nanami",
+      "name": "Нанами",
+      "color": "#D69681",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/nanami/52508997.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "270613aa4f689847efa2073a33ad5110fe6a7ad7b79ecf6fc3592ef590c0ef77",
+          "bytes": 139908,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/nanami/52111052.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "ca47b7a207c12492eb92c3f40968997e2a7446326f0b8597e2686813b5f9234a",
+          "bytes": 634768,
+          "dimensions": [
+            1920,
+            2880
+          ]
+        }
+      ]
+    },
+    {
+      "position": 12,
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "name": "Хината",
+      "id": "hinata",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/hinata/138231757.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "945e66e563442d85628d301befaa5b851c1ede2039c6acdb3f68e03283cc59d4",
+          "bytes": 978014,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 13,
+      "id": "yurika",
+      "name": "Юрика",
+      "color": "#53B39A",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/yurika/78923987.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "6d9544761ee3dfc8f38535fdac42c26c378e5bcb456cc6359177c8669263d948",
+          "bytes": 131912,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/yurika/78924083.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "2cdc6f0b88b69dc1409225346e7dc3bd841c64de07d3fce9abd4217d032d1969",
+          "bytes": 110594,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/yurika/78924130.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "9d22b375ef0f3c6fa9617c68e7728f6bb1d9edb7eb4010c9324e61417edadb84",
+          "bytes": 111982,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/yurika/78924289.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "18f599c6229255cfbd27165cec0fdbbccd54b9948c346fade9069e7dd9368acb",
+          "bytes": 108496,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/yurika/78925098.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "aac006fda386ca95bf14bf39125728d4fe20d5f5741f20b207e317017fcdd031",
+          "bytes": 97956,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 14,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Сара",
+      "id": "sarah",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/sarah/1.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "21e4300080e178975a509d5e3186da4af1a7df5297b31f13827180d9718abd65",
+          "bytes": 1737660,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/sarah/2.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "9ca5f5b7f991cb1ebd0e7452df682767f0a243db277129c005d25566defd58f6",
+          "bytes": 2149494,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/sarah/3.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "fa956837e9e66988b6fbf08c37c9072a542aa57948907846634ac791bd13b83d",
+          "bytes": 2192670,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/sarah/4.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "b6afceb6a594631ce6efe0f7ba80917c6315a645c4cbd489e99caeb9969a6a32",
+          "bytes": 2001112,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        }
+      ]
+    },
+    {
+      "position": 15,
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "name": "Лилу",
+      "id": "lilu",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/lilu/24996457.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "98183a31a86330a870172af4d636d4aac2a5dbb884a8e2c6d464716bfc1681ce",
+          "bytes": 239512,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/lilu/24996458.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "efed8e6c0b86422ace297fef3132d894c5f882a467c693b7bc005bd7931577d5",
+          "bytes": 220018,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/lilu/24996461.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "1bda13c4d5cc9310b36e2598e0b647600169bc5f824c7a4d9808c1f917eb5a90",
+          "bytes": 213208,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 16,
+      "id": "marina",
+      "name": "Марина",
+      "color": "#D96F85",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/marina/72285207.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "eb370c232bc902833d84976d849322e2dd3858fe2418fc9d621e5c21725bdaf7",
+          "bytes": 229856,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 17,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Хотару",
+      "id": "hotaru",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/hotaru/1.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "022d10115dd1e5e14517726eb26d234f8f98c6ac1cd86cbc6b3edda1c7238bab",
+          "bytes": 181086,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/hotaru/2.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "be66b99ace77ac156262c244d502fb5f987078ff80b4121b9f5a48c5149956e6",
+          "bytes": 176080,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/hotaru/3.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "93830b288d6c66496e34a35733192a7d806b35d460df640e9f0f705a5df539d4",
+          "bytes": 179762,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 18,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Асука",
+      "id": "asuka",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/asuka/139773929.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "5a1c34480746a8f1f397b4f2519ffe6074b3e4acdd0af6a662af495968900c17",
+          "bytes": 289832,
+          "dimensions": [
+            998,
+            1459
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/asuka/139773957.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "3855a58eca477bdb76c1ec2990fda0d2e5d270f86870a5078e734a8340650a39",
+          "bytes": 308118,
+          "dimensions": [
+            998,
+            1459
+          ]
+        }
+      ]
+    },
+    {
+      "position": 19,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Ника",
+      "id": "nika",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/nika/67405636.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "adde956b6ba673723ea72ee0acf0277c895d599c5db75285ac433f07df940b89",
+          "bytes": 193262,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/nika/67405640.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "f9fd042604d47c40557d23b2d9d10c819726023e23a3ba5c2751fb4415e6ebfc",
+          "bytes": 195260,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/nika/67405642.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "4768927319e698a352e3564d043455e943340437ae8d43cc417a28fb636a2a0e",
+          "bytes": 188040,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/nika/67405644.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "32963e15f3cb41e07bd90861fce06f9dbd9069dd607a1f8999e1632a579df5a6",
+          "bytes": 201290,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 20,
+      "id": "helga",
+      "name": "Хельга",
+      "color": "#C6A2D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/helga/65417035.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "3a63e57333dfc8643823894ed05e02cd5666bfde98ce81fe02c9ddccab4738a1",
+          "bytes": 142908,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 21,
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "name": "Аки",
+      "id": "aki",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/aki/143722351.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "08c46b91059fbc293e95eb053b1be78ddafe03b101fb72ed95861306872cde4d",
+          "bytes": 757396,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/aki/143722353.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "16893a89bdd9bbc0486829610a41d073c836fdae1003c491d1fae26acd8271fc",
+          "bytes": 774924,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/aki/143722355.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "c50bb88bc8fcfae356b30a536c238f38d900e408d6d1d0aacb9ef3f801b1d51f",
+          "bytes": 785548,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 22,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Эмма",
+      "id": "emma",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/emma/51949234.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "9345468c13b134a1b608edfd1eee9b3e95a33e0fe4433bbcb3341bc51c7de398",
+          "bytes": 183484,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/emma/51949242.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "676072cd6f22a770b641b870713a5079f30052941395a8beaf5df4068dcdc68d",
+          "bytes": 207478,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/emma/51949220.webp",
+          "title": "Доверие",
+          "goal": 225,
+          "sha256": "281694a48c1f711db37470c045f98d3e3fc6e299299a9beb7472a4398dc99e71",
+          "bytes": 147080,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/emma/51949215.webp",
+          "title": "Близость",
+          "goal": 350,
+          "sha256": "1b3e60c82ea5a1f1bcc4f8c34cde11555d059132e293d703cf4d69b76b8b55d6",
+          "bytes": 157162,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/emma/51949213.webp",
+          "title": "Тепло",
+          "goal": 500,
+          "sha256": "1bd991f707e6970ac2f13d097d730d46f44966012d49d7777ccf55318d613f00",
+          "bytes": 157670,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 5,
+          "art": "webp/emma/51949237.webp",
+          "title": "Сближение",
+          "goal": 750,
+          "sha256": "b186b080b22554d650aa4c963053736f19b090dc7a2c90d0ca2921b1a0311730",
+          "bytes": 144510,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 23,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Фрея",
+      "id": "freya",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/freya/113349282.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "cc3bafe083295279b750e7f13ef525f9800b9b43d32cd1a1b52cbd8fb9e6252b",
+          "bytes": 2016584,
+          "dimensions": [
+            1536,
+            2120
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/freya/113349297.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "5842c1b3016d979e51a0f055b9479c5161e43664e2b96dab9970d93c749df3d8",
+          "bytes": 1968166,
+          "dimensions": [
+            1536,
+            2120
+          ]
+        }
+      ]
+    },
+    {
+      "position": 24,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Аой",
+      "id": "aoi",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/aoi/143297830.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "47ac58e2ac5f7c87db3e7acac52fa8e4fe91be7cd7cc99b7eda3a9094bae177c",
+          "bytes": 1048998,
+          "dimensions": [
+            944,
+            1680
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/aoi/143297837.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "ac2ec0e384a466bae5c4b751aebf02e50b4291b81ed12cb473ab3b4f606ca1f6",
+          "bytes": 1015988,
+          "dimensions": [
+            944,
+            1680
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/aoi/143297838.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "162bc5b9ca3baf58384c5be81fdd8215a6c9f4791f1007608d4bd4060f32f6ad",
+          "bytes": 1100398,
+          "dimensions": [
+            944,
+            1680
+          ]
+        }
+      ]
+    },
+    {
+      "position": 25,
+      "id": "sabrina",
+      "name": "Сабрина",
+      "color": "#E6C76B",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/sabrina/54031077.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "9c263dbc37707aeff8d915563fefc292255652149703032442fc48b90c84bf09",
+          "bytes": 390092,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 26,
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "name": "Дафна",
+      "id": "daphne",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/daphne/106053849.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "831f2b9713e685c679ae4de2bbd44240c85961883f7d45d42a670b3d04f331b9",
+          "bytes": 168816,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/daphne/106053847.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "9d88d69a0178e61dff48906f397389e2743ff35af687ba4ad61b8f5c01f9c715",
+          "bytes": 208874,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/daphne/106053837.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "d6f1534e463005a3aff8706bfab83ab079f6f2a4dd353e3cbc64af2adc7fe990",
+          "bytes": 168866,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/daphne/106053843.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "5680836783a824bcc60671f9b1b492ea58ceed5ea696c74780512efd2be89cc5",
+          "bytes": 121968,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 27,
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "name": "Белла",
+      "id": "bella",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/bella/70920717.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "ffd069302a19060c735ebef329b3054ec4a8c5e48f6a2356ddfa8e4bb9c36001",
+          "bytes": 201614,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/bella/70924970.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "ce671a46612ccd91b0e725a643782b3714bf1549c58a3c72914fb7558d556157",
+          "bytes": 409272,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 28,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Вера",
+      "id": "vera",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/vera/46140016.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "cdc9f87969dc6b28409a3bc76c7a19b2a47fa4b026e9ffbf140d9cc8efbc2b9b",
+          "bytes": 244670,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/vera/46140019.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "da9e9a6f5a5e75e800f39f65857dda05a7f2508232cbc405b74e8226e40d2a11",
+          "bytes": 227434,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 29,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Хлоя",
+      "id": "chloe",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/chloe/25575375.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "08c7a5569663bd9bd9f1fa52e93fb9a1fb5a5181630454af91cdf6c78b5305dc",
+          "bytes": 158618,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/chloe/25575376.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "bb1927a9ab8625daa0b6b21265f0404c0ad5c8d3bae50a6d23418aac789f5710",
+          "bytes": 160542,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/chloe/25575381.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "0aa44214bb1e086f9360a855fab6708ccbce2f7d519b70c02a4da670ebc868cb",
+          "bytes": 150160,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 30,
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "name": "Ева",
+      "id": "eva",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/eva/59353740.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "c1ca791f31ba10d51afdf8d83c272923ca2c2f0e45d19153ebf25dcb1b3530ff",
+          "bytes": 187504,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/eva/59353733.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "08f5e23c6f7e1ee0c687b0630d1e5e9e71f4a6ee6c0b9577710465661947569c",
+          "bytes": 191604,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/eva/59353734.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "5565b650137a89caff10d3f1da3c280e557b516a737f168b4d3d576d382d7182",
+          "bytes": 173058,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/eva/59353732.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "8732003f2b03f365c96c72b0658fe01f1a5a1ed0f6f1a395f42638ee7fa85522",
+          "bytes": 190950,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/eva/59353737.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "853825d63b46fb87388899f3a0827add29741eadb39b03cd6a553c25c2be80f6",
+          "bytes": 168042,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 31,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Диана",
+      "id": "diana",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/diana/59153455.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "eab6c2140687506e091277ca1e04bde8082078a88e95a11690d4e24bb31b2f91",
+          "bytes": 162718,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/diana/59153457.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "12474612a0cfe9d2c8ce64866c3ebd766fcbfa6f0ce3a004256fccb0904e8067",
+          "bytes": 178132,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/diana/59153458.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "4c00d91cc8d83f0295eb2c05a237ab74dc30eff4b2e3ed8d6ec2d285e262cef7",
+          "bytes": 156488,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/diana/59153462.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "578082e84abe9de2f67b9eb32f47600317fdfb748ed41da0460d4d87732f6b5d",
+          "bytes": 164704,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 32,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Эми",
+      "id": "emi",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/emi/1.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "ae969beb0141c62875833319475d2c2ae87cd239bf1a71d892fb6518d5a48837",
+          "bytes": 690642,
+          "dimensions": [
+            896,
+            1152
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/emi/2.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "d185846c19e3583bcfd014809d237ac8fd55b8bd94e2def02828328045310882",
+          "bytes": 736216,
+          "dimensions": [
+            896,
+            1152
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/emi/3.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "71c2c8b82bfb8621d21ec50ca93ad5e48ac2003b588f04e848510802dc9bb732",
+          "bytes": 850904,
+          "dimensions": [
+            896,
+            1152
+          ]
+        }
+      ]
+    },
+    {
+      "position": 33,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Грейс",
+      "id": "grace",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/grace/73359841.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "f8b88e7569874e8326a528aa9611914beff7d2f9cfe7ab13ed5db569449daf57",
+          "bytes": 231888,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/grace/73359846.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "837d4c51e5053c0a54ba9042b7133f10e0c9c1c318e65c5421032bc5b37694a8",
+          "bytes": 228660,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 34,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Хана",
+      "id": "hana",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/hana/1.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "ac096556fac1133f367350b923bbb2eaafa2bdc0d3302b2494a837829f743ba0",
+          "bytes": 166928,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/hana/2.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "82f63c12d69561a211a6f0274396c15e00abdde5bb97aab952e2606b10a08be5",
+          "bytes": 202960,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/hana/3.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "8893943462d7876df85f274df0292498b31afb8d6935ed603ac4308c9bb57527",
+          "bytes": 195648,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 35,
+      "id": "tamara",
+      "name": "Тамара",
+      "color": "#D58D70",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/tamara/58621881.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "f5ac71f4d63444011a8a08d3acc3dcf67a9bd42ddd46f3256bb5ece98251207a",
+          "bytes": 1763106,
+          "dimensions": [
+            1176,
+            1488
+          ]
+        }
+      ]
+    },
+    {
+      "position": 36,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Жасмин",
+      "id": "jasmine",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/jasmine/59768198.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "d50dc5f48c3f022e07ba466490e45dc42918b6362bdef625d03bcb0e2ecd9b08",
+          "bytes": 200444,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/jasmine/59768200.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "e4be5013959130b0ca4488288aa5cbeb5d534afc914d507b4a8c12264da9348e",
+          "bytes": 195688,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/jasmine/59768202.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "bdcf169c4a1fa0f1978f6b6b191a01464f002e1030d1d3ed507794c5a4c5d769",
+          "bytes": 192734,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/jasmine/59768205.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "6ff276212b4778f2d9067ad4e396416fe0afcc54b270a89e58eda23ccb5f6a89",
+          "bytes": 191130,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 37,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Ума",
+      "id": "uma",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/uma/82539186.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "b424511b3080f8dc0cf6b5aa6d44f2642c6bd428661ebaf30b5908e3de65488c",
+          "bytes": 1866034,
+          "dimensions": [
+            1152,
+            2016
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/uma/82535125.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "dc8c117243c55479d7eb36aa1d87910ce6ce502411a392bc41a4e89a3d28d03d",
+          "bytes": 1818002,
+          "dimensions": [
+            1152,
+            2016
+          ]
+        }
+      ]
+    },
+    {
+      "position": 38,
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "name": "Рэйна",
+      "id": "reina",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/reina/131792619.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "33ed35792e235539962d40e2e77f866e8e63055003f30c2dff6d9b17ad7edefd",
+          "bytes": 1922162,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/reina/131792620.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "79c954c7e46ad40cee7dadb285f9069a04d4ff14f33db367764e2a146e3b4d96",
+          "bytes": 1919764,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/reina/131792631.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "6728b8911e2dc37081c39b769774e4f3e41a36f22a6b6bf195ee356f88888496",
+          "bytes": 1867018,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        }
+      ]
+    },
+    {
+      "position": 39,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Яна",
+      "id": "yana",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/yana/58579084.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "5b06cdc926dcdc7171c8c59d857a93972fd345525623fd00cfc3c578715d7a09",
+          "bytes": 405038,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/yana/58579095.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "1414e95f6b2724b4c4926cc88b25766144ee045faf45d770391953ef7349c59a",
+          "bytes": 479804,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 40,
+      "id": "alina",
+      "name": "Алина",
+      "color": "#E0A47A",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/alina/59769115.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "088fdb2985ebb7a95770d5375388dcd82b9c0d3f1c32010c90b10d8b645ac149",
+          "bytes": 148012,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 41,
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "name": "Зоя",
+      "id": "zoya",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/zoya/59967202.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "122bd8478fc3e8622c712bf723614508b67efb88c5ca9c73bcfedd701eee93f4",
+          "bytes": 166322,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/zoya/59967203.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "462ca93eba6b772792ff1cefe62fddc1451289a169cca6f2ba514d613af786e9",
+          "bytes": 159010,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/zoya/59967204.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "53951f1b201bf6538f915c3a901d6bff6e595c0dcae0f11fbef99e6e34348be3",
+          "bytes": 144516,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/zoya/59967206.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "5ad1475cbecd8d468d33bc2e2c2ef4fb04ca12f27547ac456172dd9b21b2996c",
+          "bytes": 159756,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 42,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Рика",
+      "id": "rika",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/rika/1.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "815aa7ee67e26718f7aa7447453c495f823ca914ff3c5f973dc86b807bb82b35",
+          "bytes": 2360494,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/rika/2.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "fcc6c206d5b7a642dc75acd96455332e2af139c0ede21c8ab03c085a92794940",
+          "bytes": 2195164,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/rika/3.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "414c4c2f6b299b5df9a25955e12f358aa2bbf72e5aa10e5c0a6161a5411e9e5d",
+          "bytes": 2421684,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        }
+      ]
+    },
+    {
+      "position": 43,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Камилла",
+      "id": "camilla",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/camilla/74922926.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "8cf25c34d067b4409c9eb4b1226350366915140f016d3a8efc90094eece6f624",
+          "bytes": 190856,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/camilla/74922929.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "39eea5df75ce3753bc51594bf98ccd9c54298ca8a18db78baea4c06b8ec98cb9",
+          "bytes": 195936,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 44,
+      "id": "roxana",
+      "name": "Роксана",
+      "color": "#B56488",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/roxana/69912125.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "ac1c7e79b7ff5f92d8a2634e2eef2c16c8c529d27a2dc03dead7e921e5f12ace",
+          "bytes": 211770,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 45,
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "name": "Одетта",
+      "id": "odetta",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/odetta/76510734.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "ffea14c2226b26daf435e439bdfcc11c24b5f80793367c0f9938c13ff5786221",
+          "bytes": 140016,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/odetta/76510749.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "5316808c2888dffd689d5fa606a31a6b0e2fd349972c581e33f48cfef7917464",
+          "bytes": 144638,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 46,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Рин",
+      "id": "rin",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/rin/140053414.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "e9638f67647019b21a79cc45f0a8f93a14bc2320ffa65b61f2638b44781acd02",
+          "bytes": 177168,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/rin/140053418.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "bc606934b2d0b064ab12831abe2153ebf432dfdbaa81e9e25316a02305858c27",
+          "bytes": 165792,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/rin/140053421.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "6c949b8e8655aa14b2c5a5ada0bf751f6669d4ab0e39360b6e89eb9cb21f0da1",
+          "bytes": 174084,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 47,
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "name": "Каори",
+      "id": "kaori",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/kaori/1.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "21a6a8b8e841577a94b8b344573c3e55adaee760d6a84793e3852cc87c605033",
+          "bytes": 278410,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/kaori/2.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "c0efedb9000cf0d992ee1fded7eee74a4ade64fc1eec21daadfffad43b7e48d0",
+          "bytes": 144760,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 48,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Сиро",
+      "id": "siro",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/siro/143400050.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "2e881e5fcf265dcc656629247dc3fc89834a4c192339904a0be48f05f2d858c6",
+          "bytes": 984742,
+          "dimensions": [
+            2688,
+            3840
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/siro/143400052.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "f44568e049fe653792005e8ef7458d93f1cd7bb5fa7f2be037d40c931062081b",
+          "bytes": 994076,
+          "dimensions": [
+            2688,
+            3840
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/siro/143400089.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "8636e8a3ef5c539af5fb309cad3c3eb098e104f94a9cad3d4180018b76e7e749",
+          "bytes": 1121708,
+          "dimensions": [
+            2688,
+            3840
+          ]
+        }
+      ]
+    },
+    {
+      "position": 49,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Кира",
+      "id": "kira",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/kira/60166607.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "6dcfa42e7ad02a052c7249e7d3077d344f808ca141440337592f6f408678974c",
+          "bytes": 158136,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/kira/60166608.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "b5b3ede5b6d1081368cfd7eb095a49de76a61658eedd7449a18d81f7cb09ed27",
+          "bytes": 163946,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/kira/60166609.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "23d1fd5c0c332203192044032433f982bc63c93156f48a27296bb57c2000f011",
+          "bytes": 163788,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/kira/60166610.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "e9bdac85edd059bd156ba5b262e51b5b13de31d2a9cae5aab39fe0686e96c8f0",
+          "bytes": 160182,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 50,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Куро",
+      "id": "kuro",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/kuro/149360922.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "1f74e42f726c09cf865e156689fc5cfcf6d448d8f02249970b7313844a9f9828",
+          "bytes": 193130,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/kuro/149360923.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "8f5a2a555c7c45f17ec0518dd63648f397f6e999c365e29f65e762b25c1965a9",
+          "bytes": 189292,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 51,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Юки",
+      "id": "yuki",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/yuki/1.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "6aad597d83e0d6921ba5d0dd3d6a17b1e76417a87c4072943b22cf67ecdbfdb4",
+          "bytes": 2022030,
+          "dimensions": [
+            1536,
+            2120
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/yuki/2.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "0e98456642e858cc0dc657ea77a9ff61302b82c41f6e635b359e152b9febe934",
+          "bytes": 1660474,
+          "dimensions": [
+            1536,
+            2120
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/yuki/3.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "fac9946ef1a4b27525edb16d8ebae80a5fb00689d4234bf280e3217307c5ec53",
+          "bytes": 2009552,
+          "dimensions": [
+            1536,
+            2120
+          ]
+        }
+      ]
+    },
+    {
+      "position": 52,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Мэй",
+      "id": "mei",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/mei/1.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "c1a3ca9ee3c01989bb98c060ae281df32c85eb414cb5b23a42c448f085902137",
+          "bytes": 190626,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/mei/2.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "760e3930e1210fc41252a26237a05cfbd529dc770eb5a57288f63757ca45393f",
+          "bytes": 176374,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 53,
+      "id": "daria",
+      "name": "Дарья",
+      "color": "#9D79B8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/daria/75217107.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "af5bf246afea9cdc89adeb3a05af1c27c3bc0941aefe90bc222530a884373f1b",
+          "bytes": 7334704,
+          "dimensions": [
+            2496,
+            3648
+          ]
+        }
+      ]
+    },
+    {
+      "position": 54,
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "name": "Майя",
+      "id": "maya",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/maya/67404670.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "2d85333c74b3299f5e4ceea13268c4218fffd42332d569b624989e40380917a1",
+          "bytes": 207554,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/maya/67404671.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "eafa765bbe849dbc8f98e02cef6e80543a020ead12af907ae9e88f8852a70e51",
+          "bytes": 193756,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/maya/67404672.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "dcadfd75daf2a3591a2e2a8afd18db494b0f4c0fbdb22a0bf1961d43bda92e76",
+          "bytes": 204696,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/maya/67404673.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "7b9c88d57aa1f76d87b8af282b87837e28620ef3238b814066f2c21f0516b179",
+          "bytes": 199678,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 55,
+      "id": "vivian",
+      "name": "Вивиан",
+      "color": "#D88FB8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/vivian/80104871.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "1cf5e6ef6246ea36be74a23f23c2913111c3802554dc4df084b8f2b2b285e8de",
+          "bytes": 274012,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/vivian/80104945.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "48637e45cabf53c53c5a828cabd0315e073a93f6bbf6481112026e478707476b",
+          "bytes": 261316,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/vivian/80105083.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "f728ccd44d48fb5e7dc4fac5fc423fe76ed714dbf059dfe81f5d826fb40081e1",
+          "bytes": 259924,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 56,
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "name": "Мия",
+      "id": "mia",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/mia/1.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "520739dfab1817b3de6f7aedb2e9067997a13e4f0d02d84e0ba65b4b963b6a52",
+          "bytes": 812580,
+          "dimensions": [
+            3200,
+            4676
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/mia/2.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "ea6a3e31573e43fe976899b877ef589a81841bf5db93ce1169a62c7571717950",
+          "bytes": 962336,
+          "dimensions": [
+            3200,
+            4676
+          ]
+        }
+      ]
+    },
+    {
+      "position": 57,
+      "id": "lavinia",
+      "name": "Лавиния",
+      "color": "#D1A16E",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/lavinia/77478981.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "57b4839a153d688547676dd819a22fa4df0cb8f6969640e7a42ec3c73e9fb470",
+          "bytes": 193208,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 58,
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "name": "Нана",
+      "id": "nana",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/nana/143093935.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "af2b57fe9e6ffdce6afcf3cc3d7b96b6755f03c56a7e920188113d6503823f1d",
+          "bytes": 945668,
+          "dimensions": [
+            2688,
+            3840
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/nana/143093951.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "49b4431462043c1e4b36135d6fea5190ce641d15bd7a2c0cd90d54b8ff0945ad",
+          "bytes": 1099678,
+          "dimensions": [
+            2688,
+            3840
+          ]
+        }
+      ]
+    },
+    {
+      "position": 59,
+      "id": "naomi",
+      "name": "Наоми",
+      "color": "#B47BD6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/naomi/74543521.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "4dfd148838698cdc35eeab912329f097119c169ff56e139dc3d719c3bb2f3498",
+          "bytes": 1663444,
+          "dimensions": [
+            1536,
+            2040
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/naomi/74543531.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "988d12f83a629b9111f5f66bdac6d7f4feaababc2496a027854ed292ab9c9050",
+          "bytes": 1551442,
+          "dimensions": [
+            1536,
+            2040
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/naomi/74543536.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "09d56f28a18ebfe2d0b8d3bd7f18d7a26b9d0f8bd852bedc3e1b53aa0a7ae597",
+          "bytes": 1545982,
+          "dimensions": [
+            1536,
+            2040
+          ]
+        }
+      ]
+    },
+    {
+      "position": 60,
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "name": "Оливия",
+      "id": "olivia",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/olivia/67620979.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "dc58ab9572bcd1fec0081cff203f9299b780c5861813a61fef95ee2d1e7280a4",
+          "bytes": 184780,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/olivia/67620980.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "330de37d6e80594e494e35fdc8857bcd96142068efa7cbc505541686bff90782",
+          "bytes": 187994,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/olivia/67620981.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "6071a4eeabb598b500fe630e3b2c41426beefc5d9fa98c5393fb49cb2dd725c6",
+          "bytes": 195720,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/olivia/67620982.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "6f3fc2e67d2e9ea718b505b129d4a5fbb0f8ab2a82d939a5296c29870dbc5653",
+          "bytes": 170686,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 61,
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "name": "Сакура",
+      "id": "sakura",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/sakura/1.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "83058abc201cf80acb0ff19652065a5bd3348821a6f954c65d3c8cfe6197b27e",
+          "bytes": 171352,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/sakura/2.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "02e42eee0b5817cc90d84ab796a55a2e6520b47a3509910b4711be31d2269101",
+          "bytes": 203972,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 62,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Полина",
+      "id": "polina",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/polina/67621370.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "a0741fb143f213893f6292718db31b60822b631c22425cdf89e524edf0454dcc",
+          "bytes": 186788,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/polina/67621371.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "1d8b787ee913f59c63636133b9fca2c0f5626c7b4adab6f7796e965922d0d157",
+          "bytes": 188360,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/polina/67621372.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "2bdff01d33db76d396f3e1246cd6767c8556de3bfd04831f1f7fedfe4b309555",
+          "bytes": 186074,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/polina/67621374.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "ddbed5be89a7404f4e79f3db244960e3670d97edb2812dca8bd373aea9e15916",
+          "bytes": 188226,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 63,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Юна",
+      "id": "yuna",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/yuna/138339903.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "ffe597d762a398255e43ff8bc6e38a1228c9aa230e4ae7d7692ba68ae7b8bfce",
+          "bytes": 297676,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/yuna/138339908.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "30264dad22aa890c32bac41d703f07ab82f8b1a4e9200c18bc47df0ddc3de28f",
+          "bytes": 247470,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        }
+      ]
+    },
+    {
+      "position": 64,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Хелен",
+      "id": "helen",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/helen/51552494.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "0880928232be68533820d0de7fcbd8dd33c915083ee0dde25edbf185170099ed",
+          "bytes": 148734,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/helen/51552507.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "d861de6d12faabdbe2244b1e038f75cc9b95824d094c3e32e2fc0f13c293d219",
+          "bytes": 198136,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/helen/51552503.webp",
+          "title": "Доверие",
+          "goal": 225,
+          "sha256": "aed616f593c898cf5e20064ef6f5e555c85600b34cad8a1648cbc7c735b0d7b7",
+          "bytes": 224640,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/helen/51552502.webp",
+          "title": "Близость",
+          "goal": 350,
+          "sha256": "e76e0c6380d37d0c524fec50f65644221b5b1a63651199131efb56d350d0efe0",
+          "bytes": 193538,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/helen/51552501.webp",
+          "title": "Тепло",
+          "goal": 500,
+          "sha256": "e0ebb016908ae021c49b9be8429b103c1e41783f3e8f3ddebf328397e881feb5",
+          "bytes": 127976,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 5,
+          "art": "webp/helen/51552498.webp",
+          "title": "Сближение",
+          "goal": 750,
+          "sha256": "36d4c5f110778299e5ceb142ba5b2dbef1fd5e56fae6b828a4b5c42545f95e12",
+          "bytes": 159650,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 65,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Роза",
+      "id": "rosa",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/rosa/72538258.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "a97c8760b514d7688235e40200342aea6c1b1f668bb71a2a8413f973f6db8f4f",
+          "bytes": 224258,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/rosa/72538335.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "d24e4ba8ccd160c58814bbbd5351ff7dd9bdd67d7f1b88f4830e4c5a8335cf35",
+          "bytes": 222280,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/rosa/72538658.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "091007e9472fc526a00538f3ec6c71f1465f3e8be3cb7008d9a322887eb1e272",
+          "bytes": 322036,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/rosa/72538766.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "a78135067aa58a4fbf88cd436794a86c3176292f6e3002d640146cc548ce9b6b",
+          "bytes": 165690,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 66,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Лаура",
+      "id": "laura",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/laura/102206745.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "961b77f701d6a4c1eee9733cf9303037b448cd714640a10c99a43cd09fc4e546",
+          "bytes": 2100572,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/laura/102206743.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "9fdb2de60c9f641e04084fc5d0040fe12d0c71455c25fd8713b76a1334f9dd57",
+          "bytes": 2455228,
+          "dimensions": [
+            1296,
+            1896
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/laura/102206738.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "6adc68ba2bf88d9a46d4aa05eaebbc1379cc7b2f8353f617aa88e0855ccb11d3",
+          "bytes": 2095448,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/laura/102206731.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "08f82747852fb064d06e7760d74e2e578569ede45319a8a2cb72210b93366cd3",
+          "bytes": 1922816,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/laura/102206739.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "6d43391d26daec11fba3ba461abf7b212d3aac69dfca0d93dfcd862ac9a46041",
+          "bytes": 2092822,
+          "dimensions": [
+            1296,
+            1896
+          ]
+        }
+      ]
+    },
+    {
+      "position": 67,
+      "id": "raven_bunny",
+      "name": "Рэйвен",
+      "color": "#BB5C78",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/raven_bunny/73644992.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "c516fb16824a2dd6947ec0571a55d8206be31aee15b14b16be07e5600fbc926f",
+          "bytes": 1154704,
+          "dimensions": [
+            1024,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/raven_bunny/73645027.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "dad56a2effcfa4842a4cac2456938fad8efee66b586a24cad62b62adb0edebbc",
+          "bytes": 1226710,
+          "dimensions": [
+            1024,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 68,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Софи",
+      "id": "sophie",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/sophie/55737815.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "26e2e9cf219cd7eb37280f5ee3840912aff3ed6afc727eddfa181296ad7353c6",
+          "bytes": 168736,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/sophie/55737816.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "a225a2afd859f5834248aafc21292dd08ca472f78d8634bcd9d15ca4b547b1d8",
+          "bytes": 155508,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/sophie/55737817.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "9ab8441f94d88ada8195b34eff222bb930fa3e02cfd74e5d897e0b56add1f3de",
+          "bytes": 176908,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/sophie/55737818.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "d9eacb39a8b5473e6865b44807c4a573a13972e94d50e1c3e1a7e8461fecf8a4",
+          "bytes": 155330,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 69,
+      "id": "yvette",
+      "name": "Иветта",
+      "color": "#7A9BE8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/yvette/61929142.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "3eb5e594b3859bb55615071c7d35ddc4a2be2ac318d842cc914053dbe578050a",
+          "bytes": 194028,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/yvette/61929143.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "bb2cbb7be01fe2e7978f58197a7cb13c0445fc443f75e74b57441f9f7e49b771",
+          "bytes": 198610,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 70,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Виолетта",
+      "id": "violetta",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/violetta/78030970.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "69e29eda53bbb9f13666265152b85c33c66526c95bf0f00fce83bca6f6493cec",
+          "bytes": 368534,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/violetta/78031033.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "d9bdbe710cb699fa9c70b4cc191cc58568ed3964a76f4a574c265f624d6dc582",
+          "bytes": 411706,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/violetta/78024568.webp",
+          "title": "Доверие",
+          "goal": 225,
+          "sha256": "8ef9765d1ce94d09519845bd6d76e21faec17f3018741a9c25ef6a4ceadb9e7e",
+          "bytes": 291862,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/violetta/78030965.webp",
+          "title": "Близость",
+          "goal": 350,
+          "sha256": "0b8766a96f16993e2e3e1eecf9478925d3b458a7c3d5ee9e3cad03f62a0e3f00",
+          "bytes": 266322,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/violetta/78024566.webp",
+          "title": "Тепло",
+          "goal": 500,
+          "sha256": "c7d78ddbad0ca427238ff078ea627692065be40917c35ccd2102cefebf6c194f",
+          "bytes": 326448,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 5,
+          "art": "webp/violetta/78009012.webp",
+          "title": "Сближение",
+          "goal": 750,
+          "sha256": "80f690d3d6c30e0544587a7b4bda0bfb6bb9444d2941df0d25cbf6503164c649",
+          "bytes": 321902,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 71,
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "name": "Тара",
+      "id": "tara",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/tara/81117008.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "3cc00404d86b4ddad669b54f3816750fc7383a400081605234fab5a8062b12cf",
+          "bytes": 408728,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/tara/81117039.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "c2c66dc7a43b5da2d8a5fefd57e87588228ec8e9d939f69013b623b1b26f7185",
+          "bytes": 384950,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/tara/81117058.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "c136ec1af00b9b89b0b46be34df0dfc7e3323a9469c27cade6bca04bfdc2f912",
+          "bytes": 337524,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/tara/81117362.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "886c40de2899c9b97dda62b8446c55f9a54432e11033c00b2c0f4db20a74e58a",
+          "bytes": 340676,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 72,
+      "id": "monica",
+      "name": "Моника",
+      "color": "#E88EA6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/monica/62308306.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "174382d911422ecf56a2842fb01627ef4488413561304c9bcd7d5dde4aa79b5a",
+          "bytes": 143492,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/monica/62308312.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "03884360f663b59cfbb9d4b6e7df2e8f1d830710f1a5be4c7ece558f57d7a107",
+          "bytes": 159332,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 73,
+      "id": "karina",
+      "name": "Карина",
+      "color": "#8FC7B4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/karina/78442275.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "313c39a79bbab093076bbfc58e1af6846fe6b61e4456078c01ee256507c05e40",
+          "bytes": 139246,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/karina/78442276.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "dc79ccc0c1f4e3f708ccae37e93fe68bff0143172e724685bb07b7a29bad0fb0",
+          "bytes": 139550,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/karina/78442308.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "49a2b55afe6aaa9b41a3e29498fdffcbb177385cbb005ee3c3e4b1e80ea2933a",
+          "bytes": 138416,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 74,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Ирис",
+      "id": "iris",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/iris/59967590.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "560b54c06d5e82a6b2ea93d58bb80c2036bd17649a5e3bd49abbe93f44cfdf49",
+          "bytes": 164486,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/iris/59967591.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "2d87d4bd8c44a2f0dfbae6386c9e13db1646b256fd4f4c51973aab5783547d4f",
+          "bytes": 162310,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/iris/59967592.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "8640c29886560f424abd87b31d6a7a37f05e3819dbfa241e71b68c63538150de",
+          "bytes": 166610,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/iris/59967593.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "eb09d9e91b3b773aadd016cb09db61a76f6f7b2681a6b9ebafc49aff2c166aca",
+          "bytes": 158284,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 75,
+      "id": "leya",
+      "name": "Лея",
+      "color": "#7FC7E8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/leya/58766729.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "8bd243bcf8719ed2394e3d56584ce5aa9f07f8d1fa26684b275ae1453cd938db",
+          "bytes": 115514,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/leya/58766731.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "70ce8d0691cee5c9e251cd47a787d4681138582ac8ba6ae9e1808a365efea4d9",
+          "bytes": 116810,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/leya/58766739.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "3b26012e667cbfb228b38d5674666201c7b5121cc38d18e66b4eaf9671d8efce",
+          "bytes": 126744,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/leya/58766740.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "464e6affb859d3800889d0615d40c54bbbfdf57ca780761b484ebc9e24ceccb7",
+          "bytes": 116112,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/leya/58766742.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "7f321870274f5dd1ce6b62c40a9e5be9dd29a6f3539c14ad888b519ce4c67a28",
+          "bytes": 111078,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 76,
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "name": "Агата",
+      "id": "agata",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/agata/74091910.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "f1e9fde26f7c5a7f244966eef31fd024165598ed79424702481d22409b899ff2",
+          "bytes": 268366,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/agata/74091906.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "90512b4312e3340560ed43b85e0579ed90c0bb460ea75f837c9bf924fe7215b1",
+          "bytes": 250156,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/agata/74091909.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "620be0add3953ea8e0a641841071afa34b0ba46daebc0101bc00830eb43760aa",
+          "bytes": 263662,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/agata/74091905.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "7af07b54f39cd64060175ff3ea9fa1b000292ff596fb3c0786d2f5c7fa402ab7",
+          "bytes": 238774,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 77,
+      "id": "nadia",
+      "name": "Надя",
+      "color": "#56AFC6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/nadia/53165020.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "fbc957e37e7092c5734f314337eafd5e12f4bb55bdd6b8a92f9f188371211979",
+          "bytes": 148816,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/nadia/53165045.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "9903a9dfbfa24169aceec13bffba7d4e1aebf8e8b7d1544963b8786732d221f3",
+          "bytes": 163674,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 78,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Луна",
+      "id": "luna",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/luna/1.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "73cb64b6f20131e781f465f75ab65c77f68ba4e5a443f108c272bd458cb2f4ab",
+          "bytes": 1810596,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/luna/2.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "136a4ef3c5925b83502652ebffc1f7aa0aa4836e63c4345540885c7f01d916e0",
+          "bytes": 1649600,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/luna/3.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "4944a5b49f445515ac69488fecff6a1c9a91a2f202d8274a0ce896f8d7499a39",
+          "bytes": 1672774,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/luna/4.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "da1372feb00506dd4b89d483d80453c6fe14ddcec5cfa9644d278779b69c41d6",
+          "bytes": 1562730,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        }
+      ]
+    },
+    {
+      "position": 79,
+      "id": "vera_mature",
+      "name": "Селина",
+      "color": "#729CC9",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/vera_mature/84198925.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "8c64c1dce940620105187ad6558d6ac7374b9f3c929d6e2afb13a667c4a76d82",
+          "bytes": 1646490,
+          "dimensions": [
+            1344,
+            1728
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/vera_mature/84460429.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "d9a0992ca805fa568730b8145a96791f832f19956419d16d7560632f82f73c9e",
+          "bytes": 1183048,
+          "dimensions": [
+            1344,
+            1728
+          ]
+        }
+      ]
+    },
+    {
+      "position": 80,
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "name": "Хану",
+      "id": "hanu",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/hanu/134082724.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "ba0a83782c9c44c1d3fcf661b9c8aa7b2fb4ce1f10afe66173d163bf5ebbe400",
+          "bytes": 1591594,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/hanu/134082730.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "f8f458bdcbb9d2d8217d72ebe24c26633f2741fd8bfdfda5f627bad67dca9449",
+          "bytes": 1852666,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/hanu/134082744.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "cbe2b9ed35fbfc645922a21629a8338e7b1dd41064d5ead1fefe391f53e9800a",
+          "bytes": 1720324,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/hanu/134082748.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "ac594d84b61ac655934065af6359f1a952d29302ef120a3338a24a12281e6baf",
+          "bytes": 1618448,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/hanu/134082731.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "403e9ca7c07b0c87fede4fb22daacd77a6b0c4feceb4bad9fc24b41ffa8b019a",
+          "bytes": 1695816,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        }
+      ]
+    },
+    {
+      "position": 81,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Мидори",
+      "id": "midori",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/midori/1.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "ab0d08a0162f0e0f7759fed9677197722e03d960d8f03c8d8873a35c025f8da5",
+          "bytes": 255120,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/midori/2.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "5d845c84d8445b8b450d9575aa3a3ea7e90440e03262405543090d0fa3bf3f83",
+          "bytes": 237480,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/midori/3.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "34879de6497f7463bbe338eb8f952bfa29d7b3aff25b1c0695e04629773f94b6",
+          "bytes": 141222,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/midori/4.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "4f07e38bf719b0415e0f1ce9e8cb258f67bfa129449c8ca5ed0ed4c9cd9dfd3e",
+          "bytes": 246886,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        }
+      ]
+    },
+    {
+      "position": 82,
+      "id": "valeriya",
+      "name": "Валерия",
+      "color": "#E993B7",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/valeriya/77950511.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "14d86500dbc06fe78e6b3e592c59227a84a762ce8ae0a03ae5efcc546f9821c1",
+          "bytes": 133366,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/valeriya/77956838.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "580878514ed23a2b22c8b81db0b1819d8e9fd578467fda906e578e64b1b74004",
+          "bytes": 118440,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 83,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Нора",
+      "id": "nora",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/nora/107913830.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "f15f3932044246a6575468ab3f3294e9241108386fdc11fb90d02e8dc5691c46",
+          "bytes": 263638,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/nora/107913826.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "bfcbb556af50686276242f2d36ab856dd3acdde055e83f71182bef547f7c7806",
+          "bytes": 246036,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/nora/107913829.webp",
+          "title": "Доверие",
+          "goal": 225,
+          "sha256": "3a3d6c25ed35b88d4afdcba41250e99bc06dd561fb6942b40d7ca58851172efd",
+          "bytes": 240780,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/nora/107913824.webp",
+          "title": "Близость",
+          "goal": 350,
+          "sha256": "e4b749817d4d051e5776fa77a78c34e20318a6b57c8b6b0d3a5bdef831215ceb",
+          "bytes": 172880,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/nora/107913828.webp",
+          "title": "Тепло",
+          "goal": 500,
+          "sha256": "1d7b772b883784b03d736629f46ab8bf7c1a96125fce726281f3ec13ab77ce65",
+          "bytes": 214082,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 5,
+          "art": "webp/nora/107913823.webp",
+          "title": "Сближение",
+          "goal": 750,
+          "sha256": "7a7cc7c30d1189548086beb581b87a966e400259cdaf0f0be0d179d48f8cf1c4",
+          "bytes": 159950,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 84,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Мию",
+      "id": "miyu",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/miyu/121964383.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "77b64ea1143c55a9a7b7a2647c6f860889d606b25908741647b6681b940e3dd3",
+          "bytes": 145606,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/miyu/121964384.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "858dcddb16447c2635f072e88916677ba0d9a3f7e203eacb4e619ba66335325d",
+          "bytes": 156062,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/miyu/121964388.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "84d75e7c41ed5f79e8f626a5ee9561e416d4b3beade1d3e73e82a70be53b10c8",
+          "bytes": 146904,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/miyu/121964392.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "a9491425001da33d9aebc9e6e23630667581690fc940918819b3a4b542ab97d1",
+          "bytes": 151828,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 85,
+      "id": "eina",
+      "name": "Эйна",
+      "color": "#8BA8D6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/eina/48882267.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "48fe65d413913e3d4e571bdbdb2aa3357bd5fc5c861486e71de7f1e7f247be1b",
+          "bytes": 227684,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/eina/48882268.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "9f78846e8116b0afe2e0f5f1cc9acc1acfbd124078bd03feff40b3f7205fa45e",
+          "bytes": 243292,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 86,
+      "id": "renata",
+      "name": "Рената",
+      "color": "#D288A5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/renata/59153077.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "ff4c31748f458b5d1124da9ed0223e33ac0df10383c03cf766c342bc3b3663d4",
+          "bytes": 121598,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/renata/59155706.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "ad949edf35c74d108d49df2f0bdd39e2cf6eb15e7d7bccb29e0216439b2942f4",
+          "bytes": 125160,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/renata/59329716.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "143ed9c5ca7298d9f669693185974b3e382d749fdefb91460e1e92ff22848479",
+          "bytes": 241010,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 87,
+      "id": "shizuka",
+      "name": "Сидзука",
+      "color": "#A7A3D9",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/shizuka/57824862.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "c213a212df5d1110b94f016b1b29f3d4ce9df5d39147db28d5ac748da51475ee",
+          "bytes": 145386,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/shizuka/57824863.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "72dfecc1fcf8ca0971924b2cc4a625df69f989d100a2ffff9bd97a16a4b655cc",
+          "bytes": 128558,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 88,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Момо",
+      "id": "momo",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/momo/134376893.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "6765262a1d60dda5c7dadfe0238b6581640836c11ca68f9323ad3ce7e5bcea58",
+          "bytes": 1756134,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/momo/134376909.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "8486d3002882a4d0d3748ad15968dc88c07db4b77fd42a8efff1022e4984f206",
+          "bytes": 1697952,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/momo/134376929.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "e073c1dc8c555c49b863fb0287f3672d4c96cfbb9ac8f70a4c56de4e812ac726",
+          "bytes": 1661054,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/momo/134376950.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "9207d443cc838cedaf76f7c16dae19abc7089b0df6742c81082e20e9afccfd52",
+          "bytes": 1715296,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        }
+      ]
+    },
+    {
+      "position": 89,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Алиса",
+      "id": "alisa",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/alisa/80399180.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "44869e7fcfc9c96266c4f4d2f8a0e31d47a3c833aa0a37febab135a64f7e8cee",
+          "bytes": 212234,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/alisa/80399181.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "459befb411a6da28d7be169e7ce7c5644c55ae3de74f6762d215e81420c55504",
+          "bytes": 468952,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/alisa/80399182.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "3e6faeef570c9eb5a9b0379336a4dc6ad7ab57e0b7766498de16db87fa245174",
+          "bytes": 215880,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/alisa/80399183.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "5a3d37ca608d0f21cf8d54e44b001fdc67ab896ef8c4a1a161eebd5b758da142",
+          "bytes": 442324,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/alisa/80399184.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "733038628abb8b38df412348aa6188789375c3fd3860138faaaa95ca6d42f2d1",
+          "bytes": 443156,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 90,
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "name": "Пайпер",
+      "id": "piper",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/piper/42215940.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "7389c22b9f4705ad12ae7e75da489f1c8329ed764511e90f994566dc68064859",
+          "bytes": 815524,
+          "dimensions": [
+            744,
+            1528
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/piper/42215937.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "4ccf06ff82a64af9af3c700e4c9d5cd30ebee76c76d2baf0166b5398d4d5a697",
+          "bytes": 829720,
+          "dimensions": [
+            744,
+            1528
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/piper/42215939.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "909883165416187a2fc6b28a37cea27024d06eb070b39a9e3070d14471cffc38",
+          "bytes": 851812,
+          "dimensions": [
+            744,
+            1528
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/piper/42215930.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "9cf99c2e10cae5aaa2157d4cf94694489a9486a1e667a330c2d6c335dce9e5aa",
+          "bytes": 784206,
+          "dimensions": [
+            720,
+            1528
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/piper/42215938.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "21c8e32e4cdb63e66e780ecbde3101abd5c4e3429c7d391ecde4d7ff6fa62299",
+          "bytes": 815780,
+          "dimensions": [
+            744,
+            1528
+          ]
+        }
+      ]
+    },
+    {
+      "position": 91,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Нами",
+      "id": "nami",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/nami/1.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "9090f89ae919de40a3770ebde42d2fc593b1cdd1f27ae228a8721949b5bc890c",
+          "bytes": 2578106,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/nami/2.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "2fcd9cc544a4640b7d51750e52527885cd8b5d2a7ad735798e9faeb4ac1bdd49",
+          "bytes": 2696874,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/nami/3.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "c200b5d7758d8b2fb82e0b24c2e6e53208f7cad2e8fe996347cabe9d7bb9705a",
+          "bytes": 2506348,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/nami/4.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "3f80ae8a785f4d1444028e9408292d6802739751a0c0407f2b90c5c6627edcc4",
+          "bytes": 2540944,
+          "dimensions": [
+            1536,
+            2304
+          ]
+        }
+      ]
+    },
+    {
+      "position": 92,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Селена",
+      "id": "selena",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/selena/85454473.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "a3239eab9535547bc1b7c4783c98f4e2d65a4fa4345607a37fc3142bdb34c35b",
+          "bytes": 180470,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/selena/85454472.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "03544c85ba902d4cba7fd0c191ba20dc0b8c3eb14e2de0d7f6f0f88c6f59c59b",
+          "bytes": 217184,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/selena/85454471.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "03675a537a9eefc802901197091119b10d178f6e26c12bee336c97ced802e839",
+          "bytes": 123932,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/selena/85454474.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "8661676284691453c1caf7571d12992364284dcded4a29394b544f26d28526ad",
+          "bytes": 235838,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/selena/85454475.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "e8452fc19d7d49effd47c713af2a185a85ec01168cd2bc73e8a60a21c39c4426",
+          "bytes": 173078,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 93,
+      "id": "margo",
+      "name": "Марго",
+      "color": "#7D8EC8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/margo/81293492.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "327b411c7f1a95ae3a2bf5e197ff4a3d323d4f7f34f636d5fd8e37d014acb270",
+          "bytes": 256532,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 94,
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "name": "Саэ",
+      "id": "sae",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/sae/127562164.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "32e28604c96018742592ce56e15fe3e6717827b00eb6fee5f205991298ee5dee",
+          "bytes": 1866544,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/sae/127562181.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "2cfbfece4e484ada1d65e42086f3e5b9d6bbbcd6738b3fe9af54b78f15d8fd8e",
+          "bytes": 1908700,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/sae/127562165.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "86547231221269521e93682b78c25e44537d43bc94e40de439e915695ec17261",
+          "bytes": 1918506,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/sae/127562170.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "d1620f2a36296d65320c4b101fd75c5bc7498cf27dbe3cc255d46b6e30a00e65",
+          "bytes": 1919736,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        }
+      ]
+    },
+    {
+      "position": 95,
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "name": "Мика",
+      "id": "mika",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/mika/1.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "b73e83eb6ffd0136cfaa2197d542b2ae143127a7d7661bcb3dd23778a0e3d41f",
+          "bytes": 219084,
+          "dimensions": [
+            1024,
+            1536
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/mika/2.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "96054389cea340ff698803da9063e93fb4af718ebd2d6d986bd475024937157a",
+          "bytes": 248752,
+          "dimensions": [
+            1024,
+            1536
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/mika/3.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "3209a0ee47a6cd24b323ba4e0bd0ae26968d92db658e7e3fca996a3568a9ac6b",
+          "bytes": 222518,
+          "dimensions": [
+            1024,
+            1536
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/mika/4.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "85f18bd5be21d8ec9ab2c720fafdce2ba4ebcf5ae1a48331e24d054e2c91cad2",
+          "bytes": 263402,
+          "dimensions": [
+            1024,
+            1536
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/mika/5.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "b0918876fd6c804edd4a4b7477a508beeab6a8660a0603da8c2bedaf4eaa363e",
+          "bytes": 245374,
+          "dimensions": [
+            1024,
+            1536
+          ]
+        }
+      ]
+    },
+    {
+      "position": 96,
+      "id": "airi",
+      "name": "Айри",
+      "color": "#D6A17D",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/airi/99119071.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "021f48535bd1c54fa7e82d5918cf551acf0f772d0015efd19f80220f5c77ba13",
+          "bytes": 453920,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/airi/99152888.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "6b1b3cc36f129055c584dab016af296198b7e33fca410e4b73a79f77005aee9c",
+          "bytes": 378040,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 97,
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "name": "Рамия",
+      "id": "ramiya",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/ramiya/1.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "eb59959250fc7f352df80f154808c0f343295d149ffeae69364b714d2dd5fb28",
+          "bytes": 157526,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/ramiya/2.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "c76a065786c121e11704d7ed3e9715cd16556afad98ebbbafbb3a4934acd0574",
+          "bytes": 166086,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/ramiya/3.webp",
+          "title": "Доверие",
+          "goal": 225,
+          "sha256": "ba9f557f99f5d113fb07821719fd6052576fbdeadf51799a000586ee0b8642ba",
+          "bytes": 175766,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/ramiya/4.webp",
+          "title": "Близость",
+          "goal": 350,
+          "sha256": "de2a136c9bb49b6591f66590a53e4a8a6f90ace29fcb5fd9508377d10ab2e8bb",
+          "bytes": 163612,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/ramiya/5.webp",
+          "title": "Тепло",
+          "goal": 500,
+          "sha256": "1d934fa9afadb1bce94a30e47bf19a66f65df7a96fa14e04545ebbb9d9c9c6d3",
+          "bytes": 164836,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 5,
+          "art": "webp/ramiya/6.webp",
+          "title": "Сближение",
+          "goal": 750,
+          "sha256": "e39b1badfcd46b066384b0fd3627356159563772621b1c0803a4e283049b8f21",
+          "bytes": 173294,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 98,
+      "id": "fiona",
+      "name": "Фиона",
+      "color": "#A46C76",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/fiona/108408758.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "1c923d8495cec55cfa4a5fb8da3767d0e3b9ee6b2b4884e656b6b2a2cb898fef",
+          "bytes": 142556,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 99,
+      "id": "celeste",
+      "name": "Селеста",
+      "color": "#D28FA0",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/celeste/69312980.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "73c42d336bd4fc44cbc5e647939755d22e27bb1cf85d3577825b9425fdfad0da",
+          "bytes": 180038,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/celeste/69312981.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "983c9f056342ac30c326631e6640d228ff259dc274c43ada740baf25c72f48c0",
+          "bytes": 178954,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/celeste/69312982.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "02c160a8f587fa6bb4519656ac293fb35d414670e5a559d844cc51747ef4b571",
+          "bytes": 170618,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/celeste/69312984.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "525ecb03d9e5c8bbe8afe0b0b0a34b2674bb79a90f49d3a873530c3355a3aba9",
+          "bytes": 164750,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 100,
+      "id": "amelia",
+      "name": "Амелия",
+      "color": "#E9A8D2",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/amelia/71416740.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "67fefd7aa97c711a80b0f0f2cca61edd73d06f3f887e2c9198f905dbd473ccd3",
+          "bytes": 145680,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/amelia/71416742.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "be20d21aa066f2fbee50e5da3cbc46a69542bfc765e0b9cf454cb87481e09530",
+          "bytes": 131804,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/amelia/71416743.webp",
+          "title": "Доверие",
+          "goal": 225,
+          "sha256": "ad8169cb3cb7941948c914d9c4d5a429aed2cd74a631ffe98e3828beb0796434",
+          "bytes": 135856,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/amelia/71416744.webp",
+          "title": "Близость",
+          "goal": 350,
+          "sha256": "2ca084802570d9fca3710889e07eaec6d08aed175833caf6afa21eb418cbe556",
+          "bytes": 128278,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/amelia/71416745.webp",
+          "title": "Тепло",
+          "goal": 500,
+          "sha256": "9c7315fbbf56965f8e68f46bf9811809c67f1a82308c57336b042b9e84760806",
+          "bytes": 140148,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 5,
+          "art": "webp/amelia/71416746.webp",
+          "title": "Сближение",
+          "goal": 750,
+          "sha256": "863de89630c14ad6e0c39bf1ef816d204720530f183bc0c9a5032fb768876d3c",
+          "bytes": 141190,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 101,
+      "id": "azusa",
+      "name": "Адзуса",
+      "color": "#CE86A6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/azusa/108508919.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "87a42605e1dd65850c4b35b18d45ac3ee67adffb017d7e0187b8b1dcff5ca5eb",
+          "bytes": 388798,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 102,
+      "id": "bianca",
+      "name": "Бьянка",
+      "color": "#F39C75",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/bianca/77742176.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "39393a514e7042b61e07314b366b3ee1292fe974afc29a895ac00cb6922b9765",
+          "bytes": 135548,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/bianca/77742177.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "2346c4008e45177334323b1346b4f9e83c9217b94a995a1f673b81945619352b",
+          "bytes": 146286,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/bianca/77742178.webp",
+          "title": "Доверие",
+          "goal": 225,
+          "sha256": "57981373bdecfb2dd63984eaf5ccc6d32af26a07c19446987f4f816c82c63469",
+          "bytes": 143672,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/bianca/77742179.webp",
+          "title": "Близость",
+          "goal": 350,
+          "sha256": "df26877a6c0d608dc572dc4bdb93e39d8910f476c4c7682624ba8831c702e9bd",
+          "bytes": 122248,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/bianca/77742180.webp",
+          "title": "Тепло",
+          "goal": 500,
+          "sha256": "bbb4fac927d4668ae407daa59b99516627ee6a925c343d5d27b710a6995e53e1",
+          "bytes": 128210,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 5,
+          "art": "webp/bianca/77742181.webp",
+          "title": "Сближение",
+          "goal": 750,
+          "sha256": "59a8c3cdfbb02ed1617140d88ff8119380969e6b0f0772201dd0572c3835e5dc",
+          "bytes": 129228,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 103,
+      "id": "madoka",
+      "name": "Мадока",
+      "color": "#8093B6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/madoka/126649670.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "94a54d6fb4376ba3fcc65aa6265d62509f29bed421a3daddd1dd05313c34c504",
+          "bytes": 164244,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        }
+      ]
+    },
+    {
+      "position": 104,
+      "id": "yumi",
+      "name": "Юми",
+      "color": "#79B5A2",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/yumi/49215810.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "52804204bd85f3b8cc7322374b7e961d6cb98f0a799c64aca444a1837d947b98",
+          "bytes": 229914,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/yumi/49219593.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "a028911e9413179e36949a321f42da315500a7f7af6603a97957f13b129420d0",
+          "bytes": 183072,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 105,
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "name": "Руби",
+      "id": "ruby",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/ruby/133048130.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "5ade5461798d61c459fe89528907ae1ea4bccaa27aa4a3e78bed8690b2ff7573",
+          "bytes": 375204,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/ruby/133048132.webp",
+          "title": "Симпатия",
+          "goal": 175,
+          "sha256": "d787f33f7e3edd4304c8cbc43df1d85c32e6a0eb37eb1960c0a607fd0c4a74b9",
+          "bytes": 315226,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/ruby/133048135.webp",
+          "title": "Доверие",
+          "goal": 325,
+          "sha256": "84d42f55079ae1addba71176640adf3ef2feaf017787fca9f1f7b3a07419dfe1",
+          "bytes": 350248,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/ruby/133048143.webp",
+          "title": "Близость",
+          "goal": 525,
+          "sha256": "e2bf2d0ed8c1bd1eeb93bfe3527ae4874171bfba6c74ed81f7fec7e3f9f7304e",
+          "bytes": 318026,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/ruby/133048131.webp",
+          "title": "Тепло",
+          "goal": 725,
+          "sha256": "f087eefa49087809bfb45fe4c0d75cdef25436a100d0aa48313be8e8ac54f7c1",
+          "bytes": 301112,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 5,
+          "art": "webp/ruby/133048133.webp",
+          "title": "Сближение",
+          "goal": 975,
+          "sha256": "0872ded20eeb5dd32163924598774cc3ecfa5d815b61f53295da4ec545c8c564",
+          "bytes": 342588,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 6,
+          "art": "webp/ruby/133048140.webp",
+          "title": "Страсть",
+          "goal": 1250,
+          "sha256": "54568b3362e1566fe5ef4022a597cb6baf5325f14442da87eec8153c80c2d343",
+          "bytes": 286868,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        }
+      ]
+    },
+    {
+      "position": 106,
+      "id": "natsumi",
+      "name": "Нацуми",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/natsumi/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "db975446d6a7649173f0fc6473fee94b23759087626da364e2f9a3da5e4136cb",
+          "bytes": 143572,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 107,
+      "id": "akane",
+      "name": "Аканэ",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/akane/01.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "f9ef7a660925ff8ac896e630d90176a6b1fb6b0e617a1aee883489e969838fcc",
+          "bytes": 153994,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/akane/02.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "f171a019d4d942eb5f3e6a4e13f4ed64f5c8b1fec19d138f3c065a2a1209c82a",
+          "bytes": 364946,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/akane/03.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "4a364233c5b89440ade3682e19868f9158d47b43f009dad2a86c2a811c12da89",
+          "bytes": 162652,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        }
+      ]
+    },
+    {
+      "position": 108,
+      "id": "saya",
+      "name": "Сая",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/saya/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "00a7f48bb712c5662fd31bb394134c2f25316dbe8e3d8f7d85eec1a9b09dade8",
+          "bytes": 337626,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        }
+      ]
+    },
+    {
+      "position": 109,
+      "id": "mayu",
+      "name": "Маю",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/mayu/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "42c1a3c5506255036a6122586ae0d0691d6142ab3c8498fc3421ee9d97d700c8",
+          "bytes": 192618,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        }
+      ]
+    },
+    {
+      "position": 110,
+      "id": "erika",
+      "name": "Эрика",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/erika/01.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "082460e6c058cf5e59cba9d59fbe7f25339895bc54165da85e8be6b219ccfe0d",
+          "bytes": 205204,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/erika/02.webp",
+          "title": "Симпатия",
+          "goal": 175,
+          "sha256": "e9f06991daed87d571906c75d757b9deba79f2a03e67806d1461c85929c89d03",
+          "bytes": 209984,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/erika/03.webp",
+          "title": "Доверие",
+          "goal": 325,
+          "sha256": "e297331f6f14fd74d0cd59b764eec92d865ef4c992efc2bc40434f8453fe1f2d",
+          "bytes": 181596,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/erika/04.webp",
+          "title": "Близость",
+          "goal": 525,
+          "sha256": "33cf736ec1f611cb53280025b98e534901f9590672834f9fda7eeb07c9f55098",
+          "bytes": 305108,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/erika/05.webp",
+          "title": "Тепло",
+          "goal": 725,
+          "sha256": "6da974c71924e4aafa43f6b19db726af03dcf9b290524676ae50d37bf7689bea",
+          "bytes": 339448,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 5,
+          "art": "webp/erika/06.webp",
+          "title": "Сближение",
+          "goal": 975,
+          "sha256": "253c0d87aae6852d1b30f30edbb6f0f6f4fc348c5897ac700b88ca86e698d8db",
+          "bytes": 225856,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 6,
+          "art": "webp/erika/07.webp",
+          "title": "Страсть",
+          "goal": 1250,
+          "sha256": "903d3f4ae767b8ded1291d4c76a9ffb9fbc21e481165d8cb7ad9b97d17ff92e2",
+          "bytes": 170386,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        }
+      ]
+    },
+    {
+      "position": 111,
+      "id": "ayano",
+      "name": "Аяно",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/ayano/01.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "26cf2c45c8df773ca1be2bacbc63d371c26ff4b6a6c9c2e1180583c52b791aca",
+          "bytes": 247932,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/ayano/02.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "a58e6d6cc08117b9d5e0b8c3ebcf255352d953735660bac30339726bed81f313",
+          "bytes": 199658,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        }
+      ]
+    },
+    {
+      "position": 112,
+      "id": "rinako",
+      "name": "Ринако",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/rinako/01.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "ffa129fef5f906e5916d6acb74ab787703391fb1a50167658a9678190b0131e2",
+          "bytes": 257592,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/rinako/02.webp",
+          "title": "Симпатия",
+          "goal": 175,
+          "sha256": "e35d690428923f1ea29a4bbbcd05201ae353780693d48b368cfcc32a1c1334cd",
+          "bytes": 224416,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/rinako/03.webp",
+          "title": "Доверие",
+          "goal": 325,
+          "sha256": "b73a1a0d912429ef6ca19525ca70a3b36194fad258d33e3c57222a66a787326f",
+          "bytes": 151862,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/rinako/04.webp",
+          "title": "Близость",
+          "goal": 525,
+          "sha256": "26a8bee3844091ad479e95f90d870a200ec5ba47e05ea7f00821aef65bb78c66",
+          "bytes": 249280,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/rinako/05.webp",
+          "title": "Тепло",
+          "goal": 725,
+          "sha256": "5c982d35ff910dfaba969daaa13dcd16e08c9100609d17e5f7ad6ecb1aa9bbdb",
+          "bytes": 189048,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 5,
+          "art": "webp/rinako/06.webp",
+          "title": "Сближение",
+          "goal": 975,
+          "sha256": "a5623078bb3467044d0240fef9105d77032ddd54c2473fc37fcb57b4147baefc",
+          "bytes": 146600,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        },
+        {
+          "position": 6,
+          "art": "webp/rinako/07.webp",
+          "title": "Страсть",
+          "goal": 1250,
+          "sha256": "95a295f0055dc4c6f4ce5495ccb4e66efa88b6569e6aad152bb7c01818e7f61e",
+          "bytes": 317694,
+          "dimensions": [
+            1248,
+            1824
+          ]
+        }
+      ]
+    },
+    {
+      "position": 113,
+      "id": "yukina",
+      "name": "Юкина",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/yukina/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "1114aa5fcb888661185088d003bd436bcca9b9902fc28f1fe6fe7d9f6851a770",
+          "bytes": 1699974,
+          "dimensions": [
+            1344,
+            1728
+          ]
+        }
+      ]
+    },
+    {
+      "position": 114,
+      "id": "marisol",
+      "name": "Марисоль",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/marisol/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "161bd607338bd8b10b02e2e7c6da08dc39fa45632d6057fe2449ea707857acf8",
+          "bytes": 236932,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 115,
+      "id": "kuroha",
+      "name": "Куроха",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/kuroha/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "554ea8501bdce1e21318bc19c7167b9f455acab0b2e807b46f025a05b7426925",
+          "bytes": 449458,
+          "dimensions": [
+            2112,
+            3072
+          ]
+        }
+      ]
+    },
+    {
+      "position": 116,
+      "id": "aimi",
+      "name": "Айми",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/aimi/01.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "5b398ad189e05e9214e4ce0dd680d4ee2ff03aa4cb682ea0ea9a0abaafcafd94",
+          "bytes": 128884,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/aimi/02.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "24f528a0e8cf9d875bdb5ee8d7ea37578e692e65f08d55b56a4da62608579801",
+          "bytes": 148238,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 117,
+      "id": "miyuki",
+      "name": "Миюки",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/miyuki/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "5b44aff163adacd4b4ff589ee1de2cb825c6a065ecd6d4492abe552b68b24ce3",
+          "bytes": 1268146,
+          "dimensions": [
+            1080,
+            1440
+          ]
+        }
+      ]
+    },
+    {
+      "position": 118,
+      "id": "sakura_new",
+      "name": "Маюми",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/sakura_new/01.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "75fea5bbf7cabae4d6737c74f821c8c14a5c93a0452452c3e0794f03cd5a6a58",
+          "bytes": 1868886,
+          "dimensions": [
+            1200,
+            1600
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/sakura_new/02.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "874ed98894f934f7a46819d8258a3b404aaeed400f33ee06bd71be84972ad63b",
+          "bytes": 1895334,
+          "dimensions": [
+            1200,
+            1600
+          ]
+        }
+      ]
+    },
+    {
+      "position": 119,
+      "id": "valentina",
+      "name": "Валентина",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/valentina/01.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "b3bb7668c6fc3ae4e31259d9931c11ac956d9602c692676142c0b9f4fac346e9",
+          "bytes": 1182364,
+          "dimensions": [
+            1024,
+            1536
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/valentina/02.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "df8ed38e936933b53b49f42feec07f33f43be4dac005cdbf064101e29a4cecb0",
+          "bytes": 1128650,
+          "dimensions": [
+            1024,
+            1536
+          ]
+        }
+      ]
+    },
+    {
+      "position": 120,
+      "id": "amara",
+      "name": "Амара",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/amara/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "df624fa688e7ff8c2edc04106e71dc0f94a3c69b7f33730ac73c8d25ef6f837e",
+          "bytes": 82554,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 121,
+      "id": "shiori",
+      "name": "Сиори",
+      "color": "#A9A2D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/shiori/01.webp",
+          "title": "Знакомство",
+          "goal": 200,
+          "sha256": "09a1ab196c9cfd20b2c83eecd35a2a288f348b0dabde6fddbecf3d0dbc8e347c",
+          "bytes": 1192838,
+          "dimensions": [
+            1024,
+            1536
+          ]
+        }
+      ]
+    },
+    {
+      "position": 122,
+      "id": "ellie",
+      "name": "Элли",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/ellie/01.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "fe54c3407c8408728a647a44ead41d96d825bfc24ac7900e76f4e800803e031c",
+          "bytes": 226374,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/ellie/03.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "4e40bdde917e0e464d770e3b7a4cd4556c863c3e6c54720e724196e32c4846df",
+          "bytes": 225438,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/ellie/02.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "9d26d8e60feeea590932775a139a4248ded35cd43c010add47d5b440710cea4e",
+          "bytes": 194366,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/ellie/04.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "025dd0ae0c369fe3518660220961f7760c22d1b136cdfff461dc9f8b01bc2125",
+          "bytes": 203146,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/ellie/05.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "dbd97a778fec26f969be3f34ebf1d6478dd5039e884b1bff1cd283bc1361f2fa",
+          "bytes": 192320,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 123,
+      "id": "misaki",
+      "name": "Мисаки",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/misaki/01.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "029a816b278ecaf8f078ab91d0013943e84d951f37e36169c7db963cff1ec707",
+          "bytes": 295770,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/misaki/02.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "d80f3f2a622eb589b75b4f36995d22de6dbef9ebdcebceef26f3ed2602551532",
+          "bytes": 315232,
+          "dimensions": [
+            1280,
+            1856
+          ]
+        }
+      ]
+    },
+    {
+      "position": 124,
+      "id": "yuzuha",
+      "name": "Юдзуха",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/yuzuha/01.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "df41dfa49b4bab1a3f494421f88c5322fad1fca77719497a68219f8154b9e979",
+          "bytes": 121014,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/yuzuha/02.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "7694ee06d3231c468f74df61c1df265d27ed9d3b16c8c2fa2ad794e0024c5e52",
+          "bytes": 109436,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/yuzuha/03.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "d9f45185bc9e9a3ae31b516c83e0f279d3d2058c3fecac7472b95bdc42d8e35a",
+          "bytes": 119860,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/yuzuha/04.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "d260b6880eceb9903a30b8a60348b32fd91d11a0ea61ef4407399162cff4ef9a",
+          "bytes": 119176,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 125,
+      "id": "shiona",
+      "name": "Сиона",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/shiona/04.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "47962e69a5e9456364a71a37e1cff6942bc2de0a0f4348b8b9acb4557fdc098c",
+          "bytes": 131170,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/shiona/01.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "04a9a46852de13f5c7f1560c631a84a3080cfc6953ff43e219872e3abefe4e55",
+          "bytes": 112240,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/shiona/03.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "1888907124f04041f137dae836b5bd47f221d8eca88d615f9e09df19f6584939",
+          "bytes": 117960,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/shiona/02.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "064e8633dabb16fd61bc65d943bd718de5132593c81d389f0b75019c8fe9cce0",
+          "bytes": 120502,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 126,
+      "id": "sumire",
+      "name": "Сумирэ",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/sumire/01.webp",
+          "title": "Знакомство",
+          "goal": 75,
+          "sha256": "0d6512b207d45d9b78e6e169493738bf4ebfbd6dca6720a4074f842581ba0f50",
+          "bytes": 128936,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/sumire/02.webp",
+          "title": "Симпатия",
+          "goal": 150,
+          "sha256": "53d676415e38c03810fd67cd695a090800aad4f7fa4dcc8489a3332573f7e9ac",
+          "bytes": 142440,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/sumire/03.webp",
+          "title": "Доверие",
+          "goal": 275,
+          "sha256": "3f696cb4708b4e597f4e6fd3f515b0eced597958e31bd6ffeaca0e5c1d9c29ea",
+          "bytes": 132862,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/sumire/04.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "70123d6dfdc588550a3515ec85d6e9c0660872a22a0c8fc2ef132477acc38eee",
+          "bytes": 126066,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 127,
+      "id": "ritsu",
+      "name": "Рицу",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/ritsu/02.webp",
+          "title": "Знакомство",
+          "goal": 50,
+          "sha256": "176222b2cea2d8d1ac62aba77195b918ac847eaf5952cee71793c4e18dafe865",
+          "bytes": 95458,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/ritsu/04.webp",
+          "title": "Симпатия",
+          "goal": 125,
+          "sha256": "8d497de1297547b3f1c0364f6f7a026f6320dfb4016d48ba79a9688fec5d98ae",
+          "bytes": 102192,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/ritsu/01.webp",
+          "title": "Доверие",
+          "goal": 250,
+          "sha256": "7a0a32902b4f657a3ab2717f923ca22864417af32177830793dc5769a0a8e2b1",
+          "bytes": 92722,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 3,
+          "art": "webp/ritsu/05.webp",
+          "title": "Близость",
+          "goal": 400,
+          "sha256": "d9d60eb0aefdbf041ca0e077d092e05241b0921a4d83d1ab2dbeb3b3e3a4ae23",
+          "bytes": 90350,
+          "dimensions": [
+            832,
+            1216
+          ]
+        },
+        {
+          "position": 4,
+          "art": "webp/ritsu/03.webp",
+          "title": "Тепло",
+          "goal": 625,
+          "sha256": "f42ce4e9a5f2c2a0df61df295511224d02932641e1167a4020a8251217eea61e",
+          "bytes": 97056,
+          "dimensions": [
+            832,
+            1216
+          ]
+        }
+      ]
+    },
+    {
+      "position": 128,
+      "id": "emilia",
+      "name": "Эмилия",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "position": 0,
+          "art": "webp/emilia/01.webp",
+          "title": "Знакомство",
+          "goal": 100,
+          "sha256": "33138e50d865780bcddaef7ca1b851b95ce2c3e833526ebe7978d5dfb4122731",
+          "bytes": 240224,
+          "dimensions": [
+            1536,
+            2040
+          ]
+        },
+        {
+          "position": 1,
+          "art": "webp/emilia/02.webp",
+          "title": "Симпатия",
+          "goal": 200,
+          "sha256": "d83e2b500435203898271de56247d53999f08bbfdb770eee1a28188f8955a456",
+          "bytes": 220136,
+          "dimensions": [
+            1536,
+            2040
+          ]
+        },
+        {
+          "position": 2,
+          "art": "webp/emilia/03.webp",
+          "title": "Доверие",
+          "goal": 300,
+          "sha256": "e0bf365bbf1bbbac846b2429754c03477f1ff8b5f5547ec9914babd6aeab07d5",
+          "bytes": 290660,
+          "dimensions": [
+            1536,
+            2040
+          ]
+        }
+      ]
+    }
+  ]
+}

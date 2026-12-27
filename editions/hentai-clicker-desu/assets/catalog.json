@@ -1,0 +1,2940 @@
+{
+  "title": "Waifu Kiss",
+  "demo": false,
+  "accent": "#FF79B5",
+  "characters": [
+    {
+      "id": "reika",
+      "name": "Рэйка",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/reika/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "satomi",
+      "name": "Сатоми",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/satomi/05.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/satomi/02.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/satomi/03.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/satomi/04.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ]
+    },
+    {
+      "id": "mizuki",
+      "name": "Мидзуки",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/mizuki/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "hina",
+      "name": "Хина",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/hina/01.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/hina/02.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "reina_new",
+      "name": "Ринэ",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/reina_new/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "ran",
+      "name": "Ран",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/ran/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/yor_forger/1.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/yor_forger/2.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/yor_forger/3.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/yor_forger/4.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Йор Форджер",
+      "id": "yor_forger"
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/aria/127356936.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/aria/127356938.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Ария",
+      "id": "aria"
+    },
+    {
+      "id": "selestia",
+      "name": "Селестия",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/selestia/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "elise",
+      "name": "Элиз",
+      "color": "#77A8DF",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/elise/75745792.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/flora/108248792.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/flora/108248858.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/flora/108248937.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/flora/108248936.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Флора",
+      "id": "flora"
+    },
+    {
+      "id": "nanami",
+      "name": "Нанами",
+      "color": "#D69681",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/nanami/52508997.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/nanami/52111052.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/hinata/138231757.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ],
+      "name": "Хината",
+      "id": "hinata"
+    },
+    {
+      "id": "yurika",
+      "name": "Юрика",
+      "color": "#53B39A",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/yurika/78923987.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/yurika/78924083.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/yurika/78924130.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/yurika/78924289.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/yurika/78925098.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ]
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/sarah/1.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/sarah/2.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/sarah/3.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/sarah/4.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Сара",
+      "id": "sarah"
+    },
+    {
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/lilu/24996457.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/lilu/24996458.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/lilu/24996461.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Лилу",
+      "id": "lilu"
+    },
+    {
+      "id": "marina",
+      "name": "Марина",
+      "color": "#D96F85",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/marina/72285207.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/hotaru/1.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/hotaru/2.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/hotaru/3.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Хотару",
+      "id": "hotaru"
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/asuka/139773929.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/asuka/139773957.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Асука",
+      "id": "asuka"
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/nika/67405636.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/nika/67405640.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/nika/67405642.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/nika/67405644.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Ника",
+      "id": "nika"
+    },
+    {
+      "id": "helga",
+      "name": "Хельга",
+      "color": "#C6A2D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/helga/65417035.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/aki/143722351.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/aki/143722353.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/aki/143722355.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Аки",
+      "id": "aki"
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/emma/51949234.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/emma/51949242.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/emma/51949220.webp",
+          "title": "Доверие",
+          "goal": 225
+        },
+        {
+          "art": "webp/emma/51949215.webp",
+          "title": "Близость",
+          "goal": 350
+        },
+        {
+          "art": "webp/emma/51949213.webp",
+          "title": "Тепло",
+          "goal": 500
+        },
+        {
+          "art": "webp/emma/51949237.webp",
+          "title": "Сближение",
+          "goal": 750
+        }
+      ],
+      "name": "Эмма",
+      "id": "emma"
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/freya/113349282.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/freya/113349297.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Фрея",
+      "id": "freya"
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/aoi/143297830.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/aoi/143297837.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/aoi/143297838.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Аой",
+      "id": "aoi"
+    },
+    {
+      "id": "sabrina",
+      "name": "Сабрина",
+      "color": "#E6C76B",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/sabrina/54031077.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/daphne/106053849.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/daphne/106053847.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/daphne/106053837.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/daphne/106053843.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Дафна",
+      "id": "daphne"
+    },
+    {
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/bella/70920717.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/bella/70924970.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Белла",
+      "id": "bella"
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/vera/46140016.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/vera/46140019.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Вера",
+      "id": "vera"
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/chloe/25575375.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/chloe/25575376.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/chloe/25575381.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Хлоя",
+      "id": "chloe"
+    },
+    {
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/eva/59353740.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/eva/59353733.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/eva/59353734.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/eva/59353732.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/eva/59353737.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ],
+      "name": "Ева",
+      "id": "eva"
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/diana/59153455.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/diana/59153457.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/diana/59153458.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/diana/59153462.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Диана",
+      "id": "diana"
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/emi/1.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/emi/2.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/emi/3.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Эми",
+      "id": "emi"
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/grace/73359841.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/grace/73359846.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Грейс",
+      "id": "grace"
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/hana/1.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/hana/2.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/hana/3.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Хана",
+      "id": "hana"
+    },
+    {
+      "id": "tamara",
+      "name": "Тамара",
+      "color": "#D58D70",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/tamara/58621881.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/jasmine/59768198.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/jasmine/59768200.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/jasmine/59768202.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/jasmine/59768205.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Жасмин",
+      "id": "jasmine"
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/uma/82539186.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/uma/82535125.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Ума",
+      "id": "uma"
+    },
+    {
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/reina/131792619.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/reina/131792620.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/reina/131792631.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Рэйна",
+      "id": "reina"
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/yana/58579084.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/yana/58579095.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Яна",
+      "id": "yana"
+    },
+    {
+      "id": "alina",
+      "name": "Алина",
+      "color": "#E0A47A",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/alina/59769115.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/zoya/59967202.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/zoya/59967203.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/zoya/59967204.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/zoya/59967206.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Зоя",
+      "id": "zoya"
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/rika/1.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/rika/2.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/rika/3.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Рика",
+      "id": "rika"
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/camilla/74922926.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/camilla/74922929.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Камилла",
+      "id": "camilla"
+    },
+    {
+      "id": "roxana",
+      "name": "Роксана",
+      "color": "#B56488",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/roxana/69912125.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/odetta/76510734.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/odetta/76510749.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Одетта",
+      "id": "odetta"
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/rin/140053414.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/rin/140053418.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/rin/140053421.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Рин",
+      "id": "rin"
+    },
+    {
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/kaori/1.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/kaori/2.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Каори",
+      "id": "kaori"
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/siro/143400050.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/siro/143400052.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/siro/143400089.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Сиро",
+      "id": "siro"
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/kira/60166607.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/kira/60166608.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/kira/60166609.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/kira/60166610.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Кира",
+      "id": "kira"
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/kuro/149360922.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/kuro/149360923.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Куро",
+      "id": "kuro"
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/yuki/1.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/yuki/2.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/yuki/3.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ],
+      "name": "Юки",
+      "id": "yuki"
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/mei/1.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/mei/2.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Мэй",
+      "id": "mei"
+    },
+    {
+      "id": "daria",
+      "name": "Дарья",
+      "color": "#9D79B8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/daria/75217107.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/maya/67404670.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/maya/67404671.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/maya/67404672.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/maya/67404673.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Майя",
+      "id": "maya"
+    },
+    {
+      "id": "vivian",
+      "name": "Вивиан",
+      "color": "#D88FB8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/vivian/80104871.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/vivian/80104945.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/vivian/80105083.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ]
+    },
+    {
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/mia/1.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/mia/2.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Мия",
+      "id": "mia"
+    },
+    {
+      "id": "lavinia",
+      "name": "Лавиния",
+      "color": "#D1A16E",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/lavinia/77478981.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/nana/143093935.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/nana/143093951.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Нана",
+      "id": "nana"
+    },
+    {
+      "id": "naomi",
+      "name": "Наоми",
+      "color": "#B47BD6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/naomi/74543521.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/naomi/74543531.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/naomi/74543536.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ]
+    },
+    {
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/olivia/67620979.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/olivia/67620980.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/olivia/67620981.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/olivia/67620982.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Оливия",
+      "id": "olivia"
+    },
+    {
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/sakura/1.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/sakura/2.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Сакура",
+      "id": "sakura"
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/polina/67621370.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/polina/67621371.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/polina/67621372.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/polina/67621374.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Полина",
+      "id": "polina"
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/yuna/138339903.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/yuna/138339908.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ],
+      "name": "Юна",
+      "id": "yuna"
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/helen/51552494.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/helen/51552507.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/helen/51552503.webp",
+          "title": "Доверие",
+          "goal": 225
+        },
+        {
+          "art": "webp/helen/51552502.webp",
+          "title": "Близость",
+          "goal": 350
+        },
+        {
+          "art": "webp/helen/51552501.webp",
+          "title": "Тепло",
+          "goal": 500
+        },
+        {
+          "art": "webp/helen/51552498.webp",
+          "title": "Сближение",
+          "goal": 750
+        }
+      ],
+      "name": "Хелен",
+      "id": "helen"
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/rosa/72538258.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/rosa/72538335.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/rosa/72538658.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/rosa/72538766.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Роза",
+      "id": "rosa"
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/laura/102206745.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/laura/102206743.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/laura/102206738.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/laura/102206731.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/laura/102206739.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ],
+      "name": "Лаура",
+      "id": "laura"
+    },
+    {
+      "id": "raven_bunny",
+      "name": "Рэйвен",
+      "color": "#BB5C78",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/raven_bunny/73644992.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/raven_bunny/73645027.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/sophie/55737815.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/sophie/55737816.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/sophie/55737817.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/sophie/55737818.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Софи",
+      "id": "sophie"
+    },
+    {
+      "id": "yvette",
+      "name": "Иветта",
+      "color": "#7A9BE8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/yvette/61929142.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/yvette/61929143.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/violetta/78030970.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/violetta/78031033.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/violetta/78024568.webp",
+          "title": "Доверие",
+          "goal": 225
+        },
+        {
+          "art": "webp/violetta/78030965.webp",
+          "title": "Близость",
+          "goal": 350
+        },
+        {
+          "art": "webp/violetta/78024566.webp",
+          "title": "Тепло",
+          "goal": 500
+        },
+        {
+          "art": "webp/violetta/78009012.webp",
+          "title": "Сближение",
+          "goal": 750
+        }
+      ],
+      "name": "Виолетта",
+      "id": "violetta"
+    },
+    {
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/tara/81117008.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/tara/81117039.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/tara/81117058.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/tara/81117362.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Тара",
+      "id": "tara"
+    },
+    {
+      "id": "monica",
+      "name": "Моника",
+      "color": "#E88EA6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/monica/62308306.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/monica/62308312.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "karina",
+      "name": "Карина",
+      "color": "#8FC7B4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/karina/78442275.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/karina/78442276.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/karina/78442308.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ]
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/iris/59967590.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/iris/59967591.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/iris/59967592.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/iris/59967593.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Ирис",
+      "id": "iris"
+    },
+    {
+      "id": "leya",
+      "name": "Лея",
+      "color": "#7FC7E8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/leya/58766729.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/leya/58766731.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/leya/58766739.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/leya/58766740.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/leya/58766742.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ]
+    },
+    {
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/agata/74091910.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/agata/74091906.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/agata/74091909.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/agata/74091905.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Агата",
+      "id": "agata"
+    },
+    {
+      "id": "nadia",
+      "name": "Надя",
+      "color": "#56AFC6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/nadia/53165020.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/nadia/53165045.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/luna/1.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/luna/2.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/luna/3.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/luna/4.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Луна",
+      "id": "luna"
+    },
+    {
+      "id": "vera_mature",
+      "name": "Селина",
+      "color": "#729CC9",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/vera_mature/84198925.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/vera_mature/84460429.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#FF79B5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/hanu/134082724.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/hanu/134082730.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/hanu/134082744.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/hanu/134082748.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/hanu/134082731.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ],
+      "name": "Хану",
+      "id": "hanu"
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/midori/1.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/midori/2.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/midori/3.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/midori/4.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Мидори",
+      "id": "midori"
+    },
+    {
+      "id": "valeriya",
+      "name": "Валерия",
+      "color": "#E993B7",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/valeriya/77950511.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/valeriya/77956838.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/nora/107913830.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/nora/107913826.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/nora/107913829.webp",
+          "title": "Доверие",
+          "goal": 225
+        },
+        {
+          "art": "webp/nora/107913824.webp",
+          "title": "Близость",
+          "goal": 350
+        },
+        {
+          "art": "webp/nora/107913828.webp",
+          "title": "Тепло",
+          "goal": 500
+        },
+        {
+          "art": "webp/nora/107913823.webp",
+          "title": "Сближение",
+          "goal": 750
+        }
+      ],
+      "name": "Нора",
+      "id": "nora"
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/miyu/121964383.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/miyu/121964384.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/miyu/121964388.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/miyu/121964392.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Мию",
+      "id": "miyu"
+    },
+    {
+      "id": "eina",
+      "name": "Эйна",
+      "color": "#8BA8D6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/eina/48882267.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/eina/48882268.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "renata",
+      "name": "Рената",
+      "color": "#D288A5",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/renata/59153077.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/renata/59155706.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/renata/59329716.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ]
+    },
+    {
+      "id": "shizuka",
+      "name": "Сидзука",
+      "color": "#A7A3D9",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/shizuka/57824862.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/shizuka/57824863.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/momo/134376893.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/momo/134376909.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/momo/134376929.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/momo/134376950.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Момо",
+      "id": "momo"
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/alisa/80399180.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/alisa/80399181.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/alisa/80399182.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/alisa/80399183.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/alisa/80399184.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ],
+      "name": "Алиса",
+      "id": "alisa"
+    },
+    {
+      "color": "#E49B67",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/piper/42215940.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/piper/42215937.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/piper/42215939.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/piper/42215930.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/piper/42215938.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ],
+      "name": "Пайпер",
+      "id": "piper"
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/nami/1.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/nami/2.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/nami/3.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/nami/4.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Нами",
+      "id": "nami"
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/selena/85454473.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/selena/85454472.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/selena/85454471.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/selena/85454474.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/selena/85454475.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ],
+      "name": "Селена",
+      "id": "selena"
+    },
+    {
+      "id": "margo",
+      "name": "Марго",
+      "color": "#7D8EC8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/margo/81293492.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#6C8AE4",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/sae/127562164.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/sae/127562181.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/sae/127562165.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/sae/127562170.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ],
+      "name": "Саэ",
+      "id": "sae"
+    },
+    {
+      "color": "#36A6A3",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/mika/1.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/mika/2.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/mika/3.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/mika/4.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/mika/5.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ],
+      "name": "Мика",
+      "id": "mika"
+    },
+    {
+      "id": "airi",
+      "name": "Айри",
+      "color": "#D6A17D",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/airi/99119071.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/airi/99152888.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#9569D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/ramiya/1.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/ramiya/2.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/ramiya/3.webp",
+          "title": "Доверие",
+          "goal": 225
+        },
+        {
+          "art": "webp/ramiya/4.webp",
+          "title": "Близость",
+          "goal": 350
+        },
+        {
+          "art": "webp/ramiya/5.webp",
+          "title": "Тепло",
+          "goal": 500
+        },
+        {
+          "art": "webp/ramiya/6.webp",
+          "title": "Сближение",
+          "goal": 750
+        }
+      ],
+      "name": "Рамия",
+      "id": "ramiya"
+    },
+    {
+      "id": "fiona",
+      "name": "Фиона",
+      "color": "#A46C76",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/fiona/108408758.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "celeste",
+      "name": "Селеста",
+      "color": "#D28FA0",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/celeste/69312980.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/celeste/69312981.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/celeste/69312982.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/celeste/69312984.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ]
+    },
+    {
+      "id": "amelia",
+      "name": "Амелия",
+      "color": "#E9A8D2",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/amelia/71416740.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/amelia/71416742.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/amelia/71416743.webp",
+          "title": "Доверие",
+          "goal": 225
+        },
+        {
+          "art": "webp/amelia/71416744.webp",
+          "title": "Близость",
+          "goal": 350
+        },
+        {
+          "art": "webp/amelia/71416745.webp",
+          "title": "Тепло",
+          "goal": 500
+        },
+        {
+          "art": "webp/amelia/71416746.webp",
+          "title": "Сближение",
+          "goal": 750
+        }
+      ]
+    },
+    {
+      "id": "azusa",
+      "name": "Адзуса",
+      "color": "#CE86A6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/azusa/108508919.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "bianca",
+      "name": "Бьянка",
+      "color": "#F39C75",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/bianca/77742176.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/bianca/77742177.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/bianca/77742178.webp",
+          "title": "Доверие",
+          "goal": 225
+        },
+        {
+          "art": "webp/bianca/77742179.webp",
+          "title": "Близость",
+          "goal": 350
+        },
+        {
+          "art": "webp/bianca/77742180.webp",
+          "title": "Тепло",
+          "goal": 500
+        },
+        {
+          "art": "webp/bianca/77742181.webp",
+          "title": "Сближение",
+          "goal": 750
+        }
+      ]
+    },
+    {
+      "id": "madoka",
+      "name": "Мадока",
+      "color": "#8093B6",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/madoka/126649670.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "yumi",
+      "name": "Юми",
+      "color": "#79B5A2",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/yumi/49215810.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/yumi/49219593.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/ruby/133048130.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/ruby/133048132.webp",
+          "title": "Симпатия",
+          "goal": 175
+        },
+        {
+          "art": "webp/ruby/133048135.webp",
+          "title": "Доверие",
+          "goal": 325
+        },
+        {
+          "art": "webp/ruby/133048143.webp",
+          "title": "Близость",
+          "goal": 525
+        },
+        {
+          "art": "webp/ruby/133048131.webp",
+          "title": "Тепло",
+          "goal": 725
+        },
+        {
+          "art": "webp/ruby/133048133.webp",
+          "title": "Сближение",
+          "goal": 975
+        },
+        {
+          "art": "webp/ruby/133048140.webp",
+          "title": "Страсть",
+          "goal": 1250
+        }
+      ],
+      "name": "Руби",
+      "id": "ruby"
+    },
+    {
+      "id": "natsumi",
+      "name": "Нацуми",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/natsumi/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "akane",
+      "name": "Аканэ",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/akane/01.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/akane/02.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/akane/03.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ]
+    },
+    {
+      "id": "saya",
+      "name": "Сая",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/saya/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "mayu",
+      "name": "Маю",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/mayu/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "erika",
+      "name": "Эрика",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/erika/01.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/erika/02.webp",
+          "title": "Симпатия",
+          "goal": 175
+        },
+        {
+          "art": "webp/erika/03.webp",
+          "title": "Доверие",
+          "goal": 325
+        },
+        {
+          "art": "webp/erika/04.webp",
+          "title": "Близость",
+          "goal": 525
+        },
+        {
+          "art": "webp/erika/05.webp",
+          "title": "Тепло",
+          "goal": 725
+        },
+        {
+          "art": "webp/erika/06.webp",
+          "title": "Сближение",
+          "goal": 975
+        },
+        {
+          "art": "webp/erika/07.webp",
+          "title": "Страсть",
+          "goal": 1250
+        }
+      ]
+    },
+    {
+      "id": "ayano",
+      "name": "Аяно",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/ayano/01.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/ayano/02.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "rinako",
+      "name": "Ринако",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/rinako/01.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/rinako/02.webp",
+          "title": "Симпатия",
+          "goal": 175
+        },
+        {
+          "art": "webp/rinako/03.webp",
+          "title": "Доверие",
+          "goal": 325
+        },
+        {
+          "art": "webp/rinako/04.webp",
+          "title": "Близость",
+          "goal": 525
+        },
+        {
+          "art": "webp/rinako/05.webp",
+          "title": "Тепло",
+          "goal": 725
+        },
+        {
+          "art": "webp/rinako/06.webp",
+          "title": "Сближение",
+          "goal": 975
+        },
+        {
+          "art": "webp/rinako/07.webp",
+          "title": "Страсть",
+          "goal": 1250
+        }
+      ]
+    },
+    {
+      "id": "yukina",
+      "name": "Юкина",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/yukina/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "marisol",
+      "name": "Марисоль",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/marisol/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "kuroha",
+      "name": "Куроха",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/kuroha/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "aimi",
+      "name": "Айми",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/aimi/01.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/aimi/02.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "miyuki",
+      "name": "Миюки",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/miyuki/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "sakura_new",
+      "name": "Маюми",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/sakura_new/01.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/sakura_new/02.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "valentina",
+      "name": "Валентина",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/valentina/01.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/valentina/02.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "amara",
+      "name": "Амара",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/amara/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "shiori",
+      "name": "Сиори",
+      "color": "#A9A2D8",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/shiori/01.webp",
+          "title": "Знакомство",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "ellie",
+      "name": "Элли",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/ellie/01.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/ellie/03.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/ellie/02.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/ellie/04.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/ellie/05.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ]
+    },
+    {
+      "id": "misaki",
+      "name": "Мисаки",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/misaki/01.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/misaki/02.webp",
+          "title": "Симпатия",
+          "goal": 200
+        }
+      ]
+    },
+    {
+      "id": "yuzuha",
+      "name": "Юдзуха",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/yuzuha/01.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/yuzuha/02.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/yuzuha/03.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/yuzuha/04.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ]
+    },
+    {
+      "id": "shiona",
+      "name": "Сиона",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/shiona/04.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/shiona/01.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/shiona/03.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/shiona/02.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ]
+    },
+    {
+      "id": "sumire",
+      "name": "Сумирэ",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/sumire/01.webp",
+          "title": "Знакомство",
+          "goal": 75
+        },
+        {
+          "art": "webp/sumire/02.webp",
+          "title": "Симпатия",
+          "goal": 150
+        },
+        {
+          "art": "webp/sumire/03.webp",
+          "title": "Доверие",
+          "goal": 275
+        },
+        {
+          "art": "webp/sumire/04.webp",
+          "title": "Близость",
+          "goal": 400
+        }
+      ]
+    },
+    {
+      "id": "ritsu",
+      "name": "Рицу",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/ritsu/02.webp",
+          "title": "Знакомство",
+          "goal": 50
+        },
+        {
+          "art": "webp/ritsu/04.webp",
+          "title": "Симпатия",
+          "goal": 125
+        },
+        {
+          "art": "webp/ritsu/01.webp",
+          "title": "Доверие",
+          "goal": 250
+        },
+        {
+          "art": "webp/ritsu/05.webp",
+          "title": "Близость",
+          "goal": 400
+        },
+        {
+          "art": "webp/ritsu/03.webp",
+          "title": "Тепло",
+          "goal": 625
+        }
+      ]
+    },
+    {
+      "id": "emilia",
+      "name": "Эмилия",
+      "color": "#E86A92",
+      "subtitle": "Коллекция",
+      "stages": [
+        {
+          "art": "webp/emilia/01.webp",
+          "title": "Знакомство",
+          "goal": 100
+        },
+        {
+          "art": "webp/emilia/02.webp",
+          "title": "Симпатия",
+          "goal": 200
+        },
+        {
+          "art": "webp/emilia/03.webp",
+          "title": "Доверие",
+          "goal": 300
+        }
+      ]
+    }
+  ],
+  "subtitle": "Интерактивная галерея"
+}
