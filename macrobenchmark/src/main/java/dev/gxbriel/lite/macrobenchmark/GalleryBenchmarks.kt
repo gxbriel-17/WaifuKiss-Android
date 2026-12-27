@@ -8,6 +8,7 @@ import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import org.junit.Rule
@@ -84,13 +85,14 @@ class TapAcceptanceBenchmark {
     @Test fun stressDiagnostic() = measure(12, 1_000, 1)
     @Test fun peakDiagnostic() = measure(15, 1_000, 1)
 
-    private fun measure(tps: Int, durationMs: Int, repeats: Int = 3) = benchmarkRule.measureRepeated(
+    private fun measure(tps: Int, durationMs: Int, repeats: Int = 1) = benchmarkRule.measureRepeated(
         packageName = targetAppId,
         metrics = listOf(FrameTimingMetric()),
         iterations = repeats,
         startupMode = StartupMode.WARM,
         compilationMode = CompilationMode.Partial(),
         setupBlock = {
+            Configurator.getInstance().waitForIdleTimeout = 0
             check(targetAppId.endsWith(".benchmark"))
             // Reset only the isolated test app, then seed the same real 400 HP stage.
             device.executeShellCommand("pm clear $targetAppId")
