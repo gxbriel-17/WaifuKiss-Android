@@ -81,11 +81,13 @@ class TapAcceptanceBenchmark {
     @Test fun sustained() = measure(6, 30_000)
     @Test fun fastSustained() = measure(8, 30_000)
     @Test fun intensive() = measure(10, 10_000)
+    @Test fun stressDiagnostic() = measure(12, 5_000, 1)
+    @Test fun peakDiagnostic() = measure(15, 3_000, 1)
 
-    private fun measure(tps: Int, durationMs: Int) = benchmarkRule.measureRepeated(
+    private fun measure(tps: Int, durationMs: Int, repeats: Int = 5) = benchmarkRule.measureRepeated(
         packageName = targetAppId,
         metrics = listOf(FrameTimingMetric()),
-        iterations = 5,
+        iterations = repeats,
         startupMode = StartupMode.WARM,
         compilationMode = CompilationMode.Partial(),
         setupBlock = {

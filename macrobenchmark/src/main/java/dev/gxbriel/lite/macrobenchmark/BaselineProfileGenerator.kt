@@ -17,7 +17,9 @@ class BaselineProfileGenerator {
     @Test
     fun startupProfile() = baselineProfileRule.collect(
         packageName = targetAppId,
-        includeInStartupProfile = true
+        includeInStartupProfile = true,
+        maxIterations = 3,
+        stableIterations = 2
     ) {
         startActivityAndWait()
     }
@@ -25,7 +27,9 @@ class BaselineProfileGenerator {
     @Test
     fun startupAndGalleryScrollProfile() = baselineProfileRule.collect(
         packageName = targetAppId,
-        includeInStartupProfile = false
+        includeInStartupProfile = false,
+        maxIterations = 3,
+        stableIterations = 2
     ) {
         startActivityAndWait()
         device.wait(Until.hasObject(By.text(GALLERY_BUTTON)), STARTUP_TIMEOUT_MS)
@@ -35,17 +39,21 @@ class BaselineProfileGenerator {
         }
         val gallery = device.findObject(By.scrollable(true))
         gallery.setGestureMargin(device.displayWidth / 5)
-        gallery.fling(Direction.DOWN)
-        gallery.fling(Direction.UP)
+        gallery.swipe(Direction.DOWN, 0.7f, 400)
+        gallery.swipe(Direction.UP, 0.7f, 400)
     }
     @Test
     fun gameAndTapsProfile() = baselineProfileRule.collect(
         packageName = targetAppId,
-        includeInStartupProfile = false
+        includeInStartupProfile = false,
+        maxIterations = 3,
+        stableIterations = 2
     ) {
         startActivityAndWait()
-        val play = sequenceOf("Играть", "Продолжить")
-            .mapNotNull { device.wait(Until.findObject(By.text(it)), STARTUP_TIMEOUT_MS) }.firstOrNull()
+        val play = device.wait(
+            Until.findObject(By.text(java.util.regex.Pattern.compile("Играть|Продолжить"))),
+            STARTUP_TIMEOUT_MS
+        )
         checkNotNull(play).click()
         check(device.wait(Until.hasObject(By.text("Касайся изображения, чтобы продолжить")), STARTUP_TIMEOUT_MS))
         repeat(20) {
