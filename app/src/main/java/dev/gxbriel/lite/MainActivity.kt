@@ -34,6 +34,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -2524,45 +2525,66 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                 )
             }
         }
-        if (hasActiveBursts) Canvas(Modifier.matchParentSize()) {
-            val time = now.longValue
-            for (burst in bursts) {
-                val duration = if (burst.isCelebration) 1_050_000_000f else 520_000_000f
-                val t = ((time - burst.born) / duration).coerceIn(0f, 1f)
-                val alpha = (1f - t) * 0.85f
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        listOf(accent.copy(alpha = alpha * 0.45f), Color.Transparent),
-                        center = burst.point,
-                        radius = (26f + 32f * t).dp.toPx()
-                    ),
-                    radius = (26f + 32f * t).dp.toPx(),
-                    center = burst.point
-                )
-                drawCircle(accent.copy(alpha = alpha * 0.7f),
-                    radius = (12f + 64f * t).dp.toPx(), center = burst.point,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.4.dp.toPx()))
-                drawCircle(Paper.copy(alpha = alpha * 0.5f),
-                    radius = (6f + 42f * t).dp.toPx(), center = burst.point,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx()))
-                val count = if (burst.isCelebration) 10 else 4
-                val step = if (burst.isCelebration) 36f else 40f
-                val startAngle = if (burst.isCelebration) 0f else -150f
-                repeat(count) { i ->
-                    val angle = (startAngle + i * step) * Math.PI.toFloat() / 180f
-                    val maxDist = if (burst.isCelebration) 96f else 54f
-                    val distance = (12f + maxDist * t).dp.toPx()
-                    val x = burst.point.x + cos(angle) * distance
-                    val y = burst.point.y + sin(angle) * distance - 15.dp.toPx() * t
-                    val s = (5f + 2f * (1f - t)).dp.toPx()
-                    heart.apply {
-                        reset()
-                        moveTo(x, y + s)
-                        cubicTo(x - s * 2, y - s * 0.5f, x - s * 0.8f, y - s * 1.7f, x, y - s * 0.35f)
-                        cubicTo(x + s * 0.8f, y - s * 1.7f, x + s * 2, y - s * 0.5f, x, y + s)
-                        close()
+        if (hasActiveBursts) {
+            val heartBitmap = remember {
+                val sizePx = 48
+                val bmp = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
+                val c = android.graphics.Canvas(bmp)
+                val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    style = android.graphics.Paint.Style.FILL
+                }
+                val cx = sizePx / 2f
+                val cy = sizePx / 2f
+                val s = sizePx * 0.26f
+                val path = android.graphics.Path().apply {
+                    moveTo(cx, cy + s)
+                    cubicTo(cx - s * 2f, cy - s * 0.5f, cx - s * 0.8f, cy - s * 1.7f, cx, cy - s * 0.35f)
+                    cubicTo(cx + s * 0.8f, cy - s * 1.7f, cx + s * 2f, cy - s * 0.5f, cx, cy + s)
+                    close()
+                }
+                c.drawPath(path, p)
+                bmp.asImageBitmap()
+            }
+            Canvas(Modifier.matchParentSize()) {
+                val time = now.longValue
+                val accentFilter = androidx.compose.ui.graphics.ColorFilter.tint(accent)
+                val paperFilter = androidx.compose.ui.graphics.ColorFilter.tint(Paper)
+                for (burst in bursts) {
+                    val duration = if (burst.isCelebration) 1_050_000_000f else 520_000_000f
+                    val t = ((time - burst.born) / duration).coerceIn(0f, 1f)
+                    val alpha = (1f - t) * 0.85f
+                    drawCircle(
+                        color = accent.copy(alpha = alpha * 0.22f),
+                        radius = (26f + 32f * t).dp.toPx(),
+                        center = burst.point
+                    )
+                    drawCircle(accent.copy(alpha = alpha * 0.7f),
+                        radius = (12f + 64f * t).dp.toPx(), center = burst.point,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.4.dp.toPx()))
+                    drawCircle(Paper.copy(alpha = alpha * 0.5f),
+                        radius = (6f + 42f * t).dp.toPx(), center = burst.point,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx()))
+                    val count = if (burst.isCelebration) 10 else 4
+                    val step = if (burst.isCelebration) 36f else 40f
+                    val startAngle = if (burst.isCelebration) 0f else -150f
+                    repeat(count) { i ->
+                        val angle = (startAngle + i * step) * Math.PI.toFloat() / 180f
+                        val maxDist = if (burst.isCelebration) 96f else 54f
+                        val distance = (12f + maxDist * t).dp.toPx()
+                        val x = burst.point.x + cos(angle) * distance
+                        val y = burst.point.y + sin(angle) * distance - 15.dp.toPx() * t
+                        val s = (5f + 2f * (1f - t)).dp.toPx()
+                        val drawSize = (s * 4f).toInt().coerceAtLeast(1)
+                        val half = drawSize / 2
+                        drawImage(
+                            image = heartBitmap,
+                            dstOffset = androidx.compose.ui.unit.IntOffset(x.toInt() - half, y.toInt() - half),
+                            dstSize = androidx.compose.ui.unit.IntSize(drawSize, drawSize),
+                            alpha = alpha,
+                            colorFilter = if (i % 2 == 0) accentFilter else paperFilter
+                        )
                     }
-                    drawPath(heart, if (i % 2 == 0) accent.copy(alpha = alpha) else Paper.copy(alpha = alpha))
                 }
             }
         }

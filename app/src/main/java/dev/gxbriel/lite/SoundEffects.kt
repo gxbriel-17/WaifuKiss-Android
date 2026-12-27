@@ -3,11 +3,18 @@ package dev.gxbriel.lite
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import kotlin.random.Random
 
 class SoundEffects(context: Context) {
     private val pool: SoundPool
     private val tapIds: IntArray
+    private val executor: ExecutorService = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "SoundEffects").apply { isDaemon = true }
+    }
+    @Volatile
+    private var released = false
 
     init {
         val attrs = AudioAttributes.Builder()
@@ -27,13 +34,23 @@ class SoundEffects(context: Context) {
     }
 
     fun playTap() {
-        if (tapIds.isEmpty()) return
+        if (released || tapIds.isEmpty()) return
         val id = tapIds[Random.nextInt(tapIds.size)]
         val rate = 0.94f + Random.nextFloat() * 0.12f
-        pool.play(id, 0.72f, 0.72f, 1, 0, rate)
+        if (!executor.isShutdown) {
+            executor.execute {
+                if (!released) {
+                    pool.play(id, 0.72f, 0.72f, 1, 0, rate)
+                }
+            }
+        }
     }
 
     fun release() {
-        pool.release()
+        released = true
+        if (!executor.isShutdown) {
+            executor.execute { pool.release() }
+            executor.shutdown()
+        }
     }
 }
