@@ -80,7 +80,7 @@ class TapAcceptanceBenchmark {
 
     @Test fun sustained() = measure(6, 30_000)
     @Test fun fastSustained() = measure(8, 30_000)
-    @Test fun intensive() = measure(10, 10_000)
+    @Test fun intensive() = measure(10, 30_000)
 
     private fun measure(tps: Int, durationMs: Int) = benchmarkRule.measureRepeated(
         packageName = targetAppId,

@@ -65,19 +65,24 @@ class SecureSaveManager(context: Context) {
                 Base64.encodeToString(encrypted, Base64.NO_WRAP)
             val tmp = File(appContext.filesDir, "secure_monetization_v2.tmp")
             tmp.writeText(payload, Charsets.UTF_8)
-            if (primaryFile.exists() && !primaryFile.copyTo(backupFile, overwrite = true).exists()) {
-                tmp.delete()
-                return@synchronized false
+            if (tryReadFile(primaryFile) != null) {
+                val backupTmp = File(appContext.filesDir, "secure_monetization_v2.bak.tmp")
+                Files.copy(primaryFile.toPath(), backupTmp.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                replaceFile(backupTmp, backupFile)
             }
-            try {
-                Files.move(tmp.toPath(), primaryFile.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(tmp.toPath(), primaryFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
+            replaceFile(tmp, primaryFile)
             true
         } catch (error: Exception) {
             Log.e("SecureSave", "Unable to write save", error)
             false
+        }
+    }
+
+    private fun replaceFile(source: File, target: File) {
+        try {
+            Files.move(source.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
     }
 
@@ -92,7 +97,6 @@ class SecureSaveManager(context: Context) {
             }
             val backup = tryReadFile(backupFile)
             if (backup != null) {
-                writeJson(backup)
                 return backup
             }
             if (backupFile.exists()) {

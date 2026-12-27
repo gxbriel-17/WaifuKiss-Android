@@ -578,7 +578,8 @@ class GameStore(context: Context, private val catalog: Catalog) {
     }
 
     fun destroy() {
-        if (secureSaveScheduled) persistSecureState()
+        flush()
+        if (secureSaveScheduled) persistSecureState(asynchronous = true)
         cancelComboFrame()
         handler.removeCallbacksAndMessages(null)
         adManager.destroy()
