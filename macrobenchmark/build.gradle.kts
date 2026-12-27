@@ -18,7 +18,8 @@ android {
         minSdk = 26
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        testInstrumentationRunnerArguments["targetAppId"] = "$applicationId.benchmark"
+        testInstrumentationRunnerArguments["targetAppId"] = providers.gradleProperty("profileTargetId")
+            .orElse("$applicationId.benchmark").get()
         if (providers.gradleProperty("perfettoTracing").orNull == "true") {
             testInstrumentationRunnerArguments["androidx.benchmark.perfettoSdkTracing.enable"] = "true"
         }
