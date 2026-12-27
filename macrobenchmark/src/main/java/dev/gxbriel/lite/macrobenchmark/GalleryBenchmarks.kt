@@ -76,6 +76,13 @@ class GalleryScrollBenchmark {
 
 @RunWith(AndroidJUnit4::class)
 class RapidGameTapBenchmark {
+    private val configurator = androidx.test.uiautomator.Configurator.getInstance()
+    private val originalIdleTimeout = configurator.waitForIdleTimeout
+
+    @org.junit.After fun restoreIdleTimeout() {
+        configurator.setWaitForIdleTimeout(originalIdleTimeout)
+    }
+
     @get:Rule
     val benchmarkRule = MacrobenchmarkRule()
 
@@ -90,6 +97,7 @@ class RapidGameTapBenchmark {
         startupMode = StartupMode.WARM,
         compilationMode = CompilationMode.Partial(),
         setupBlock = {
+            configurator.setWaitForIdleTimeout(0)
             // Only the isolated benchmark application is reset.
             check(targetAppId.endsWith(".benchmark"))
             device.executeShellCommand("pm clear $targetAppId")
@@ -116,8 +124,8 @@ class RapidGameTapBenchmark {
             val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, y, 0)
             val up = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_UP, x, y, 0)
             try {
-                check(automation.injectInputEvent(down, true))
-                check(automation.injectInputEvent(up, true))
+                check(automation.injectInputEvent(down, false))
+                check(automation.injectInputEvent(up, false))
             } finally {
                 down.recycle()
                 up.recycle()
@@ -127,14 +135,13 @@ class RapidGameTapBenchmark {
                 val current = progressText()
                 if (current != null && current != previous) observedChanges++
                 previous = current
-                // Complete the story and use the default next heroine when necessary.
-                for (label in listOf("Завершить историю", "Перейти к следующей героине")) {
-                    device.findObject(By.text(label))?.let { button ->
-                        button.click()
-                        device.waitForIdle(1000)
-                        device.findObject(By.text("Продолжить"))?.click()
-                        device.findObject(By.text("Начать историю"))?.click()
-                    }
+                // Advance through the real story controls when a stage finishes.
+                device.findObject(By.text("Завершить историю"))?.click()
+                device.findObject(By.text("Следующий этап"))?.click()
+                device.findObject(By.text("Перейти к следующей героине"))?.let {
+                    it.click()
+                    device.wait(Until.findObject(By.text("Продолжить")), 1500)?.click()
+                    device.wait(Until.findObject(By.text("Начать историю")), 1500)?.click()
                 }
             }
             nextTap += 1000L / tps
