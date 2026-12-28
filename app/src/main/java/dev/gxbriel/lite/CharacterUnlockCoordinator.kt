@@ -130,6 +130,7 @@ class CharacterUnlockCoordinator(
 
         val showing = transition.copy(state = TransitionState.AD_SHOWING)
         if (!persist(showing)) return TransitionState.AD_REQUIRED
+        MonetizationAnalytics.interstitialRequested(transition.targetCharacterId, transition.transitionId)
         var shownRecorded = false
         adProvider.showInterstitial(
             characterIndex = config.characterIndexById[transition.targetCharacterId] ?: -1,
@@ -138,6 +139,7 @@ class CharacterUnlockCoordinator(
                     if (pendingTransition?.transitionId != transition.transitionId || pendingTransition?.state != TransitionState.AD_SHOWING) return@synchronized
                     if (!shownRecorded) {
                         shownRecorded = true
+                        MonetizationAnalytics.interstitialShown(transition.targetCharacterId, transition.transitionId)
                         frequencyController.recordFullscreenAdShown()
                     }
                 }
@@ -148,9 +150,10 @@ class CharacterUnlockCoordinator(
                     completeTransition(transition.copy(state = TransitionState.AD_SHOWN_OR_SKIPPED))
                 }
             },
-            onFailedToShow = { _ ->
+            onFailedToShow = { reason ->
                 synchronized(this) {
                     if (pendingTransition?.transitionId != transition.transitionId || pendingTransition?.state != TransitionState.AD_SHOWING) return@synchronized
+                    MonetizationAnalytics.interstitialShowFailed(transition.targetCharacterId, transition.transitionId, reason)
                     persist(transition.copy(state = TransitionState.AD_REQUIRED))
                     adProvider.preloadInterstitial()
                 }

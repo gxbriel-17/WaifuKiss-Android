@@ -72,7 +72,7 @@ data class MonetizationConfig(
     val adsEnabled: Boolean = !BuildConfig.BENCHMARK_TRACE,
     val isDebugBuild: Boolean = BuildConfig.DEBUG || BuildConfig.USE_YANDEX_DEMO_ADS,
     val adUnits: AdUnitIds = AdUnitIds(),
-    val appMetricaApiKey: String = "84fdad59-1244-4169-8b84-f637388e1b43"
+    val appMetricaApiKey: String = BuildConfig.APPMETRICA_API_KEY
 )
 
 object BannerLayoutConfig {
@@ -83,6 +83,14 @@ object BannerLayoutConfig {
 object MonetizationAnalytics {
     fun track(event: String, params: Map<String, Any> = emptyMap()) {
         SdkBridge.track(event, params)
+        val alias = when (event) {
+            "rewarded_requested", "character_unlock_ad_requested" -> "ad_request"
+            "rewarded_shown", "interstitial_shown" -> "ad_shown"
+            "rewarded_load_failed", "interstitial_show_failed" -> "ad_failed"
+            "reward_granted" -> "ad_rewarded"
+            else -> null
+        }
+        if (alias != null) SdkBridge.track(alias, params)
     }
 
     fun rewardedRequested(type: BoostType) = track("rewarded_requested", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
