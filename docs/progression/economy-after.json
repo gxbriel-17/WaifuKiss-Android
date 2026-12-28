@@ -1,0 +1,244 @@
+{
+  "catalog": {
+    "catalog_path": "editions\\hentai-clicker-desu\\assets\\catalog.json",
+    "heroines": 129,
+    "total_stages": 380,
+    "total_hp": 65535,
+    "by_stage_count": {
+      "1": {
+        "heroines": 28,
+        "total_hp": 2800
+      },
+      "2": {
+        "heroines": 34,
+        "total_hp": 8840
+      },
+      "3": {
+        "heroines": 18,
+        "total_hp": 8460
+      },
+      "4": {
+        "heroines": 28,
+        "total_hp": 20160
+      },
+      "5": {
+        "heroines": 11,
+        "total_hp": 11055
+      },
+      "6": {
+        "heroines": 7,
+        "total_hp": 9240
+      },
+      "7": {
+        "heroines": 3,
+        "total_hp": 4980
+      }
+    }
+  },
+  "assumptions": {
+    "note": "Player behavior values (sessions/day, duration, TPS, ad views) are ASSUMPTIONS, not measured telemetry.",
+    "profiles": {
+      "fast": {
+        "sessions_per_day": 3.0,
+        "minutes_per_session": 10.0,
+        "tps": 8.5,
+        "active_tap_ratio": 0.85,
+        "combo_fade_efficiency": 0.92
+      },
+      "baseline": {
+        "sessions_per_day": 2.5,
+        "minutes_per_session": 7.5,
+        "tps": 6.5,
+        "active_tap_ratio": 0.85,
+        "combo_fade_efficiency": 0.92
+      },
+      "slow": {
+        "sessions_per_day": 2.0,
+        "minutes_per_session": 5.0,
+        "tps": 4.5,
+        "active_tap_ratio": 0.85,
+        "combo_fade_efficiency": 0.92
+      }
+    },
+    "mechanics": {
+      "combo_tiers": "1.1/1.2/1.3/1.4/1.5 at 3/4/5/6/7+ TPS (1.5s ramp-up + 0.92 bounded fade/hysteresis)",
+      "mastery_thresholds": "10/30/60/100 rewarded callbacks -> 1.25/1.50/1.75/2.00x (base 1.00x)",
+      "tap_buff": "+2 HP/tap (combo-scaled) for 150 taps, sequential activation",
+      "tenderness_wave": "+5 HP/s for 120 active seconds (600 HP max), spans sessions",
+      "tickets": "1 per 10 unique hero completions (exactly-once), cap 3; skips remaining stage HP",
+      "interstitials": "Between stories only, after 3 free heroes, >=180s game time, >=180s spacing, >=120s since rewarded"
+    }
+  },
+  "results": {
+    "Current Catalog HP (1.00x)": {
+      "total_hp": 65535,
+      "rows": [
+        {
+          "scenario": "No Ads",
+          "profiles": {
+            "slow": {
+              "sessions": 48,
+              "days": 24.0,
+              "final_mastery": 1.0,
+              "rewarded_ads": 0,
+              "interstitials": 0,
+              "tickets_earned": 12,
+              "tickets_used": 12,
+              "wave_hp": 0.0,
+              "tap_buff_hp": 0.0,
+              "ticket_skipped_hp": 1920.0,
+              "arts_per_active_session": 7.917
+            },
+            "baseline": {
+              "sessions": 20,
+              "days": 8.0,
+              "final_mastery": 1.0,
+              "rewarded_ads": 0,
+              "interstitials": 0,
+              "tickets_earned": 12,
+              "tickets_used": 12,
+              "wave_hp": 0.0,
+              "tap_buff_hp": 0.0,
+              "ticket_skipped_hp": 1920.0,
+              "arts_per_active_session": 19.0
+            },
+            "fast": {
+              "sessions": 11,
+              "days": 3.7,
+              "final_mastery": 1.0,
+              "rewarded_ads": 0,
+              "interstitials": 0,
+              "tickets_earned": 12,
+              "tickets_used": 12,
+              "wave_hp": 0.0,
+              "tap_buff_hp": 0.0,
+              "ticket_skipped_hp": 1920.0,
+              "arts_per_active_session": 34.545
+            }
+          },
+          "sessions_baseline": 20,
+          "days_baseline": 8.0,
+          "days_fast": 3.7,
+          "days_slow": 24.0,
+          "days_range": [
+            3.7,
+            24.0
+          ],
+          "final_mastery": 1.0,
+          "tickets_used": 12,
+          "interstitials": 0
+        },
+        {
+          "scenario": "Moderate Rewarded",
+          "profiles": {
+            "slow": {
+              "sessions": 28,
+              "days": 14.0,
+              "final_mastery": 1.5,
+              "rewarded_ads": 56,
+              "interstitials": 14,
+              "tickets_earned": 12,
+              "tickets_used": 12,
+              "wave_hp": 16343.7,
+              "tap_buff_hp": 11157.3,
+              "ticket_skipped_hp": 1920.0,
+              "arts_per_active_session": 13.571
+            },
+            "baseline": {
+              "sessions": 16,
+              "days": 6.4,
+              "final_mastery": 1.5,
+              "rewarded_ads": 32,
+              "interstitials": 16,
+              "tickets_earned": 12,
+              "tickets_used": 12,
+              "wave_hp": 8860.9,
+              "tap_buff_hp": 6658.5,
+              "ticket_skipped_hp": 1920.0,
+              "arts_per_active_session": 23.75
+            },
+            "fast": {
+              "sessions": 10,
+              "days": 3.3,
+              "final_mastery": 1.25,
+              "rewarded_ads": 20,
+              "interstitials": 17,
+              "tickets_earned": 12,
+              "tickets_used": 12,
+              "wave_hp": 5924.7,
+              "tap_buff_hp": 4616.7,
+              "ticket_skipped_hp": 1920.0,
+              "arts_per_active_session": 38.0
+            }
+          },
+          "sessions_baseline": 16,
+          "days_baseline": 6.4,
+          "days_fast": 3.3,
+          "days_slow": 14.0,
+          "days_range": [
+            3.3,
+            14.0
+          ],
+          "final_mastery": 1.5,
+          "tickets_used": 12,
+          "interstitials": 16
+        },
+        {
+          "scenario": "Active Rewarded",
+          "profiles": {
+            "slow": {
+              "sessions": 25,
+              "days": 12.5,
+              "final_mastery": 1.75,
+              "rewarded_ads": 81,
+              "interstitials": 0,
+              "tickets_earned": 12,
+              "tickets_used": 12,
+              "wave_hp": 18265.9,
+              "tap_buff_hp": 19602.4,
+              "ticket_skipped_hp": 1920.0,
+              "arts_per_active_session": 15.2
+            },
+            "baseline": {
+              "sessions": 13,
+              "days": 5.2,
+              "final_mastery": 1.5,
+              "rewarded_ads": 52,
+              "interstitials": 9,
+              "tickets_earned": 12,
+              "tickets_used": 12,
+              "wave_hp": 15044.4,
+              "tap_buff_hp": 11482.6,
+              "ticket_skipped_hp": 1920.0,
+              "arts_per_active_session": 29.231
+            },
+            "fast": {
+              "sessions": 9,
+              "days": 3.0,
+              "final_mastery": 1.5,
+              "rewarded_ads": 35,
+              "interstitials": 8,
+              "tickets_earned": 12,
+              "tickets_used": 12,
+              "wave_hp": 10075.2,
+              "tap_buff_hp": 8312.7,
+              "ticket_skipped_hp": 1920.0,
+              "arts_per_active_session": 42.222
+            }
+          },
+          "sessions_baseline": 13,
+          "days_baseline": 5.2,
+          "days_fast": 3.0,
+          "days_slow": 12.5,
+          "days_range": [
+            3.0,
+            12.5
+          ],
+          "final_mastery": 1.5,
+          "tickets_used": 12,
+          "interstitials": 9
+        }
+      ]
+    }
+  }
+}

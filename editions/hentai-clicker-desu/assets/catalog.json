@@ -14,7 +14,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "satomi",
@@ -42,7 +43,8 @@
           "title": "Близость",
           "goal": 250
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "mizuki",
@@ -55,7 +57,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "hina",
@@ -73,7 +76,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "reina_new",
@@ -86,7 +90,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "ran",
@@ -99,7 +104,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -127,7 +133,8 @@
         }
       ],
       "name": "Йор Форджер",
-      "id": "yor_forger"
+      "id": "yor_forger",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -145,7 +152,8 @@
         }
       ],
       "name": "Ария",
-      "id": "aria"
+      "id": "aria",
+      "hpTemplate": "recommended"
     },
     {
       "id": "selestia",
@@ -158,7 +166,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "elise",
@@ -171,7 +180,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#36A6A3",
@@ -199,7 +209,8 @@
         }
       ],
       "name": "Флора",
-      "id": "flora"
+      "id": "flora",
+      "hpTemplate": "recommended"
     },
     {
       "id": "nanami",
@@ -217,7 +228,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#FF79B5",
@@ -230,7 +242,8 @@
         }
       ],
       "name": "Хината",
-      "id": "hinata"
+      "id": "hinata",
+      "hpTemplate": "recommended"
     },
     {
       "id": "yurika",
@@ -263,7 +276,8 @@
           "title": "Тепло",
           "goal": 285
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -291,7 +305,8 @@
         }
       ],
       "name": "Сара",
-      "id": "sarah"
+      "id": "sarah",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#FF79B5",
@@ -314,7 +329,8 @@
         }
       ],
       "name": "Лилу",
-      "id": "lilu"
+      "id": "lilu",
+      "hpTemplate": "recommended"
     },
     {
       "id": "marina",
@@ -327,7 +343,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -350,7 +367,8 @@
         }
       ],
       "name": "Хотару",
-      "id": "hotaru"
+      "id": "hotaru",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -368,7 +386,8 @@
         }
       ],
       "name": "Асука",
-      "id": "asuka"
+      "id": "asuka",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -396,7 +415,8 @@
         }
       ],
       "name": "Ника",
-      "id": "nika"
+      "id": "nika",
+      "hpTemplate": "recommended"
     },
     {
       "id": "helga",
@@ -409,7 +429,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#36A6A3",
@@ -432,7 +453,8 @@
         }
       ],
       "name": "Аки",
-      "id": "aki"
+      "id": "aki",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -470,7 +492,8 @@
         }
       ],
       "name": "Эмма",
-      "id": "emma"
+      "id": "emma",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -488,7 +511,8 @@
         }
       ],
       "name": "Фрея",
-      "id": "freya"
+      "id": "freya",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -511,7 +535,8 @@
         }
       ],
       "name": "Аой",
-      "id": "aoi"
+      "id": "aoi",
+      "hpTemplate": "recommended"
     },
     {
       "id": "sabrina",
@@ -524,7 +549,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#36A6A3",
@@ -552,7 +578,8 @@
         }
       ],
       "name": "Дафна",
-      "id": "daphne"
+      "id": "daphne",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#36A6A3",
@@ -570,7 +597,8 @@
         }
       ],
       "name": "Белла",
-      "id": "bella"
+      "id": "bella",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -588,7 +616,8 @@
         }
       ],
       "name": "Вера",
-      "id": "vera"
+      "id": "vera",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -611,7 +640,8 @@
         }
       ],
       "name": "Хлоя",
-      "id": "chloe"
+      "id": "chloe",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#FF79B5",
@@ -644,7 +674,8 @@
         }
       ],
       "name": "Ева",
-      "id": "eva"
+      "id": "eva",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -672,7 +703,8 @@
         }
       ],
       "name": "Диана",
-      "id": "diana"
+      "id": "diana",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -695,7 +727,8 @@
         }
       ],
       "name": "Эми",
-      "id": "emi"
+      "id": "emi",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -713,7 +746,8 @@
         }
       ],
       "name": "Грейс",
-      "id": "grace"
+      "id": "grace",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -736,7 +770,8 @@
         }
       ],
       "name": "Хана",
-      "id": "hana"
+      "id": "hana",
+      "hpTemplate": "recommended"
     },
     {
       "id": "tamara",
@@ -749,7 +784,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -777,7 +813,8 @@
         }
       ],
       "name": "Жасмин",
-      "id": "jasmine"
+      "id": "jasmine",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -795,7 +832,8 @@
         }
       ],
       "name": "Ума",
-      "id": "uma"
+      "id": "uma",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#36A6A3",
@@ -818,7 +856,8 @@
         }
       ],
       "name": "Рэйна",
-      "id": "reina"
+      "id": "reina",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -836,7 +875,8 @@
         }
       ],
       "name": "Яна",
-      "id": "yana"
+      "id": "yana",
+      "hpTemplate": "recommended"
     },
     {
       "id": "alina",
@@ -849,7 +889,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#36A6A3",
@@ -877,7 +918,8 @@
         }
       ],
       "name": "Зоя",
-      "id": "zoya"
+      "id": "zoya",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -900,7 +942,8 @@
         }
       ],
       "name": "Рика",
-      "id": "rika"
+      "id": "rika",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -918,7 +961,8 @@
         }
       ],
       "name": "Камилла",
-      "id": "camilla"
+      "id": "camilla",
+      "hpTemplate": "recommended"
     },
     {
       "id": "roxana",
@@ -931,7 +975,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#36A6A3",
@@ -949,7 +994,8 @@
         }
       ],
       "name": "Одетта",
-      "id": "odetta"
+      "id": "odetta",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -972,7 +1018,8 @@
         }
       ],
       "name": "Рин",
-      "id": "rin"
+      "id": "rin",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#36A6A3",
@@ -990,7 +1037,8 @@
         }
       ],
       "name": "Каори",
-      "id": "kaori"
+      "id": "kaori",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -1013,7 +1061,8 @@
         }
       ],
       "name": "Сиро",
-      "id": "siro"
+      "id": "siro",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -1041,7 +1090,8 @@
         }
       ],
       "name": "Кира",
-      "id": "kira"
+      "id": "kira",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -1059,7 +1109,8 @@
         }
       ],
       "name": "Куро",
-      "id": "kuro"
+      "id": "kuro",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -1082,7 +1133,8 @@
         }
       ],
       "name": "Юки",
-      "id": "yuki"
+      "id": "yuki",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -1100,7 +1152,8 @@
         }
       ],
       "name": "Мэй",
-      "id": "mei"
+      "id": "mei",
+      "hpTemplate": "recommended"
     },
     {
       "id": "daria",
@@ -1113,7 +1166,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#FF79B5",
@@ -1141,7 +1195,8 @@
         }
       ],
       "name": "Майя",
-      "id": "maya"
+      "id": "maya",
+      "hpTemplate": "recommended"
     },
     {
       "id": "vivian",
@@ -1164,7 +1219,8 @@
           "title": "Доверие",
           "goal": 210
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#FF79B5",
@@ -1182,7 +1238,8 @@
         }
       ],
       "name": "Мия",
-      "id": "mia"
+      "id": "mia",
+      "hpTemplate": "recommended"
     },
     {
       "id": "lavinia",
@@ -1195,7 +1252,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#FF79B5",
@@ -1213,7 +1271,8 @@
         }
       ],
       "name": "Нана",
-      "id": "nana"
+      "id": "nana",
+      "hpTemplate": "recommended"
     },
     {
       "id": "naomi",
@@ -1236,7 +1295,8 @@
           "title": "Доверие",
           "goal": 210
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#36A6A3",
@@ -1264,7 +1324,8 @@
         }
       ],
       "name": "Оливия",
-      "id": "olivia"
+      "id": "olivia",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#FF79B5",
@@ -1282,7 +1343,8 @@
         }
       ],
       "name": "Сакура",
-      "id": "sakura"
+      "id": "sakura",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -1310,7 +1372,8 @@
         }
       ],
       "name": "Полина",
-      "id": "polina"
+      "id": "polina",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -1328,7 +1391,8 @@
         }
       ],
       "name": "Юна",
-      "id": "yuna"
+      "id": "yuna",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -1366,7 +1430,8 @@
         }
       ],
       "name": "Хелен",
-      "id": "helen"
+      "id": "helen",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -1394,7 +1459,8 @@
         }
       ],
       "name": "Роза",
-      "id": "rosa"
+      "id": "rosa",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -1427,7 +1493,8 @@
         }
       ],
       "name": "Лаура",
-      "id": "laura"
+      "id": "laura",
+      "hpTemplate": "recommended"
     },
     {
       "id": "raven_bunny",
@@ -1445,7 +1512,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -1473,7 +1541,8 @@
         }
       ],
       "name": "Софи",
-      "id": "sophie"
+      "id": "sophie",
+      "hpTemplate": "recommended"
     },
     {
       "id": "yvette",
@@ -1491,7 +1560,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -1529,7 +1599,8 @@
         }
       ],
       "name": "Виолетта",
-      "id": "violetta"
+      "id": "violetta",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#FF79B5",
@@ -1557,7 +1628,8 @@
         }
       ],
       "name": "Тара",
-      "id": "tara"
+      "id": "tara",
+      "hpTemplate": "recommended"
     },
     {
       "id": "monica",
@@ -1575,7 +1647,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "karina",
@@ -1598,7 +1671,8 @@
           "title": "Доверие",
           "goal": 210
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -1626,7 +1700,8 @@
         }
       ],
       "name": "Ирис",
-      "id": "iris"
+      "id": "iris",
+      "hpTemplate": "recommended"
     },
     {
       "id": "leya",
@@ -1659,7 +1734,8 @@
           "title": "Тепло",
           "goal": 285
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#FF79B5",
@@ -1687,7 +1763,8 @@
         }
       ],
       "name": "Агата",
-      "id": "agata"
+      "id": "agata",
+      "hpTemplate": "recommended"
     },
     {
       "id": "nadia",
@@ -1705,7 +1782,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -1733,7 +1811,8 @@
         }
       ],
       "name": "Луна",
-      "id": "luna"
+      "id": "luna",
+      "hpTemplate": "recommended"
     },
     {
       "id": "vera_mature",
@@ -1751,7 +1830,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#FF79B5",
@@ -1784,7 +1864,8 @@
         }
       ],
       "name": "Хану",
-      "id": "hanu"
+      "id": "hanu",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -1812,7 +1893,8 @@
         }
       ],
       "name": "Мидори",
-      "id": "midori"
+      "id": "midori",
+      "hpTemplate": "recommended"
     },
     {
       "id": "valeriya",
@@ -1830,7 +1912,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -1868,7 +1951,8 @@
         }
       ],
       "name": "Нора",
-      "id": "nora"
+      "id": "nora",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -1896,7 +1980,8 @@
         }
       ],
       "name": "Мию",
-      "id": "miyu"
+      "id": "miyu",
+      "hpTemplate": "recommended"
     },
     {
       "id": "eina",
@@ -1914,7 +1999,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "renata",
@@ -1937,7 +2023,8 @@
           "title": "Доверие",
           "goal": 210
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "shizuka",
@@ -1955,7 +2042,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -1983,7 +2071,8 @@
         }
       ],
       "name": "Момо",
-      "id": "momo"
+      "id": "momo",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -2016,7 +2105,8 @@
         }
       ],
       "name": "Алиса",
-      "id": "alisa"
+      "id": "alisa",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E49B67",
@@ -2049,7 +2139,8 @@
         }
       ],
       "name": "Пайпер",
-      "id": "piper"
+      "id": "piper",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -2077,7 +2168,8 @@
         }
       ],
       "name": "Нами",
-      "id": "nami"
+      "id": "nami",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -2110,7 +2202,8 @@
         }
       ],
       "name": "Селена",
-      "id": "selena"
+      "id": "selena",
+      "hpTemplate": "recommended"
     },
     {
       "id": "margo",
@@ -2123,7 +2216,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#6C8AE4",
@@ -2151,7 +2245,8 @@
         }
       ],
       "name": "Саэ",
-      "id": "sae"
+      "id": "sae",
+      "hpTemplate": "recommended"
     },
     {
       "color": "#36A6A3",
@@ -2184,7 +2279,8 @@
         }
       ],
       "name": "Мика",
-      "id": "mika"
+      "id": "mika",
+      "hpTemplate": "recommended"
     },
     {
       "id": "airi",
@@ -2202,7 +2298,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#9569D8",
@@ -2240,7 +2337,8 @@
         }
       ],
       "name": "Рамия",
-      "id": "ramiya"
+      "id": "ramiya",
+      "hpTemplate": "recommended"
     },
     {
       "id": "fiona",
@@ -2253,7 +2351,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "celeste",
@@ -2281,7 +2380,8 @@
           "title": "Близость",
           "goal": 250
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "amelia",
@@ -2319,7 +2419,8 @@
           "title": "Сближение",
           "goal": 315
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "azusa",
@@ -2332,7 +2433,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "bianca",
@@ -2370,7 +2472,8 @@
           "title": "Сближение",
           "goal": 315
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "madoka",
@@ -2383,7 +2486,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "yumi",
@@ -2401,7 +2505,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "color": "#E86A92",
@@ -2444,7 +2549,8 @@
         }
       ],
       "name": "Руби",
-      "id": "ruby"
+      "id": "ruby",
+      "hpTemplate": "recommended"
     },
     {
       "id": "natsumi",
@@ -2457,7 +2563,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "akane",
@@ -2480,7 +2587,8 @@
           "title": "Доверие",
           "goal": 210
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "saya",
@@ -2493,7 +2601,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "mayu",
@@ -2506,7 +2615,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "erika",
@@ -2549,7 +2659,8 @@
           "title": "Страсть",
           "goal": 340
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "ayano",
@@ -2567,7 +2678,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "rinako",
@@ -2610,7 +2722,8 @@
           "title": "Страсть",
           "goal": 340
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "yukina",
@@ -2623,7 +2736,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "marisol",
@@ -2636,7 +2750,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "kuroha",
@@ -2649,7 +2764,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "aimi",
@@ -2667,7 +2783,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "miyuki",
@@ -2680,7 +2797,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "sakura_new",
@@ -2698,7 +2816,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "valentina",
@@ -2716,7 +2835,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "amara",
@@ -2729,7 +2849,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "shiori",
@@ -2742,7 +2863,8 @@
           "title": "Знакомство",
           "goal": 100
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "ellie",
@@ -2775,7 +2897,8 @@
           "title": "Тепло",
           "goal": 285
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "misaki",
@@ -2793,7 +2916,8 @@
           "title": "Симпатия",
           "goal": 160
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "yuzuha",
@@ -2821,7 +2945,8 @@
           "title": "Близость",
           "goal": 250
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "shiona",
@@ -2849,7 +2974,8 @@
           "title": "Близость",
           "goal": 250
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "sumire",
@@ -2877,7 +3003,8 @@
           "title": "Близость",
           "goal": 250
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "ritsu",
@@ -2910,7 +3037,8 @@
           "title": "Тепло",
           "goal": 285
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     },
     {
       "id": "emilia",
@@ -2933,8 +3061,10 @@
           "title": "Доверие",
           "goal": 210
         }
-      ]
+      ],
+      "hpTemplate": "recommended"
     }
   ],
-  "subtitle": "Интерактивная галерея"
+  "subtitle": "Интерактивная галерея",
+  "hpProgressionVersion": 2
 }
