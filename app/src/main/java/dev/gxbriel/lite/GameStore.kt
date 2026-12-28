@@ -783,22 +783,14 @@ class GameStore(context: Context, private val catalog: Catalog) {
             priorIds: List<String> = emptyList(),
             random: kotlin.random.Random = kotlin.random.Random.Default
         ): List<Character> {
-            val unfinished = characters.filter { c ->
-                c.id != afterId &&
-                    (progress[c.id] ?: Progress()).normalized(c.stages).completed < c.stages.size
-            }
-            if (unfinished.size <= 3) return unfinished.shuffled(random)
-
-            val priorSet = priorIds.toSet()
-            val freshPool = unfinished.filter { it.id !in priorSet }
-            val fallbackPool = unfinished.filter { it.id in priorSet }
-
-            val selected = mutableListOf<Character>()
-            pickDiverseFromPool(freshPool, 3, selected, random)
-            if (selected.size < 3) {
-                pickDiverseFromPool(fallbackPool, 3 - selected.size, selected, random)
-            }
-            return selected
+            return characters
+                .asSequence()
+                .filter { c ->
+                    c.id != afterId &&
+                        (progress[c.id] ?: Progress()).normalized(c.stages).completed < c.stages.size
+                }
+                .take(3)
+                .toList()
         }
 
         private fun pickDiverseFromPool(
