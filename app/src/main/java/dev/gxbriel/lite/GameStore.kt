@@ -50,11 +50,17 @@ class GameStore(context: Context, private val catalog: Catalog) {
     var reducedEffects by mutableStateOf(prefs.getBoolean("reduced_effects", false))
         private set
 
-    val monetization: MonetizationConfig = MonetizationConfig()
+    val monetization: MonetizationConfig = MonetizationConfig(
+        freeCharacterIds = FREE_CHARACTER_IDS.filterTo(linkedSetOf()) { id -> catalog.characters.any { it.id == id } },
+        characterIndexById = catalog.characters.mapIndexed { index, character -> character.id to index }.toMap()
+    )
     private val secureSave = SecureSaveManager(appContext)
     val networkMonitor = NetworkMonitor(appContext)
 
     var isFullscreenAdShowing by mutableStateOf(false)
+        private set
+
+    var interstitialAdState by mutableStateOf(AdSlotState.AVAILABLE)
         private set
 
     var isGameplayPaused by mutableStateOf(false)
@@ -67,9 +73,18 @@ class GameStore(context: Context, private val catalog: Catalog) {
         private set
 
     private val initialSecureData: JSONObject? = secureSave.readJson()
+    private var unresolvedPendingTransition = false
+    private var pendingTransitionNeedsMigration = false
     private var pendingUnlockTransition: PendingTransition? = loadPendingTransition(initialSecureData)
+    private val handledTransitionKeys = loadHandledTransitionKeys(initialSecureData).toMutableSet()
+    var activeCharacterId by mutableStateOf(
+        initialSecureData?.optString("active_character_id")?.takeIf { id -> catalog.characters.any { it.id == id } }
+    )
+        private set
+    val pendingCharacterTransition: PendingTransition? get() = pendingUnlockTransition
 
     private val completedHeroineIds = mutableSetOf<String>()
+    private val ticketUsedThrough = loadTicketUsedThrough(initialSecureData).toMutableMap()
     private var awardedTicketMilestones = 0
     var tickets by mutableStateOf(0)
         private set
@@ -93,6 +108,9 @@ class GameStore(context: Context, private val catalog: Catalog) {
         loadTicketState(initialSecureData)
         loadMasteryState(initialSecureData)
         loadNextHeroState(initialSecureData)
+        if (unresolvedPendingTransition) {
+            unlockStatusMessage = "Не удалось определить сохранённую героиню. Твой прогресс сохранён. Открой галерею и выбери продолжение вручную."
+        }
     }
 
     private val transactionRepo = RewardTransactionRepository(
@@ -103,7 +121,14 @@ class GameStore(context: Context, private val catalog: Catalog) {
     val frequencyController = AdFrequencyController(
         config = monetization,
         initialRemainingCooldownMs = initialSecureData?.optLong("cooldown_ms", 0L) ?: 0L,
-        onPersistCooldown = { persistSecureState() }
+        onPersistCooldown = { persistSecureState() },
+        isNewGame = initialSecureData == null && catalog.characters.none { prefs.contains(it.id + "_done") },
+        initialHandledTransitionKeys = handledTransitionKeys,
+        onPersistHandledTransitionKey = { key ->
+            handledTransitionKeys.add(key)
+            persistSecureState()
+        },
+        initialNewGameGraceUntilEpochMs = initialSecureData?.optLong("new_game_grace_until_epoch_ms", 0L) ?: 0L
     )
 
     val boostManager = BoostManager(
@@ -124,6 +149,9 @@ class GameStore(context: Context, private val catalog: Catalog) {
             isFullscreenAdShowing = showing
             syncBoostPauseState()
             updateComboVisualState(System.nanoTime())
+        },
+        onInterstitialStateChanged = { state ->
+            interstitialAdState = state
         }
     )
 
@@ -151,6 +179,10 @@ class GameStore(context: Context, private val catalog: Catalog) {
     val comboMultiplier: Float get() = comboEngine.currentMultiplier()
     var isAppForeground by mutableStateOf(false)
         private set
+
+    init {
+        if (pendingTransitionNeedsMigration) persistSecureState()
+    }
 
     val tapPower: Int
         get() = if (boostState.isTapPowerActive) {
@@ -181,13 +213,29 @@ class GameStore(context: Context, private val catalog: Catalog) {
 
     private fun loadPendingTransition(json: JSONObject?): PendingTransition? {
         val pending = json?.optJSONObject("pending_transition") ?: return null
-        val stateName = pending.optString("state")
-        val transitionState = runCatching { TransitionState.valueOf(stateName) }.getOrNull() ?: return null
-        val id = pending.optString("id")
-        val from = pending.optString("from")
-        val target = pending.optInt("target", -1)
-        if (id.isBlank() || from.isBlank() || target < 0) return null
-        return PendingTransition(id, from, target, transitionState)
+        val decoded = PendingTransitionCodec.decode(
+            values = mapOf(
+                "id" to pending.optString("id"),
+                "from" to pending.optString("from"),
+                "target_character_id" to pending.optString("target_character_id", ""),
+                "target" to pending.optInt("target", -1),
+                "state" to pending.optString("state")
+            ),
+            catalogIds = catalog.characters.map { it.id }
+        )
+        pendingTransitionNeedsMigration = decoded.migratedLegacyIndex
+        unresolvedPendingTransition = decoded.requiresRecovery
+        return decoded.transition
+    }
+
+    private fun loadHandledTransitionKeys(json: JSONObject?): Set<String> {
+        val values = json?.optJSONArray("handled_transition_ids") ?: return emptySet()
+        return buildSet { for (index in 0 until values.length()) values.optString(index).takeIf { it.isNotBlank() }?.let(::add) }
+    }
+
+    private fun loadTransitionEventKeys(json: JSONObject?): Set<String> {
+        val values = json?.optJSONArray("transition_event_keys") ?: return emptySet()
+        return buildSet { for (index in 0 until values.length()) values.optString(index).takeIf { it.isNotBlank() }?.let(::add) }
     }
 
     private fun loadInitialBoostState(json: JSONObject?): BoostStateSnapshot {
@@ -222,7 +270,14 @@ class GameStore(context: Context, private val catalog: Catalog) {
         }
     }
 
-    fun persistSecureState(asynchronous: Boolean = false) {
+    fun persistSecureState(
+        asynchronous: Boolean = false,
+        pendingOverride: PendingTransition? = pendingUnlockTransition,
+        activeOverride: String? = activeCharacterId,
+        handledOverride: Set<String> = handledTransitionKeys,
+        confirmedOverride: String? = confirmedNextHeroId,
+        candidatesOverride: List<String> = nextHeroCandidates
+    ): Boolean {
         handler.removeCallbacks(secureSaveTask)
         secureSaveScheduled = false
         val st = boostManager.state
@@ -238,20 +293,27 @@ class GameStore(context: Context, private val catalog: Catalog) {
             put("mastery_view_count", masteryCount)
             put("awarded_ticket_milestones", awardedTicketMilestones)
             put("completed_heroine_ids", JSONArray(completedHeroineIds.toList()))
-            put("next_hero_candidates", JSONArray(nextHeroCandidates))
+            put("next_hero_candidates", JSONArray(candidatesOverride))
             put("prev_next_hero_candidates", JSONArray(previousNextHeroCandidates))
-            put("confirmed_next_hero_id", confirmedNextHeroId ?: JSONObject.NULL)
-            pendingUnlockTransition?.let { pending ->
+            put("confirmed_next_hero_id", confirmedOverride ?: JSONObject.NULL)
+            put("active_character_id", activeOverride ?: JSONObject.NULL)
+            put("handled_transition_ids", JSONArray(handledOverride.toList()))
+            put("ticket_used_through", JSONObject(ticketUsedThrough))
+            put("new_game_grace_until_epoch_ms", frequencyController.newGameGraceUntilEpochMs)
+            pendingOverride?.takeIf { it.state != TransitionState.UNLOCKED }?.let { pending ->
                 put("pending_transition", JSONObject().apply {
                     put("id", pending.transitionId)
                     put("from", pending.fromCharacterId)
-                    put("target", pending.targetCharacterIndex)
+                    put("target_character_id", pending.targetCharacterId)
                     put("state", pending.state.name)
                 })
             } ?: put("pending_transition", JSONObject.NULL)
         }
         val snapshot = obj.toString()
-        if (asynchronous) secureSave.enqueue(snapshot) else secureSave.writeSnapshot(snapshot)
+        return if (asynchronous) {
+            secureSave.enqueue(snapshot)
+            true
+        } else secureSave.writeSnapshot(snapshot)
     }
 
     fun setHapticsEnabled(enabled: Boolean) {
@@ -283,6 +345,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     }
 
     fun tap(character: Character): TapCalculationResult {
+        if (!canChangeGameplay(character)) return TapCalculationResult(0, 0, 0)
         val old = progress.getValue(character.id)
         val canAdvance = !old.awaitingNext && old.completed < character.stages.size
         if (!canAdvance) {
@@ -326,6 +389,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     }
 
     fun tickTendernessWave(character: Character): Int {
+        if (!canChangeGameplay(character)) return 0
         val old = progress.getValue(character.id)
         val canAdvance = !old.awaitingNext && old.completed < character.stages.size
         val hp = boostManager.tickTendernessWave(canAdvance)
@@ -361,22 +425,85 @@ class GameStore(context: Context, private val catalog: Catalog) {
         )
     }
 
-    fun createUnlockCoordinator(onUnlockExecuted: (Int) -> Unit): CharacterUnlockCoordinator {
+    fun createUnlockCoordinator(onUnlockExecuted: (String) -> Unit): CharacterUnlockCoordinator {
         return CharacterUnlockCoordinator(
             config = monetization,
             frequencyController = frequencyController,
             adProvider = adManager,
             initialPending = pendingUnlockTransition,
             onPersistPending = { pending ->
-                pendingUnlockTransition = pending
-                persistSecureState()
+                if (pending?.state == TransitionState.UNLOCKED) {
+                    commitUnlockTransition(pending)
+                } else {
+                    val saved = persistSecureState(pendingOverride = pending)
+                    if (saved) pendingUnlockTransition = pending
+                    else unlockStatusMessage = "Не удалось надёжно сохранить переход. Выбор не потерян, повтори попытку."
+                    saved
+                }
             },
-            onUnlockExecuted = { targetIdx ->
+            onUnlockExecuted = { completed ->
                 unlockStatusMessage = null
-                onUnlockExecuted(targetIdx)
+                onUnlockExecuted(completed.targetCharacterId)
             }
         )
     }
+
+    private fun commitUnlockTransition(transition: PendingTransition): Boolean {
+        if (transition.transitionId in handledTransitionKeys) {
+            pendingUnlockTransition = null
+            return activeCharacterId == transition.targetCharacterId
+        }
+        if (catalog.characters.none { it.id == transition.targetCharacterId }) return false
+        val nextHandled = handledTransitionKeys + transition.transitionId
+        if (!persistSecureState(
+                pendingOverride = null,
+                activeOverride = transition.targetCharacterId,
+                handledOverride = nextHandled,
+                confirmedOverride = null,
+                candidatesOverride = emptyList()
+            )) {
+            unlockStatusMessage = "Не удалось надёжно завершить переход. Выбранная героиня сохранена, повтори попытку."
+            return false
+        }
+        activeCharacterId = transition.targetCharacterId
+        pendingUnlockTransition = null
+        handledTransitionKeys.add(transition.transitionId)
+        confirmedNextHeroId = null
+        nextHeroCandidates = emptyList()
+        frequencyController.markTransitionHandled(transition.transitionId)
+        return true
+    }
+
+    /** Pending transition wins, followed by the saved active history, then legacy fallback. */
+    fun resolveLaunchCharacterId(): String {
+        pendingUnlockTransition?.let { pending ->
+            if (catalog.characters.any { it.id == pending.fromCharacterId }) return pending.fromCharacterId
+        }
+        activeCharacterId?.let { return it }
+        val fallback = nextUnfinished(catalog.characters, progress)?.id ?: catalog.characters.first().id
+        activeCharacterId = fallback
+        persistSecureState(activeOverride = fallback)
+        return fallback
+    }
+
+    fun retryPendingUnlock(isOnline: Boolean): TransitionState {
+        val pending = pendingUnlockTransition ?: return TransitionState.READY_TO_UNLOCK
+        val from = catalog.characters.firstOrNull { it.id == pending.fromCharacterId }
+            ?: return pending.state
+        val complete = progress[from.id]?.completed?.let { it >= from.stages.size } == true
+        val coordinator = createUnlockCoordinator {}
+        return coordinator.requestUnlock(
+            fromCharacterId = pending.fromCharacterId,
+            targetCharacterId = pending.targetCharacterId,
+            isCurrentCharacterCompleted = complete,
+            isOnline = isOnline,
+            transitionId = pending.transitionId
+        )
+    }
+
+    fun needsInterstitialFor(targetCharacterId: String): Boolean =
+        monetization.adsEnabled && targetCharacterId !in monetization.freeCharacterIds &&
+            frequencyController.remainingCooldownMillis() == 0L
 
     fun setOfflineUnlockMessage() {
         unlockStatusMessage = "Подключись к интернету, чтобы открыть следующую героиню. Твой прогресс сохранён"
@@ -387,6 +514,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     }
 
     fun advanceStage(character: Character) {
+        if (!canChangeGameplay(character)) return
         val old = progress.getValue(character.id)
         val next = old.proceedToNextStage(character.stages)
         if (old == next) return
@@ -401,15 +529,27 @@ class GameStore(context: Context, private val catalog: Catalog) {
     }
 
     fun useTicket(character: Character): Boolean {
+        // This is the explicit action confirmed by the ticket dialog. It may run
+        // while ordinary gameplay is paused, but never while backgrounded or in an ad.
+        if (isFullscreenAdShowing || !isAppForeground ||
+            (activeCharacterId != null && activeCharacterId != character.id)) return false
         if (tickets <= 0) return false
         val old = progress.getValue(character.id)
         if (old.awaitingNext || old.completed >= character.stages.size) return false
-        tickets -= 1
         val stageGoal = character.stages[old.completed].goal
-        state[character.id] = Progress(old.completed, stageGoal, awaitingNext = true, fractionalMilliHp = 0)
+        val next = Progress(old.completed, stageGoal, awaitingNext = true, fractionalMilliHp = 0)
+        val oldTicketCount = tickets
+        val oldUsedThrough = ticketUsedThrough[character.id]
+        tickets -= 1
+        ticketUsedThrough[character.id] = maxOf(oldUsedThrough ?: 0, old.completed + 1)
+        if (!persistSecureState()) {
+            tickets = oldTicketCount
+            if (oldUsedThrough == null) ticketUsedThrough.remove(character.id) else ticketUsedThrough[character.id] = oldUsedThrough
+            return false
+        }
+        state[character.id] = next
         dirty.add(character.id)
         flush()
-        persistSecureState()
         return true
     }
 
@@ -423,6 +563,14 @@ class GameStore(context: Context, private val catalog: Catalog) {
         boostManager.setPaused(isGameplayPaused || isFullscreenAdShowing || !isAppForeground)
     }
 
+    private fun canChangeGameplay(character: Character): Boolean = canAdvanceGameplay(
+        isPaused = isGameplayPaused,
+        isFullscreenAdShowing = isFullscreenAdShowing,
+        isAppForeground = isAppForeground,
+        activeCharacterId = activeCharacterId,
+        characterId = character.id
+    )
+
     private fun loadTicketState(json: JSONObject?) {
         tickets = (json?.optInt("tickets", 0) ?: 0).coerceIn(0, MAX_TICKETS)
         awardedTicketMilestones = (json?.optInt("awarded_ticket_milestones", 0) ?: 0).coerceAtLeast(0)
@@ -433,7 +581,35 @@ class GameStore(context: Context, private val catalog: Catalog) {
                 if (catalog.characters.any { it.id == id }) completedHeroineIds.add(id)
             }
         }
+        catalog.characters.forEach { character ->
+            val progressValue = progress.getValue(character.id)
+            if (progressValue.completed >= character.stages.size) completedHeroineIds.add(character.id)
+            val ticketStage = ticketUsedThrough[character.id] ?: 0
+            if (ticketStage > progressValue.completed && ticketStage <= character.stages.size) {
+                state[character.id] = Progress(
+                    completed = ticketStage - 1,
+                    taps = character.stages[ticketStage - 1].goal,
+                    awaitingNext = true
+                )
+                dirty.add(character.id)
+            }
+        }
         completedHeroineCount = completedHeroineIds.size
+        val recoveredMilestones = completedHeroineCount / HEROINES_PER_TICKET
+        if (recoveredMilestones > awardedTicketMilestones) {
+            tickets = (tickets + recoveredMilestones - awardedTicketMilestones).coerceAtMost(MAX_TICKETS)
+            awardedTicketMilestones = recoveredMilestones
+        }
+    }
+
+    private fun loadTicketUsedThrough(json: JSONObject?): Map<String, Int> {
+        val values = json?.optJSONObject("ticket_used_through") ?: return emptyMap()
+        return buildMap {
+            catalog.characters.forEach { character ->
+                val count = values.optInt(character.id, 0).coerceIn(0, character.stages.size)
+                if (count > 0) put(character.id, count)
+            }
+        }
     }
 
     private fun loadMasteryState(json: JSONObject?) {
@@ -465,11 +641,11 @@ class GameStore(context: Context, private val catalog: Catalog) {
 
     /** Returns 1-3 unfinished heroine candidates, fixed across restart/cancel until confirmed. */
     fun getOrCreateNextHeroCandidates(afterId: String? = null): List<Character> {
-        val validExisting = nextHeroCandidates.mapNotNull { id ->
+        val validExisting = nextHeroCandidates.distinct().mapNotNull { id ->
             catalog.characters.firstOrNull { c ->
                 c.id == id && c.id != afterId && progress.getValue(c.id).completed < c.stages.size
             }
-        }
+        }.take(3)
         if (validExisting.isNotEmpty()) {
             if (validExisting.size != nextHeroCandidates.size) {
                 nextHeroCandidates = validExisting.map { it.id }
@@ -490,10 +666,16 @@ class GameStore(context: Context, private val catalog: Catalog) {
 
     fun confirmNextHeroChoice(characterId: String): Boolean {
         if (characterId !in nextHeroCandidates) return false
-        previousNextHeroCandidates = nextHeroCandidates
+        val oldPrevious = previousNextHeroCandidates
+        val oldConfirmed = confirmedNextHeroId
+        previousNextHeroCandidates = nextHeroCandidates.distinct().take(3)
         confirmedNextHeroId = characterId
-        nextHeroCandidates = emptyList()
-        persistSecureState()
+        if (!persistSecureState()) {
+            previousNextHeroCandidates = oldPrevious
+            confirmedNextHeroId = oldConfirmed
+            unlockStatusMessage = "Не удалось сохранить выбор. Попробуй подтвердить его ещё раз."
+            return false
+        }
         return true
     }
 
@@ -589,6 +771,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     companion object {
         const val MAX_TICKETS = 3
         const val HEROINES_PER_TICKET = 10
+        val FREE_CHARACTER_IDS = setOf("reika", "satomi", "mizuki")
 
         fun permanentPowerMilliForViews(views: Int): Int =
             MasteryConfig.permanentPowerMilliForViews(views)

@@ -55,7 +55,7 @@ class BoostManager(
         comboMultiplier: Float = 1.0f,
         baseTapPowerMilli: Int = config.baseTapPower.coerceAtLeast(1) * HpCalculator.MILLI_HP_PER_HP
     ): TapCalculationResult {
-        if (!canAdvanceProgress) {
+        if (isPaused || !canAdvanceProgress) {
             return TapCalculationResult(0, 0, 0)
         }
         val previousState = state
@@ -85,8 +85,9 @@ class BoostManager(
     fun setPaused(paused: Boolean) {
         if (isPaused == paused) return
         if (paused) {
-            // Flush any active time before pausing
-            tickTendernessWave(canAdvanceProgress = true)
+            // Discard elapsed wall time at the boundary. No wave progress is granted
+            // after the owning GameStore has entered a paused state.
+            lastTickRealtimeMs = clock.elapsedRealtimeMillis()
             isPaused = true
         } else {
             isPaused = false

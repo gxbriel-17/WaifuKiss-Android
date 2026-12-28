@@ -24,7 +24,8 @@ import java.util.EnumMap
 class YandexAdManager(
     context: Context,
     private val config: MonetizationConfig,
-    private val onFullscreenStateChanged: (Boolean) -> Unit = {}
+    private val onFullscreenStateChanged: (Boolean) -> Unit = {},
+    private val onInterstitialStateChanged: (AdSlotState) -> Unit = {}
 ) : AdProvider {
     private val appContext = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -45,6 +46,7 @@ class YandexAdManager(
     private var interstitialAd: InterstitialAd? = null
     private var interstitialLoading = false
     private var interstitialRetryCount = 0
+    private var interstitialState = AdSlotState.AVAILABLE
     private var destroyed = false
 
     init {
@@ -172,20 +174,35 @@ class YandexAdManager(
 
     override fun preloadInterstitial() {
         if (destroyed || !isOnMainThread()) return
-        if (!config.adsEnabled || interstitialLoading || interstitialAd != null) return
+        if (!config.adsEnabled) {
+            interstitialState = AdSlotState.UNAVAILABLE
+            onInterstitialStateChanged(interstitialState)
+            return
+        }
+        if (interstitialLoading || interstitialAd != null) return
         val unitId = config.adUnits.resolveInterstitial(config.isDebugBuild)
-        if (unitId.isBlank()) return
+        if (unitId.isBlank()) {
+            interstitialState = AdSlotState.UNAVAILABLE
+            onInterstitialStateChanged(interstitialState)
+            return
+        }
         interstitialLoading = true
+        interstitialState = AdSlotState.LOADING
+        onInterstitialStateChanged(interstitialState)
         interstitialLoader.loadAd(AdRequest.Builder(unitId).build(), object : InterstitialAdLoadListener {
             override fun onAdLoaded(ad: InterstitialAd) {
                 interstitialLoading = false
                 interstitialRetryCount = 0
                 interstitialAd = ad
+                interstitialState = AdSlotState.READY
+                onInterstitialStateChanged(interstitialState)
             }
 
             override fun onAdFailedToLoad(error: AdRequestError) {
                 interstitialLoading = false
                 interstitialAd = null
+                interstitialState = AdSlotState.UNAVAILABLE
+                onInterstitialStateChanged(interstitialState)
                 val attempt = ++interstitialRetryCount
                 if (attempt <= MAX_RETRY_ATTEMPTS) {
                     val delayMs = (1L shl attempt.coerceAtMost(4)) * 2000L
@@ -197,6 +214,8 @@ class YandexAdManager(
 
     override fun isInterstitialReady(): Boolean = interstitialAd != null
 
+    fun getInterstitialState(): AdSlotState = interstitialState
+
     override fun showInterstitial(
         characterIndex: Int,
         onShown: () -> Unit,
@@ -207,11 +226,15 @@ class YandexAdManager(
         val ad = interstitialAd
         interstitialAd = null
         if (activity == null || activity.isFinishing || ad == null) {
+            interstitialState = AdSlotState.UNAVAILABLE
+            onInterstitialStateChanged(interstitialState)
             onFailedToShow(if (ad == null) "not_ready" else "no_activity")
             preloadInterstitial()
             return
         }
 
+        interstitialState = AdSlotState.SHOWING
+        onInterstitialStateChanged(interstitialState)
         onFullscreenStateChanged(true)
         ad.setAdEventListener(object : InterstitialAdEventListener {
             override fun onAdShown() {
@@ -221,6 +244,8 @@ class YandexAdManager(
             override fun onAdFailedToShow(adError: AdError) {
                 ad.setAdEventListener(null)
                 onFullscreenStateChanged(false)
+                interstitialState = AdSlotState.UNAVAILABLE
+                onInterstitialStateChanged(interstitialState)
                 onFailedToShow(adError.description)
                 preloadInterstitial()
             }
@@ -228,6 +253,8 @@ class YandexAdManager(
             override fun onAdDismissed() {
                 ad.setAdEventListener(null)
                 onFullscreenStateChanged(false)
+                interstitialState = AdSlotState.AVAILABLE
+                onInterstitialStateChanged(interstitialState)
                 onDismissed()
                 preloadInterstitial()
             }
@@ -248,6 +275,8 @@ class YandexAdManager(
         rewardedEarnedAttempts.clear()
         interstitialAd?.setAdEventListener(null)
         interstitialAd = null
+        interstitialState = AdSlotState.UNAVAILABLE
+        onInterstitialStateChanged(interstitialState)
     }
 
     private fun isOnMainThread(): Boolean = Looper.myLooper() == Looper.getMainLooper()

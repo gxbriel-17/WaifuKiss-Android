@@ -7,9 +7,12 @@ import org.junit.Test
 
 private class FakeAdProvider(
     var interstitialReady: Boolean = true,
-    var shouldFailShow: Boolean = false
+    var shouldFailShow: Boolean = false,
+    var autoDismiss: Boolean = true
 ) : AdProvider {
     var interstitialShowCount = 0
+    private var savedDismiss: (() -> Unit)? = null
+    private var savedFailure: ((String) -> Unit)? = null
     override fun preloadRewarded(type: BoostType) {}
     override fun showRewarded(
         type: BoostType,
@@ -29,17 +32,26 @@ private class FakeAdProvider(
     ) {
         interstitialShowCount++
         if (shouldFailShow) {
+            savedFailure = onFailedToShow
             onFailedToShow("error")
         } else {
             onShown()
-            onDismissed()
+            savedDismiss = onDismissed
+            if (autoDismiss) onDismissed()
         }
     }
+    fun fireDismissed() = savedDismiss?.invoke()
+    fun fireFailure(reason: String) = savedFailure?.invoke(reason)
     override fun getRewardedState(type: BoostType): AdSlotState = AdSlotState.READY
 }
 
 class Monetization2Test {
-    private val config = MonetizationConfig(isDebugBuild = true, freeCharacterCount = 3)
+    private val config = MonetizationConfig(
+        isDebugBuild = true,
+        freeCharacterCount = 3,
+        freeCharacterIds = setOf("c0", "c1", "c2"),
+        characterIndexById = (0..8).associate { "c$it" to it }
+    )
 
     @Test
     fun tapPowerGrantsExactly300BonusHpOver150Taps() {
@@ -80,6 +92,21 @@ class Monetization2Test {
         }
         assertEquals(600, total)
         assertFalse(manager.state.isTendernessWaveActive)
+    }
+
+    @Test
+    fun pauseBlocksTapConsumptionAndWaveProgressAtTheStoreFacingManagerBoundary() {
+        var nowMs = 1_000L
+        val manager = BoostManager(config, clock = { nowMs })
+        assertTrue(manager.activateBoost(BoostType.TAP_POWER))
+        assertTrue(manager.activateBoost(BoostType.TENDERNESS_WAVE))
+        val before = manager.state
+        manager.setPaused(true)
+        nowMs += 90_000L
+        assertEquals(0, manager.processTap(canAdvanceProgress = true).totalMilliHp)
+        assertEquals(0, manager.tickTendernessWave(canAdvanceProgress = true))
+        assertEquals(before, manager.state)
+        assertFalse(manager.activateBoost(BoostType.TAP_POWER))
     }
 
     @Test
@@ -127,26 +154,83 @@ class Monetization2Test {
             config = config,
             frequencyController = freq,
             adProvider = adProvider,
-            onUnlockExecuted = { unlockedIndex = it }
+            onUnlockExecuted = { unlockedIndex = config.characterIndexById.getValue(it.targetCharacterId) }
         )
 
-        // Character 1 -> 2 (index 1, free)
-        assertEquals(TransitionState.UNLOCKED, coordinator.requestUnlock("c0", 1, true, isOnline = true))
+        // The first three stable IDs are free.
+        assertEquals(TransitionState.UNLOCKED, coordinator.requestUnlock("c0", "c1", true, isOnline = true))
         assertEquals(0, adProvider.interstitialShowCount)
 
         // Character 3 -> 4 (index 3, offline -> pending until online)
-        assertEquals(TransitionState.WAITING_FOR_NETWORK, coordinator.requestUnlock("c2", 3, true, isOnline = false))
+        assertEquals(TransitionState.WAITING_FOR_NETWORK, coordinator.requestUnlock("c2", "c3", true, isOnline = false))
         assertEquals(1, unlockedIndex)
 
         // Online -> shows interstitial
-        assertEquals(TransitionState.AD_SHOWING, coordinator.requestUnlock("c2", 3, true, isOnline = true))
+        assertEquals(TransitionState.AD_SHOWING, coordinator.requestUnlock("c2", "c3", true, isOnline = true))
         assertEquals(1, adProvider.interstitialShowCount)
         assertEquals(3, unlockedIndex)
 
         // Cooldown 180s -> skipped
         nowMs += 30_000L
-        assertEquals(TransitionState.UNLOCKED, coordinator.requestUnlock("c3", 4, true, isOnline = true))
+        assertEquals(TransitionState.UNLOCKED, coordinator.requestUnlock("c3", "c4", true, isOnline = true))
         assertEquals(1, adProvider.interstitialShowCount)
+    }
+
+    @Test
+    fun repeatedConfirmAndDismissCallbackCommitTheSameHeroineOnlyOnce() {
+        val adProvider = FakeAdProvider(interstitialReady = true, autoDismiss = false)
+        var opened = 0
+        var committed: PendingTransition? = null
+        val coordinator = CharacterUnlockCoordinator(
+            config = config,
+            frequencyController = AdFrequencyController(config, clock = { 0L }),
+            adProvider = adProvider,
+            onPersistPending = { transition ->
+                committed = transition?.takeUnless { it.state == TransitionState.UNLOCKED }
+                true
+            },
+            onUnlockExecuted = { transition ->
+                assertEquals("c3", transition.targetCharacterId)
+                opened++
+            }
+        )
+
+        assertEquals(TransitionState.AD_SHOWING, coordinator.requestUnlock("c2", "c3", true, true, "stable-transition"))
+        assertEquals(TransitionState.AD_SHOWING, coordinator.requestUnlock("c2", "c3", true, true, "stable-transition"))
+        assertEquals(1, adProvider.interstitialShowCount)
+        adProvider.fireDismissed()
+        adProvider.fireDismissed()
+        assertEquals(1, opened)
+        assertEquals(null, coordinator.pendingTransition)
+        assertEquals(null, committed)
+    }
+
+    @Test
+    fun failedDurableCommitKeepsPendingTransitionForSafeRecovery() {
+        val adProvider = FakeAdProvider(interstitialReady = true, autoDismiss = false)
+        var opened = false
+        val coordinator = CharacterUnlockCoordinator(
+            config = config,
+            frequencyController = AdFrequencyController(config, clock = { 0L }),
+            adProvider = adProvider,
+            onPersistPending = { transition -> transition?.state != TransitionState.UNLOCKED },
+            onUnlockExecuted = { opened = true }
+        )
+        coordinator.requestUnlock("c2", "c3", true, true, "commit-failure")
+        adProvider.fireDismissed()
+        assertFalse(opened)
+        assertEquals("c3", coordinator.pendingTransition?.targetCharacterId)
+    }
+
+    @Test
+    fun candidateSelectionReturnsOneTwoOrThreeUniqueUnfinishedIds() {
+        fun heroine(id: String, stages: Int) = Character(id, id, "", 0xFFFFFFFF, List(stages) { Stage("s$it", 10) })
+        for (count in 1..3) {
+            val candidates = (0 until count).map { heroine("h$it", it + 1) }
+            val picked = GameStore.selectNextHeroCandidates(candidates, emptyMap(), random = kotlin.random.Random(3))
+            assertEquals(count, picked.size)
+            assertEquals(count, picked.map { it.id }.distinct().size)
+        }
     }
 
     @Test
@@ -154,7 +238,7 @@ class Monetization2Test {
         var pending: PendingTransition? = PendingTransition(
             transitionId = "interrupted",
             fromCharacterId = "c2",
-            targetCharacterIndex = 3,
+            targetCharacterId = "c3",
             state = TransitionState.AD_SHOWING
         )
         var unlockedIndex = -1
@@ -168,20 +252,18 @@ class Monetization2Test {
             ),
             adProvider = adProvider,
             initialPending = pending,
-            onPersistPending = { pending = it },
-            onUnlockExecuted = { unlockedIndex = it }
+            onPersistPending = { pending = it; true },
+            onUnlockExecuted = { unlockedIndex = config.characterIndexById.getValue(it.targetCharacterId) }
         )
 
         // A cold launch initially showing another character must not discard the transition.
-        assertFalse(coordinator.restorePendingIfNeeded(false, "c0"))
-        assertEquals(TransitionState.AD_SHOWING, pending?.state)
-        assertTrue(coordinator.restorePendingIfNeeded(true, "c2"))
+        assertTrue(coordinator.restorePendingIfNeeded(false, "c0"))
         assertEquals(TransitionState.AD_REQUIRED, pending?.state)
         assertEquals(-1, unlockedIndex)
 
         assertEquals(
             TransitionState.AD_REQUIRED,
-            coordinator.requestUnlock("c2", 3, true, isOnline = false)
+            coordinator.requestUnlock("c2", "c3", true, isOnline = false)
         )
         assertEquals(-1, unlockedIndex)
 
@@ -189,13 +271,13 @@ class Monetization2Test {
         // Recovery still requires a ready ad and its dismissal callback.
         assertEquals(
             TransitionState.AD_REQUIRED,
-            coordinator.requestUnlock("c2", 3, true, isOnline = true)
+            coordinator.requestUnlock("c2", "c3", true, isOnline = true)
         )
         assertEquals(-1, unlockedIndex)
         adProvider.interstitialReady = true
         assertEquals(
             TransitionState.AD_SHOWING,
-            coordinator.requestUnlock("c2", 3, true, isOnline = true)
+            coordinator.requestUnlock("c2", "c3", true, isOnline = true)
         )
         assertEquals(3, unlockedIndex)
     }
@@ -209,13 +291,13 @@ class Monetization2Test {
             config = config,
             frequencyController = AdFrequencyController(config, clock = { 0L }),
             adProvider = adProvider,
-            onPersistPending = { pending = it },
-            onUnlockExecuted = { unlockedIndex = it }
+            onPersistPending = { pending = it; true },
+            onUnlockExecuted = { unlockedIndex = config.characterIndexById.getValue(it.targetCharacterId) }
         )
 
         assertEquals(
             TransitionState.AD_REQUIRED,
-            coordinator.requestUnlock("c2", 3, true, isOnline = true)
+            coordinator.requestUnlock("c2", "c3", true, isOnline = true)
         )
         assertEquals(TransitionState.AD_REQUIRED, pending?.state)
         assertEquals(-1, unlockedIndex)
@@ -224,7 +306,7 @@ class Monetization2Test {
         adProvider.shouldFailShow = true
         assertEquals(
             TransitionState.AD_SHOWING,
-            coordinator.requestUnlock("c2", 3, true, isOnline = true)
+            coordinator.requestUnlock("c2", "c3", true, isOnline = true)
         )
         assertEquals(TransitionState.AD_REQUIRED, pending?.state)
         assertEquals(-1, unlockedIndex)
@@ -267,7 +349,7 @@ class Monetization2Test {
     @Test
     fun interstitialEnforcesNewGameGracePostRewardedCooldownAndTransitionDedupe() {
         var nowMs = 0L
-        val newGameFreq = AdFrequencyController(config, clock = { nowMs }, isNewGame = true)
+        val newGameFreq = AdFrequencyController(config, clock = { nowMs }, isNewGame = true, wallClockMillis = { nowMs })
         assertFalse(newGameFreq.canShowInterstitial(3, isStoryCompleted = true, isNextCharacterConfirmed = true))
         nowMs += 179_000L
         assertFalse(newGameFreq.canShowInterstitial(3, isStoryCompleted = true, isNextCharacterConfirmed = true))
@@ -311,6 +393,27 @@ class Monetization2Test {
         )
         assertFalse(freq2.canShowInterstitial(3, transitionKey = "c2->c3"))
         assertTrue(freq2.canShowInterstitial(4, transitionKey = "c3->c4"))
+    }
+
+    @Test
+    fun persistedNewGameGraceDoesNotRestartAfterProcessRecreation() {
+        var monotonicNow = 10_000L
+        var wallNow = 1_000_000L
+        val first = AdFrequencyController(config, clock = { monotonicNow }, isNewGame = true, wallClockMillis = { wallNow })
+        val deadline = first.newGameGraceUntilEpochMs
+        monotonicNow += 70_000L
+        wallNow += 70_000L
+
+        val restored = AdFrequencyController(
+            config = config,
+            clock = { monotonicNow },
+            initialNewGameGraceUntilEpochMs = deadline,
+            wallClockMillis = { wallNow }
+        )
+        assertEquals(110_000L, restored.remainingCooldownMillis())
+        monotonicNow += 110_000L
+        wallNow += 110_000L
+        assertEquals(0L, restored.remainingCooldownMillis())
     }
 
     @Test

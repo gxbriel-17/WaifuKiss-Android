@@ -63,6 +63,9 @@ data class MonetizationConfig(
     val tendernessWaveHpPerSec: Int = 5,
     val tendernessWaveDurationSec: Int = 120,
     val freeCharacterCount: Int = 3,
+    /** Filled from the first freeCharacterCount catalog entries and persisted as IDs. */
+    val freeCharacterIds: Set<String> = emptySet(),
+    val characterIndexById: Map<String, Int> = emptyMap(),
     val interstitialCooldownSeconds: Int = 180,
     val newGameGracePeriodSeconds: Int = 180,
     val postRewardedInterstitialCooldownSeconds: Int = 120,
@@ -95,15 +98,17 @@ object MonetizationAnalytics {
     fun overdriveActivated() = track("overdrive_activated")
     fun overdriveCompleted() = track("overdrive_completed")
     fun characterCompleted(characterIndex: Int) = track("character_completed", mapOf("character_index" to characterIndex))
-    fun characterUnlockRequested(characterIndex: Int) = track("character_unlock_requested", mapOf("character_index" to characterIndex))
-    fun characterUnlockCompleted(characterIndex: Int) = track("character_unlock_completed", mapOf("character_index" to characterIndex))
-    fun interstitialShown(characterIndex: Int) = track("interstitial_shown", mapOf("character_index" to characterIndex, "ad_format" to "interstitial"))
-    fun interstitialDismissed(characterIndex: Int) = track("interstitial_dismissed", mapOf("character_index" to characterIndex, "ad_format" to "interstitial"))
-    fun interstitialSkippedCooldown(characterIndex: Int) = track("interstitial_skipped_cooldown", mapOf("character_index" to characterIndex, "reason" to "cooldown"))
-    fun interstitialSkippedOffline(characterIndex: Int) = track("interstitial_skipped_offline", mapOf("character_index" to characterIndex, "reason" to "offline"))
-    fun interstitialSkippedFreeCharacters(characterIndex: Int) = track("interstitial_skipped_free_characters", mapOf("character_index" to characterIndex, "reason" to "free_character"))
-    fun interstitialSkippedNoFill(characterIndex: Int) = track("interstitial_skipped_no_fill", mapOf("character_index" to characterIndex, "reason" to "no_fill"))
-    fun interstitialShowFailed(characterIndex: Int, reason: String) = track("interstitial_show_failed", mapOf("character_index" to characterIndex, "ad_format" to "interstitial", "reason" to reason))
+    private fun transitionParams(characterId: String, transitionId: String) = mapOf("character_id" to characterId, "transition_id" to transitionId)
+    fun characterUnlockRequested(characterId: String, transitionId: String) = track("character_unlock_requested", transitionParams(characterId, transitionId))
+    fun characterUnlockCompleted(characterId: String, transitionId: String) = track("character_unlock_completed", transitionParams(characterId, transitionId))
+    fun interstitialRequested(characterId: String, transitionId: String) = track("character_unlock_ad_requested", transitionParams(characterId, transitionId) + ("ad_format" to "interstitial"))
+    fun interstitialShown(characterId: String, transitionId: String) = track("interstitial_shown", transitionParams(characterId, transitionId) + ("ad_format" to "interstitial"))
+    fun interstitialDismissed(characterId: String, transitionId: String) = track("interstitial_dismissed", transitionParams(characterId, transitionId) + ("ad_format" to "interstitial"))
+    fun interstitialSkippedCooldown(characterId: String, transitionId: String) = track("interstitial_skipped_cooldown", transitionParams(characterId, transitionId) + ("reason" to "cooldown"))
+    fun interstitialSkippedOffline(characterId: String, transitionId: String) = track("interstitial_skipped_offline", transitionParams(characterId, transitionId) + ("reason" to "offline"))
+    fun interstitialSkippedFreeCharacters(characterId: String, transitionId: String) = track("interstitial_skipped_free_characters", transitionParams(characterId, transitionId) + ("reason" to "free_character"))
+    fun interstitialSkippedNoFill(characterId: String, transitionId: String) = track("interstitial_skipped_no_fill", transitionParams(characterId, transitionId) + ("reason" to "no_fill"))
+    fun interstitialShowFailed(characterId: String, transitionId: String, reason: String) = track("interstitial_show_failed", transitionParams(characterId, transitionId) + ("ad_format" to "interstitial") + ("reason" to reason))
     fun characterUnlockBlockedOffline(characterIndex: Int) = track("character_unlock_blocked_offline", mapOf("character_index" to characterIndex, "reason" to "offline"))
     fun saveIntegrityFailed(reason: String) = track("save_integrity_failed", mapOf("reason" to reason))
 }
