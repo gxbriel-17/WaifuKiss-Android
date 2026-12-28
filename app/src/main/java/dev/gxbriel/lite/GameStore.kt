@@ -35,6 +35,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
             )
         }
     }
+    internal val gameplayAnalytics = GameplayAnalytics()
     val progress: Map<String, Progress> get() = state
     val pendingUnlockFromCharacterId: String?
         get() = pendingUnlockTransition?.fromCharacterId
@@ -162,6 +163,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
         onRewardApplied = { boostType ->
             if (boostType == BoostType.TAP_POWER || boostType == BoostType.TENDERNESS_WAVE) {
                 masteryCount += 1
+                MonetizationAnalytics.track("mastery", mapOf("count" to masteryCount))
                 persistSecureState()
             }
         }
@@ -355,10 +357,12 @@ class GameStore(context: Context, private val catalog: Catalog) {
             android.os.Trace.beginSection("WaifuTapAccepted")
             android.os.Trace.endSection()
         }
+        gameplayAnalytics.startStage(character.id, old.completed)
         val nowNs = System.nanoTime()
         comboEngine.registerTap(nowNs)
         updateComboVisualState(nowNs)
         val combo = comboMultiplier
+        gameplayAnalytics.tap(combo)
 
         val tapCalc = boostManager.processTap(
             canAdvanceProgress = true,
@@ -392,6 +396,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
         if (!canChangeGameplay(character)) return 0
         val old = progress.getValue(character.id)
         val canAdvance = !old.awaitingNext && old.completed < character.stages.size
+        if (canAdvance && boostState.isTendernessWaveActive) gameplayAnalytics.startStage(character.id, old.completed)
         val hp = boostManager.tickTendernessWave(canAdvance)
         if (hp > 0 && canAdvance) {
             val next = old.advance(character.stages, hp)
@@ -412,6 +417,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     fun requestRewardedBoost(type: BoostType) {
         if (!networkMonitor.isOnline) return
         val attempt = rewardManager.startAttempt(type) ?: return
+        MonetizationAnalytics.rewardedRequested(type)
         adManager.showRewarded(
             type = type,
             attemptId = attempt.attemptId,
@@ -518,6 +524,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
         val old = progress.getValue(character.id)
         val next = old.proceedToNextStage(character.stages)
         if (old == next) return
+        gameplayAnalytics.completeStage(character.id, old.completed)
         state[character.id] = next
         dirty.add(character.id)
         if (old.completed < character.stages.size && next.completed >= character.stages.size) {
@@ -549,6 +556,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
         }
         state[character.id] = next
         dirty.add(character.id)
+        MonetizationAnalytics.track("ticket_used", mapOf("character_id" to character.id))
         flush()
         return true
     }
@@ -556,6 +564,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     fun updateGameplayPause(paused: Boolean) {
         if (isGameplayPaused == paused) return
         isGameplayPaused = paused
+        gameplayAnalytics.playing(!paused)
         syncBoostPauseState()
     }
 
@@ -673,17 +682,22 @@ class GameStore(context: Context, private val catalog: Catalog) {
 
     private fun recordHeroineCompleted(characterId: String) {
         if (!completedHeroineIds.add(characterId)) return
+        MonetizationAnalytics.track("heroine_completed", mapOf("character_id" to characterId))
         completedHeroineCount = completedHeroineIds.size
+        if (completedHeroineCount == catalog.characters.size) MonetizationAnalytics.track("collection_completed")
         val earnedMilestones = completedHeroineIds.size / HEROINES_PER_TICKET
         if (earnedMilestones > awardedTicketMilestones) {
             val delta = earnedMilestones - awardedTicketMilestones
             awardedTicketMilestones = earnedMilestones
             tickets = (tickets + delta).coerceAtMost(MAX_TICKETS)
+            MonetizationAnalytics.track("ticket_milestone", mapOf("milestone" to earnedMilestones))
         }
         persistSecureState()
     }
 
     fun onAppPaused() {
+        gameplayAnalytics.screen(null)
+        gameplayAnalytics.playing(false)
         isAppForeground = false
         cancelComboFrame()
         updateComboVisualState(System.nanoTime())
@@ -694,6 +708,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
 
     fun onAppResumed() {
         isAppForeground = true
+        gameplayAnalytics.playing(!isGameplayPaused)
         syncBoostPauseState()
         updateComboVisualState(System.nanoTime())
         if (networkMonitor.isOnline) {

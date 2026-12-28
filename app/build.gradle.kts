@@ -81,6 +81,14 @@ android {
         versionCode = providers.gradleProperty("gameVersionCode").orElse("3").get().toInt()
         versionName = providers.gradleProperty("gameVersionName").orElse("1.1").get()
         resValue("string", "app_name", providers.gradleProperty("gameName").orElse("Waifu Kiss").get())
+        val localConfig = Properties().apply {
+            rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+        }
+        val metricaKey = providers.gradleProperty("appMetricaApiKey")
+            .orElse(providers.environmentVariable("APPMETRICA_API_KEY"))
+            .orElse(localConfig.getProperty("appMetricaApiKey", "")).get()
+        require(metricaKey.isEmpty() || metricaKey.matches(Regex("[a-zA-Z0-9_-]+")))
+        buildConfigField("String", "APPMETRICA_API_KEY", "\"$metricaKey\"")
         buildConfigField("boolean", "USE_YANDEX_DEMO_ADS", "false")
         buildConfigField("boolean", "BENCHMARK_TRACE", "false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -109,7 +117,15 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            buildConfigField("boolean", "USE_YANDEX_DEMO_ADS", "false")
+            val localConfig = Properties().apply {
+            rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+        }
+        val metricaKey = providers.gradleProperty("appMetricaApiKey")
+            .orElse(providers.environmentVariable("APPMETRICA_API_KEY"))
+            .orElse(localConfig.getProperty("appMetricaApiKey", "")).get()
+        require(metricaKey.isEmpty() || metricaKey.matches(Regex("[a-zA-Z0-9_-]+")))
+        buildConfigField("String", "APPMETRICA_API_KEY", "\"$metricaKey\"")
+        buildConfigField("boolean", "USE_YANDEX_DEMO_ADS", "false")
             if (providers.gradleProperty("localBenchmarkSigning").orNull == "true") {
                 signingConfig = signingConfigs.getByName("debug")
             } else if (signingConfigs.findByName("release") != null) {
@@ -154,7 +170,7 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     baselineProfile(project(":macrobenchmark"))
-    implementation("com.yandex.android:mobileads:8.7.0")
+    implementation("com.yandex.android:mobileads:8.8.1")
     implementation("io.appmetrica.analytics:analytics:8.6.0")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))

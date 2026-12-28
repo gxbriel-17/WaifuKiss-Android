@@ -72,7 +72,7 @@ data class MonetizationConfig(
     val adsEnabled: Boolean = !BuildConfig.BENCHMARK_TRACE,
     val isDebugBuild: Boolean = BuildConfig.DEBUG || BuildConfig.USE_YANDEX_DEMO_ADS,
     val adUnits: AdUnitIds = AdUnitIds(),
-    val appMetricaApiKey: String = "84fdad59-1244-4169-8b84-f637388e1b43"
+    val appMetricaApiKey: String = BuildConfig.APPMETRICA_API_KEY
 )
 
 object BannerLayoutConfig {
@@ -83,6 +83,14 @@ object BannerLayoutConfig {
 object MonetizationAnalytics {
     fun track(event: String, params: Map<String, Any> = emptyMap()) {
         SdkBridge.track(event, params)
+        val alias = when (event) {
+            "rewarded_requested", "character_unlock_ad_requested" -> "ad_request"
+            "rewarded_shown", "interstitial_shown" -> "ad_shown"
+            "rewarded_load_failed", "interstitial_show_failed" -> "ad_failed"
+            "reward_granted" -> "ad_rewarded"
+            else -> null
+        }
+        if (alias != null) SdkBridge.track(alias, params)
     }
 
     fun rewardedRequested(type: BoostType) = track("rewarded_requested", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
@@ -111,6 +119,27 @@ object MonetizationAnalytics {
     fun interstitialShowFailed(characterId: String, transitionId: String, reason: String) = track("interstitial_show_failed", transitionParams(characterId, transitionId) + ("ad_format" to "interstitial") + ("reason" to reason))
     fun characterUnlockBlockedOffline(characterIndex: Int) = track("character_unlock_blocked_offline", mapOf("character_index" to characterIndex, "reason" to "offline"))
     fun saveIntegrityFailed(reason: String) = track("save_integrity_failed", mapOf("reason" to reason))
+
+    private fun reviewParams(reason: String, attempt: Int, milestone: Int): Map<String, Any> =
+        mapOf("reason" to reason, "attempt" to attempt, "milestone" to milestone)
+
+    fun reviewEligible(reason: String, attempt: Int, milestone: Int) =
+        track("review_eligible", reviewParams(reason, attempt, milestone))
+
+    fun reviewRequest(reason: String, attempt: Int, milestone: Int) =
+        track("review_request", reviewParams(reason, attempt, milestone))
+
+    fun reviewLaunch(reason: String, attempt: Int, milestone: Int) =
+        track("review_launch", reviewParams(reason, attempt, milestone))
+
+    fun reviewFlowFinished(reason: String, attempt: Int, milestone: Int) =
+        track("review_flow_finished", reviewParams(reason, attempt, milestone))
+
+    fun reviewUnavailable(reason: String, attempt: Int, milestone: Int) =
+        track("review_unavailable", reviewParams(reason, attempt, milestone))
+
+    fun reviewError(reason: String, attempt: Int, milestone: Int) =
+        track("review_error", reviewParams(reason, attempt, milestone))
 }
 
 object SdkBridge {
