@@ -74,6 +74,38 @@ class GameStore(context: Context, private val catalog: Catalog) {
         private set
 
     private val initialSecureData: JSONObject? = secureSave.readJson()
+    private var reviewState = initialSecureData?.optJSONObject("review_state")?.let {
+        ReviewState(it.optInt("attempts", 0).coerceIn(0, ReviewCoordinator.MAX_ATTEMPTS),
+            it.optLong("last_attempt_ms", 0), it.optInt("last_completed", 0),
+            it.optLong("active_ms", 0).coerceAtLeast(0), it.optBoolean("already_rated", false))
+    } ?: ReviewState()
+    private var reviewActiveSince: Long? = null
+    private var reviewCompletionToken: String? = null
+    var reviewInFlight by mutableStateOf(false)
+        private set
+    private val reviewClockTask = object : Runnable {
+        override fun run() {
+            if (reviewActiveSince == null) return
+            persistSecureState(asynchronous = true)
+            handler.postDelayed(this, 30_000L)
+        }
+    }
+    private fun reviewSnapshot(): ReviewState {
+        val elapsed = reviewActiveSince?.let { (android.os.SystemClock.elapsedRealtime() - it).coerceAtLeast(0) } ?: 0L
+        return reviewState.copy(activeForegroundMs = reviewState.activeForegroundMs + elapsed)
+    }
+    private fun syncReviewClock() {
+        val shouldRun = isAppForeground && !isGameplayPaused && !isFullscreenAdShowing
+        if (shouldRun && reviewActiveSince == null) {
+            reviewActiveSince = android.os.SystemClock.elapsedRealtime()
+            handler.postDelayed(reviewClockTask, 30_000L)
+        } else if (!shouldRun && reviewActiveSince != null) {
+            reviewState = reviewSnapshot()
+            reviewActiveSince = null
+            handler.removeCallbacks(reviewClockTask)
+        }
+    }
+
     private var unresolvedPendingTransition = false
     private var pendingTransitionNeedsMigration = false
     private var pendingUnlockTransition: PendingTransition? = loadPendingTransition(initialSecureData)
@@ -148,6 +180,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
         config = monetization,
         onFullscreenStateChanged = { showing ->
             isFullscreenAdShowing = showing
+            syncReviewClock()
             syncBoostPauseState()
             updateComboVisualState(System.nanoTime())
         },
@@ -291,6 +324,14 @@ class GameStore(context: Context, private val catalog: Catalog) {
             put("wave_acc_ms", st.tendernessWaveAccumulatedMillis)
             put("cooldown_ms", frequencyController.remainingCooldownMillis())
             put("applied_attempts", JSONArray(transactionRepo.snapshotAppliedIds().toList()))
+            val review = reviewSnapshot()
+            put("review_state", JSONObject().apply {
+                put("attempts", review.attempts)
+                put("last_attempt_ms", review.lastAttemptTimestampMs)
+                put("last_completed", review.lastAttemptCompletedHeroines)
+                put("active_ms", review.activeForegroundMs)
+                put("already_rated", review.alreadyRated)
+            })
             put("tickets", tickets)
             put("mastery_view_count", masteryCount)
             put("awarded_ticket_milestones", awardedTicketMilestones)
@@ -564,6 +605,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     fun updateGameplayPause(paused: Boolean) {
         if (isGameplayPaused == paused) return
         isGameplayPaused = paused
+        syncReviewClock()
         gameplayAnalytics.playing(!paused)
         syncBoostPauseState()
     }
@@ -684,6 +726,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
         if (!completedHeroineIds.add(characterId)) return
         MonetizationAnalytics.track("heroine_completed", mapOf("character_id" to characterId))
         completedHeroineCount = completedHeroineIds.size
+        reviewCompletionToken = characterId
         if (completedHeroineCount == catalog.characters.size) MonetizationAnalytics.track("collection_completed")
         val earnedMilestones = completedHeroineIds.size / HEROINES_PER_TICKET
         if (earnedMilestones > awardedTicketMilestones) {
@@ -695,10 +738,32 @@ class GameStore(context: Context, private val catalog: Catalog) {
         persistSecureState()
     }
 
+    fun requestReviewAfterStory(characterId: String, activity: androidx.activity.ComponentActivity?,
+        safe: Boolean, stillSafe: () -> Boolean, onFinished: () -> Unit): Boolean {
+        if (!safe || activity == null || reviewInFlight || reviewCompletionToken != characterId) return false
+        reviewCompletionToken = null
+        if (catalog.characters.all { progress.getValue(it.id).completed >= it.stages.size }) return false
+        val coordinator = ReviewCoordinator(RuStoreReviewProvider(activity, { networkMonitor.isOnline }, stillSafe))
+        val unlockedStages = catalog.characters.sumOf { progress.getValue(it.id).completed.coerceIn(0, it.stages.size) }
+        return coordinator.maybeRequestReview(reviewSnapshot(), completedHeroineCount, unlockedStages, true,
+            onStateUpdated = { updated ->
+                val previous = reviewSnapshot()
+                reviewState = updated
+                if (reviewActiveSince != null) reviewActiveSince = android.os.SystemClock.elapsedRealtime()
+                val saved = persistSecureState()
+                if (saved) reviewInFlight = true else reviewState = previous
+                saved
+            }, onFlowFinished = {
+                reviewInFlight = false
+                onFinished()
+            })
+    }
+
     fun onAppPaused() {
         gameplayAnalytics.screen(null)
         gameplayAnalytics.playing(false)
         isAppForeground = false
+        syncReviewClock()
         cancelComboFrame()
         updateComboVisualState(System.nanoTime())
         syncBoostPauseState()
@@ -708,6 +773,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
 
     fun onAppResumed() {
         isAppForeground = true
+        syncReviewClock()
         gameplayAnalytics.playing(!isGameplayPaused)
         syncBoostPauseState()
         updateComboVisualState(System.nanoTime())

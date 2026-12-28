@@ -5,7 +5,7 @@
 | Yandex Mobile Ads | 8.7.0 | 8.8.1 | Official Yandex Maven; 8.8 improves R8 rules. No CTV integration is used. |
 | AppMetrica | 8.6.0 | 8.6.0 | Latest documented 8.x. 9.0 requires compileSdk 37 and is outside the Ads dependency range `[8.5.1,9.0.0)`. No 8.7 release is listed. |
 | Coil | 2.7.0 | 2.7.0 | Existing image loader retained; no migration needed for this task. |
-| RuStore Review | absent | 10.5.2 | Added in the dependent review PR. |
+| RuStore Review | absent | 11.0.0 | Added in the dependent review PR. |
 
 Sources: [Ads changelog](https://github.com/yandexmobile/yandex-ads-sdk-android/blob/master/changelogs/mobileads/CHANGELOG.md), [AppMetrica changelog](https://appmetrica.yandex.ru/docs/en/sdk/android/changelog-android), [RuStore guide](https://www.rustore.ru/help/guides/sdk-reviews-ratings).
 

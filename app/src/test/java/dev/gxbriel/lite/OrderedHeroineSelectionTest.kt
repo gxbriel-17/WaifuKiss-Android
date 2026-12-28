@@ -44,4 +44,13 @@ class OrderedHeroineSelectionTest {
         assertEquals(emptyList<String>(),
             GameStore.selectNextHeroCandidates(catalog, allDone, afterId = "3").map { it.id })
     }
+
+    @Test
+    fun reorderedCatalogControlsSelectionWithoutDroppingUnselected() {
+        val catalog = listOf("4", "2", "1", "3", "5").map(::char)
+        val progress = mapOf("4" to Progress(completed = 1))
+        assertEquals(listOf("2", "1", "3"), GameStore.selectNextHeroCandidates(catalog, progress, "4").map { it.id })
+        assertEquals(listOf("2", "1", "5"), GameStore.selectNextHeroCandidates(catalog,
+            progress + ("3" to Progress(completed = 1)), "3").map { it.id })
+    }
 }
