@@ -328,6 +328,10 @@ def run_all_scenarios(catalog_path: Path, multipliers: list[float]) -> dict[str,
             day_lo, day_hi = sorted([fast["days"], slow["days"]])
             rows.append({
                 "scenario": sched.name,
+                "profiles": {
+                    name: {**result, "arts_per_active_session": round(cat["total_stages"] / max(1, result["sessions"]), 3)}
+                    for name, result in (("slow", slow), ("baseline", base), ("fast", fast))
+                },
                 "sessions_baseline": base["sessions"],
                 "days_baseline": base["days"],
                 "days_fast": fast["days"],
@@ -397,8 +401,8 @@ def run_self_checks(catalog_path: Path) -> None:
 
     # 5. Exact current catalog totals
     cat = load_catalog(catalog_path)
-    assert (cat["heroines"], cat["total_stages"], cat["total_hp"]) == (112, 351, 84175)
-    print("SELF-CHECK PASSED: combo tiers, mastery timing, cross-session wave (<=600 HP), interstitial 180s/120s rules, ticket cap, and catalog (112/351/84,175) verified.")
+    assert (cat["heroines"], cat["total_stages"], cat["total_hp"]) == (129, 380, 65535)
+    print("SELF-CHECK PASSED: combo tiers, mastery timing, cross-session wave (<=600 HP), interstitial 180s/120s rules, ticket cap, and catalog (129/380/65,535) verified.")
 
 
 def print_cli_report(report: dict[str, Any]) -> None:

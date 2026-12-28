@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактор каталога — Hentai Clicker Desu</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #100e17;
+      --panel: #1c1726;
+      --panel2: #272035;
+      --pink: #ff79b5;
+      --pink-dim: #ff79b533;
+      --muted: #b8afc1;
+      --line: #3b3149;
+      --warn: #ffb86c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top, #39203d 0, var(--bg) 52rem);
+      color: #fbf6fc;
+      font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 14px max(18px, calc((100vw - 1520px) / 2));
+      background: #100e17eb;
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    h1 { margin: 0 0 2px; font-size: 20px; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    button {
+      border: 1px solid #5e4a63;
+      border-radius: 10px;
+      padding: 8px 12px;
+      background: var(--panel2);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    button:hover:not(:disabled) { border-color: var(--pink); }
+    button.primary {
+      background: var(--pink);
+      border-color: var(--pink);
+      color: #250f1d;
+      font-weight: 700;
+    }
+    button.active {
+      background: var(--pink-dim);
+      border-color: var(--pink);
+      color: #fff;
+      font-weight: 600;
+    }
+    button:disabled { opacity: .45; cursor: default; }
+    .sep { width: 1px; height: 24px; background: var(--line); margin: 0 2px; }
+    .status { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+    main { max-width: 1520px; margin: auto; padding: 16px 18px 40px; }
+    .empty {
+      padding: 42px 20px;
+      text-align: center;
+      border: 1px dashed #66546b;
+      border-radius: 18px;
+      color: var(--muted);
+      background: #1d192880;
+    }
+    .empty strong { display: block; color: #fff; font-size: 18px; margin-bottom: 8px; }
+
+    /* Compact Grid View */
+    .grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 12px;
+    }
+    .grid-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(155deg, #241e30, #16131e);
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      transition: transform .12s, border-color .15s;
+    }
+    .grid-card:hover { border-color: #7c5c85; }
+    .grid-card.dragging { opacity: .35; }
+    .grid-card.drag-over { outline: 2px solid var(--pink); outline-offset: 2px; }
+    .grid-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: #09070d;
+      overflow: hidden;
+    }
+    .grid-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .order-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #100e17cc;
+      border: 1px solid #ffffff26;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      backdrop-filter: blur(4px);
+      cursor: pointer;
+    }
+    .order-badge:hover { border-color: var(--pink); color: var(--pink); }
+    .search-input {
+      padding: 7px 11px;
+      border: 1px solid #5e4a63;
+      border-radius: 10px;
+      background: #14101c;
+      color: #fff;
+      font: inherit;
+      width: 190px;
+    }
+    .search-input:focus { outline: 2px solid var(--pink); border-color: transparent; }
+    .filter-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .missing-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ff5555dd;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .grid-body {
+      padding: 9px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .name-input {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: #120f19;
+      color: #fff;
+      font: 600 14px/1.2 "Segoe UI", system-ui, sans-serif;
+    }
+    .name-input:hover { border-color: #4f415e; }
+    .name-input:focus { outline: 2px solid var(--pink); border-color: transparent; }
+    .grid-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .grid-id {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      opacity: .85;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 95px;
+    }
+    .grid-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .grid-actions button {
+      flex: 1;
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .delete-character {
+      border-color: #744252;
+      color: #ffc1d8;
+    }
+    .delete-character:hover:not(:disabled) {
+      border-color: #ff6b8b;
+      background: #4a202d;
+    }
+
+    /* Full List View */
+    .characters { display: grid; gap: 16px; }
+    .character {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #241e30, #191621);
+      overflow: hidden;
+    }
+    .character.dragging, .stage.dragging { opacity: .4; }
+    .character.drag-over, .stage.drag-over { outline: 2px solid var(--pink); outline-offset: 2px; }
+    .character-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .handle { font-size: 22px; color: var(--muted); cursor: grab; user-select: none; }
+    .character-head .name-input { width: 210px; font-size: 16px; }
+    .count { color: var(--pink); white-space: nowrap; font-size: 13px; margin-left: auto; }
+    .stages {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr));
+      gap: 12px;
+      padding: 14px;
+    }
+    .stage {
+      min-width: 0;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #120f19;
+      cursor: grab;
+      user-select: none;
+    }
+    .stage-top { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .stage-handle { color: var(--muted); font-size: 16px; }
+    .stage-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+    .stage-index { color: var(--pink); font-size: 12px; }
+    .remove-art { padding: 3px 8px; color: #ffc1d8; border-color: #744252; font-size: 11px; }
+    .remove-art:disabled { opacity: .35; }
+    .art-frame {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 8px;
+      background: #09070d;
+      overflow: hidden;
+    }
+    .art-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .missing {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      padding: 12px;
+      text-align: center;
+      color: #ffb5d3;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .stage-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+    }
+    .art-path { min-width: 0; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hp { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 12px; }
+    .hp input {
+      width: 78px;
+      padding: 5px 7px;
+      border: 1px solid #65526b;
+      border-radius: 7px;
+      background: #211a2a;
+      color: #fff;
+      font: inherit;
+      text-align: right;
+    }
+    .hp input:focus { outline: 2px solid var(--pink); border-color: transparent; }
+
+    /* Modal for editing a single heroine's stages from Grid View */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #08060dcc;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      width: min(1100px, 100%);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #1a1524;
+      overflow: hidden;
+      box-shadow: 0 24px 64px #000000aa;
+    }
+    .modal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #14101c;
+    }
+    .modal-head .name-input { width: 220px; font-size: 16px; }
+    .modal-body { overflow-y: auto; padding: 16px; }
+    .modal-close { margin-left: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Редактор героинь и этапов</h1>
+    <p>Перетаскивай карточки в сетке для очерёдности. Нажми «Этапы» для правки артов и HP.</p>
+    <div class="toolbar">
+      <button id="viewGrid" class="active">Сетка (очерёдность)</button>
+      <button id="viewFull">Все этапы</button>
+      <button id="sortArtCount" title="Меняет только порядок отображения карточек; игровой порядок героинь не меняется">Сортировать по количеству артов</button>
+      <div class="sep"></div>
+      <input id="searchBox" class="search-input" type="search" placeholder="Поиск по имени или id…">
+      <label class="filter-check"><input id="onlyMissing" type="checkbox"> Только битые</label>
+      <div class="sep"></div>
+      <button id="cleanMissing" title="Убрать этапы с удалёнными с диска файлами и пересчитать HP">Убрать битые арты + Авто-ХП</button>
+      <button id="autoHpAll" title="Подобрать HP всем героиням по текущему количеству артов">Авто-ХП всем</button>
+      <button id="autoStageTitlesAll" title="Назначить названия этапов всем героиням по текущему порядку артов">Авто-названия этапов всем</button>
+      <button id="validateBtn" title="Запустить проверку validate_editions.py">Проверить каталог</button>
+      <div class="sep"></div>
+      <button id="reload">Перезагрузить</button>
+      <button id="save" class="primary" disabled>Сохранить в проект</button>
+      <span id="status" class="status">Подключение к локальному редактору…</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="empty" class="empty">
+      <strong>Каталог ещё не загружен</strong>
+      Запусти редактор через tools\start_catalog_editor.bat из папки проекта.
+    </section>
+    <section id="characters"></section>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head" id="modalHead"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let catalog = null;
+  let originalStageIndex = new WeakMap();
+  let originalStageCount = new Map();
+  let viewMode = 'grid'; // 'grid' | 'full'
+  let modalCharId = null;
+  let searchQuery = '';
+  let onlyMissing = false;
+  let lastArtSortDirection = null;
+
+  const FALLBACK_HP = Object.fromEntries(Array.from({length: 7}, (_, i) => [i + 1, [100, 160, 210, 250, 285, 315, 340].slice(0, i + 1)]));
+  const STAGE_TITLE_SEQUENCE = [
+    'Знакомство',
+    'Симпатия',
+    'Доверие',
+    'Близость',
+    'Тепло',
+    'Сближение',
+    'Страсть',
+  ];
+
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const assetUrl = path => '/assets/' + String(path || '').split('/').map(encodeURIComponent).join('/');
+  const setStatus = (text, bad = false) => {
+    $('status').textContent = text;
+    $('status').style.color = bad ? '#ff9dbd' : 'var(--muted)';
+  };
+  const word = n => {
+    const x = n % 10, y = n % 100;
+    return x === 1 && y !== 11 ? 'арт' : x >= 2 && x <= 4 && (y < 12 || y > 14) ? 'арта' : 'артов';
+  };
+
+  function getRecommendedHp(count) {
+    const table = (catalog && catalog._hpDefaults) || FALLBACK_HP;
+    if (table[count]) return [...table[count]];
+    throw new Error('Для более 7 этапов сохраните ручные HP');
+  }
+
+  function applyAutoHp(character) {
+    const goals = getRecommendedHp(character.stages.length);
+    character.stages.forEach((s, i) => { s.goal = goals[i]; });
+  }
+
+  function applyAutoStageTitles(character) {
+    character.stages.forEach((stage, i) => {
+      stage.title = STAGE_TITLE_SEQUENCE[i] || `Этап ${i + 1}`;
+    });
+  }
+
+  function rememberSourceOrder() {
+    originalStageCount = new Map(catalog.characters.map(c => [c.id, c.stages.length]));
+    originalStageIndex = new WeakMap();
+    for (const c of catalog.characters) {
+      c.stages.forEach((s, i) => originalStageIndex.set(s, i));
+    }
+  }
+
+  function deleteCharacter(character) {
+    if (!catalog || catalog.characters.length <= 1) {
+      setStatus('В каталоге должна остаться хотя бы одна героиня', true);
+      return;
+    }
+    const artCount = character.stages.length;
+    const confirmed = confirm(
+      `Убрать «${character.name}» и ${artCount} ${word(artCount)} из каталога?\n\n` +
+      'После сохранения её отдельная папка с артами будет перемещена в editions/hentai-clicker-desu/removed-art. ' +
+      'Эта папка находится вне assets и не попадёт в сборку. Арты, которые используются другими героинями, останутся.'
+    );
+    if (!confirmed) return;
+    catalog.characters = catalog.characters.filter(item => item.id !== character.id);
+    if (modalCharId === character.id) {
+      modalCharId = null;
+      $('modalBackdrop').hidden = true;
+    }
+    render();
+    setStatus(`«${character.name}» удалена из редактора; нажми «Сохранить в проект», чтобы убрать её из сборки`);
+  }
+
+  function move(list, from, to) {
+    if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return;
+    const [item] = list.splice(from, 1);
+    list.splice(to, 0, item);
+  }
+
+  function resetArtSortLabel() {
+    lastArtSortDirection = null;
+    $('sortArtCount').textContent = 'Сортировать по количеству артов';
+  }
+
+  function sortByArtCount() {
+    if (!catalog) return;
+    const direction = lastArtSortDirection === 'desc' ? 'asc' : 'desc';
+    lastArtSortDirection = direction;
+    $('sortArtCount').textContent = direction === 'desc' ? 'По числу артов: больше → меньше' : 'По числу артов: меньше → больше';
+    render();
+    setStatus(direction === 'desc'
+      ? 'Отображение: больше артов → меньше; игровой порядок не изменён'
+      : 'Отображение: меньше артов → больше; игровой порядок не изменён');
+  }
+
+  function charactersForDisplay() {
+    const entries = catalog.characters.map((character, index) => ({ character, index }));
+    if (lastArtSortDirection) {
+      const multiplier = lastArtSortDirection === 'desc' ? -1 : 1;
+      entries.sort((a, b) => multiplier * (a.character.stages.length - b.character.stages.length) || a.index - b.index);
+    }
+    return entries;
+  }
+
+  async function loadCatalog() {
+    try {
+      const response = await fetch('/api/catalog', { cache: 'no-store' });
+      if (!response.ok) throw new Error(await response.text());
+      catalog = await response.json();
+      if (!Array.isArray(catalog.characters)) throw new Error('В JSON отсутствует массив characters');
+      rememberSourceOrder();
+      render();
+      $('save').disabled = false;
+      setStatus(`Загружено героинь: ${catalog.characters.length}`);
+    } catch (error) {
+      catalog = null;
+      $('characters').replaceChildren();
+      $('empty').hidden = false;
+      $('save').disabled = true;
+      setStatus(`Ошибка подключения: ${error.message}`, true);
+    }
+  }
+
+  function createStageElement(character, ci, stage, si, onUpdate) {
+    const item = document.createElement('article');
+    item.className = 'stage';
+    item.draggable = true;
+    const image = stage.art
+      ? `<img src="${assetUrl(stage.art)}" alt="${esc(character.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'Нет файла: ${esc(stage.art)}'}))">`
+      : `<div class="missing">Нет файла</div>`;
+    item.innerHTML = `
+      <div class="stage-top">
+        <span class="stage-handle">⠿</span>
+        <span class="stage-title">${esc(stage.title || `Этап ${si + 1}`)}</span>
+        <span class="stage-index">${si + 1}/${character.stages.length}</span>
+        <button class="remove-art" type="button">Убрать</button>
+      </div>
+      <div class="art-frame">${image}</div>
+      <div class="stage-bottom">
+        <span class="art-path" title="${esc(stage.art || '')}">${esc(stage.art || 'Без файла')}</span>
+        <label class="hp">HP <input type="number" min="1" max="1000000" step="1" value="${Number(stage.goal) || ''}"></label>
+      </div>`;
+
+    const removeBtn = item.querySelector('.remove-art');
+    removeBtn.disabled = character.stages.length <= 1;
+    removeBtn.title = removeBtn.disabled ? 'Должен остаться хотя бы 1 арт' : 'Убрать арт из игры';
+    removeBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (character.stages.length <= 1) return;
+      character.stages.splice(si, 1);
+      onUpdate();
+      setStatus('Арт убран; нажми «Авто-ХП» или «Сохранить в проект»');
+    });
+
+    item.querySelector('input').addEventListener('input', e => {
+      const n = Number(e.target.value);
+      if (Number.isInteger(n) && n >= 1 && n <= 1000000) stage.goal = n;
+      else delete stage.goal;
+    });
+
+    item.addEventListener('dragstart', e => {
+      e.stopPropagation();
+      e.dataTransfer.setData('text/stage-index', String(si));
+      e.dataTransfer.setData('text/character-index', String(ci));
+      e.dataTransfer.effectAllowed = 'move';
+      item.classList.add('dragging');
+    });
+    item.addEventListener('dragend', () => item.classList.remove('dragging'));
+    item.addEventListener('dragover', e => {
+      if (e.dataTransfer.types.includes('text/stage-index')) {
+        e.preventDefault();
+        item.classList.add('drag-over');
+      }
+    });
+    item.addEventListener('dragleave', () => item.classList.remove('drag-over'));
+    item.addEventListener('drop', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      item.classList.remove('drag-over');
+      const fromChar = Number(e.dataTransfer.getData('text/character-index'));
+      const from = Number(e.dataTransfer.getData('text/stage-index'));
+      if (fromChar !== ci || !Number.isInteger(from)) return;
+      move(character.stages, from, si);
+      onUpdate();
+    });
+    return item;
+  }
+
+  function openModal(charId) {
+    modalCharId = charId;
+    renderModal();
+    $('modalBackdrop').hidden = false;
+  }
+
+  function closeModal() {
+    modalCharId = null;
+    $('modalBackdrop').hidden = true;
+    render();
+  }
+
+  function renderModal() {
+    if (!catalog || !modalCharId) return;
+    const ci = catalog.characters.findIndex(c => c.id === modalCharId);
+    if (ci === -1) { closeModal(); return; }
+    const character = catalog.characters[ci];
+
+    const head = $('modalHead');
+    head.innerHTML = `
+      <strong>#${ci + 1}</strong>
+      <input class="name-input" type="text" value="${esc(character.name)}" title="Русское имя в игре">
+      <span class="grid-id">${esc(character.id)}</span>
+      <span class="grid-id">Рекомендация: ${character.stages.length <= 7 ? getRecommendedHp(character.stages.length).join(' / ') : 'ручные HP'} · Всего ${character.stages.reduce((sum, stage) => sum + (Number(stage.goal) || 0), 0)} HP</span>
+      <button type="button" id="modalAutoHp">Авто-ХП (${character.stages.length} ${word(character.stages.length)})</button>
+      <button type="button" id="modalAutoStageTitles">Авто-названия этапов</button>
+      <button type="button" class="modal-close" id="modalClose">Готово</button>
+    `;
+    head.querySelector('.name-input').addEventListener('input', e => {
+      character.name = e.target.value;
+    });
+    head.querySelector('#modalAutoHp').addEventListener('click', () => {
+      if (character.stages.length > 7 || !confirm('Заменить ручные HP рекомендованными?')) return;
+      applyAutoHp(character);
+      renderModal();
+      setStatus(`HP пересчитано для «${character.name}»`);
+    });
+    head.querySelector('#modalAutoStageTitles').addEventListener('click', () => {
+      applyAutoStageTitles(character);
+      renderModal();
+      setStatus(`Названия этапов обновлены по текущему порядку для «${character.name}»`);
+    });
+    head.querySelector('#modalClose').addEventListener('click', closeModal);
+
+    const body = $('modalBody');
+    body.replaceChildren();
+    const stagesGrid = document.createElement('div');
+    stagesGrid.className = 'stages';
+    stagesGrid.style.padding = '0';
+    character.stages.forEach((stage, si) => {
+      stagesGrid.append(createStageElement(character, ci, stage, si, renderModal));
+    });
+    body.append(stagesGrid);
+  }
+
+  function render() {
+    const root = $('characters');
+    root.replaceChildren();
+    $('empty').hidden = !!catalog;
+    if (!catalog) return;
+
+    if (viewMode === 'grid') {
+      root.className = 'grid-view';
+      charactersForDisplay().forEach(({ character, index: ci }) => {
+        const missingCount = character.stages.filter(s => s._missing).length;
+        if (onlyMissing && missingCount === 0) return;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          if (!String(character.name || '').toLowerCase().includes(q) && !String(character.id || '').toLowerCase().includes(q)) return;
+        }
+        const card = document.createElement('article');
+        card.className = 'grid-card';
+        card.draggable = true;
+        const firstArt = character.stages[0]?.art;
+        const hpMin = character.stages[0]?.goal ?? '?';
+        const hpMax = character.stages[character.stages.length - 1]?.goal ?? '?';
+        const thumb = firstArt
+          ? `<img src="${assetUrl(firstArt)}" alt="${esc(character.name)}" loading="lazy">`
+          : `<div class="missing">Нет арта</div>`;
+
+        card.innerHTML = `
+          <div class="grid-thumb">
+            ${thumb}
+            <span class="order-badge">#${ci + 1}</span>
+            ${missingCount > 0 ? `<span class="missing-badge" title="Отсутствует файлов на диске: ${missingCount}">! ${missingCount}</span>` : ''}
+          </div>
+          <div class="grid-body">
+            <input class="name-input" type="text" value="${esc(character.name)}" title="Имя в игре (можно редактировать)">
+            <div class="grid-meta">
+              <span class="grid-id" title="${esc(character.id)}">${esc(character.id)}</span>
+              <span>${character.stages.length} ${word(character.stages.length)} · ${hpMin}–${hpMax}</span>
+            </div>
+            <div class="grid-actions">
+              <button type="button" class="edit-stages">Этапы</button>
+              <button type="button" class="auto-hp-one" title="Авто-ХП">Авто-ХП</button>
+              <button type="button" class="delete-character" title="Удалить героиню и убрать её арты из сборки">Удалить</button>
+            </div>
+          </div>`;
+
+        const nameInput = card.querySelector('.name-input');
+        nameInput.addEventListener('mousedown', e => e.stopPropagation());
+        nameInput.addEventListener('input', e => { character.name = e.target.value; });
+
+        card.querySelector('.order-badge').addEventListener('click', e => {
+          e.stopPropagation();
+          const input = prompt(`Новая позиция для «${character.name}» (1..${catalog.characters.length}):`, String(ci + 1));
+          if (input === null) return;
+          const pos = Number(input.trim());
+          if (Number.isInteger(pos) && pos >= 1 && pos <= catalog.characters.length) {
+            move(catalog.characters, ci, pos - 1);
+            resetArtSortLabel();
+            render();
+            setStatus(`«${character.name}» перемещена на позицию #${pos}`);
+          }
+        });
+
+        card.querySelector('.edit-stages').addEventListener('click', e => {
+          e.stopPropagation();
+          openModal(character.id);
+        });
+        card.querySelector('.auto-hp-one').addEventListener('click', e => {
+          e.stopPropagation();
+          applyAutoHp(character);
+          render();
+          setStatus(`Авто-ХП применено для «${character.name}»`);
+        });
+        card.querySelector('.delete-character').addEventListener('click', e => {
+          e.stopPropagation();
+          deleteCharacter(character);
+        });
+
+        card.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/character-index', String(ci));
+          e.dataTransfer.effectAllowed = 'move';
+          card.classList.add('dragging');
+        });
+        card.addEventListener('dragend', () => card.classList.remove('dragging'));
+        card.addEventListener('dragover', e => {
+          if (e.dataTransfer.types.includes('text/character-index')) {
+            e.preventDefault();
+            card.classList.add('drag-over');
+          }
+        });
+        card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+        card.addEventListener('drop', e => {
+          e.preventDefault();
+          card.classList.remove('drag-over');
+          const from = Number(e.dataTransfer.getData('text/character-index'));
+          if (Number.isInteger(from)) {
+            move(catalog.characters, from, ci);
+            resetArtSortLabel();
+            render();
+          }
+        });
+        root.append(card);
+      });
+    } else {
+      root.className = 'characters';
+      charactersForDisplay().forEach(({ character, index: ci }) => {
+        const card = document.createElement('article');
+        card.className = 'character';
+        card.draggable = true;
+        card.innerHTML = `
+          <div class="character-head">
+            <div class="handle" title="Перетащить героиню">⠿</div>
+            <strong>#${ci + 1}</strong>
+            <input class="name-input" type="text" value="${esc(character.name)}" title="Имя в игре">
+            <span class="grid-id">${esc(character.id)}</span>
+            <button type="button" class="auto-hp-one">Авто-ХП</button>
+            <div class="count">${character.stages.length} ${word(character.stages.length)}</div>
+            <button type="button" class="delete-character">Удалить героиню</button>
+          </div>
+          <div class="stages"></div>`;
+
+        card.querySelector('.name-input').addEventListener('input', e => { character.name = e.target.value; });
+        card.querySelector('.auto-hp-one').addEventListener('click', () => {
+          applyAutoHp(character);
+          render();
+          setStatus(`Авто-ХП применено для «${character.name}»`);
+        });
+        card.querySelector('.delete-character').addEventListener('click', e => {
+          e.stopPropagation();
+          deleteCharacter(character);
+        });
+
+        const stageList = card.querySelector('.stages');
+        character.stages.forEach((stage, si) => {
+          stageList.append(createStageElement(character, ci, stage, si, render));
+        });
+
+        card.addEventListener('dragstart', e => {
+          if (e.target.closest('.stage')) return;
+          e.dataTransfer.setData('text/character-index', String(ci));
+          e.dataTransfer.effectAllowed = 'move';
+          card.classList.add('dragging');
+        });
+        card.addEventListener('dragend', () => card.classList.remove('dragging'));
+        card.addEventListener('dragover', e => {
+          if (e.dataTransfer.types.includes('text/character-index') && !e.dataTransfer.types.includes('text/stage-index')) {
+            e.preventDefault();
+            card.classList.add('drag-over');
+          }
+        });
+        card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+        card.addEventListener('drop', e => {
+          if (e.dataTransfer.types.includes('text/stage-index')) return;
+          e.preventDefault();
+          card.classList.remove('drag-over');
+          const from = Number(e.dataTransfer.getData('text/character-index'));
+          if (Number.isInteger(from)) {
+            move(catalog.characters, from, ci);
+            resetArtSortLabel();
+            render();
+          }
+        });
+        root.append(card);
+      });
+    }
+  }
+
+  async function saveCatalog() {
+    if (!catalog) return;
+    for (const c of catalog.characters) {
+      if (!String(c.name || '').trim()) {
+        setStatus(`Укажи имя для ${c.id}`, true);
+        return;
+      }
+      for (let i = 0; i < c.stages.length; i++) {
+        const goal = c.stages[i].goal;
+        if (!Number.isInteger(goal) || goal < 1 || goal > 1000000) {
+          setStatus(`У героини «${c.name}» на этапе ${i + 1} укажи HP от 1 до 1 000 000`, true);
+          return;
+        }
+      }
+    }
+    const stageOrders = Object.fromEntries(catalog.characters.map(c => [c.id, c.stages.map(s => originalStageIndex.get(s))]));
+    const activeIds = new Set(catalog.characters.map(c => c.id));
+    const removedCharacters = [...originalStageCount.keys()].filter(id => !activeIds.has(id));
+    const removedStages = catalog.characters.some(c => c.stages.length < originalStageCount.get(c.id));
+    if (removedCharacters.length > 0) {
+      const message = `Сохранить каталог и удалить героинь: ${removedCharacters.length}? Их отдельные папки будут перемещены в removed-art вне assets, поэтому не попадут в APK. Арты, используемые оставшимися героинями, сохранятся.`;
+      if (!confirm(message)) return;
+    } else if (removedStages && !confirm('Сохранить каталог и переместить убранные изображения в removed-art?')) {
+      return;
+    }
+
+    const payload = {
+      characterOrder: catalog.characters.map(c => c.id),
+      characterNames: Object.fromEntries(catalog.characters.map(c => [c.id, String(c.name).trim()])),
+      stageOrders,
+      hpGoals: Object.fromEntries(catalog.characters.map(c => [c.id, c.stages.map(s => s.goal)])),
+      stageTitles: Object.fromEntries(catalog.characters.map(c => [c.id, c.stages.map(s => String(s.title || '').trim())])),
+    };
+    $('save').disabled = true;
+    setStatus('Сохраняю изменения в catalog.json…');
+    try {
+      const response = await fetch('/api/catalog/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Не удалось сохранить');
+      await loadCatalog();
+      const deletionStatus = result.removedCharacters
+        ? ` · удалено героинь: ${result.removedCharacters} · убрано папок: ${result.archivedFolders}`
+        : '';
+      setStatus(`Сохранено · героинь: ${result.characters}${deletionStatus} · убрано файлов: ${result.archived}`);
+    } catch (error) {
+      $('save').disabled = false;
+      setStatus(`Ошибка сохранения: ${error.message}`, true);
+    }
+  }
+
+  $('viewGrid').addEventListener('click', () => {
+    viewMode = 'grid';
+    $('viewGrid').classList.add('active');
+    $('viewFull').classList.remove('active');
+    render();
+  });
+  $('viewFull').addEventListener('click', () => {
+    viewMode = 'full';
+    $('viewFull').classList.add('active');
+    $('viewGrid').classList.remove('active');
+    render();
+  });
+  $('sortArtCount').addEventListener('click', sortByArtCount);
+  $('cleanMissing').addEventListener('click', () => {
+    if (!catalog) return;
+    let removedCount = 0;
+    for (const c of catalog.characters) {
+      const present = c.stages.filter(s => !s._missing);
+      if (present.length >= 1 && present.length < c.stages.length) {
+        removedCount += c.stages.length - present.length;
+        c.stages = present;
+      }
+    }
+    render();
+    setStatus(removedCount > 0 ? `Убрано битых артов: ${removedCount}, HP пересчитано` : 'Битых артов не найдено');
+  });
+  $('autoHpAll').addEventListener('click', () => {
+    if (!catalog || !confirm('Пересчитать HP всех героинь с 1–7 этапами? Ручные значения будут заменены.')) return;
+    for (const c of catalog.characters) if (c.stages.length <= 7) applyAutoHp(c);
+    render();
+    setStatus('Авто-ХП применено ко всем героиням');
+  });
+  $('autoStageTitlesAll').addEventListener('click', () => {
+    if (!catalog) return;
+    for (const c of catalog.characters) applyAutoStageTitles(c);
+    render();
+    setStatus('Авто-названия этапов применены ко всем героиням по текущему порядку артов');
+  });
+  $('searchBox').addEventListener('input', e => {
+    searchQuery = e.target.value.trim();
+    render();
+  });
+  $('onlyMissing').addEventListener('change', e => {
+    onlyMissing = e.target.checked;
+    render();
+  });
+  $('validateBtn').addEventListener('click', async () => {
+    setStatus('Проверяю каталог…');
+    try {
+      const res = await fetch('/api/validate', { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Ошибка проверки');
+      const errs = data.errors || [];
+      const warns = data.warnings || [];
+      $('modalHead').innerHTML = `<strong>Проверка каталога</strong><span class="grid-id">Ошибок: ${errs.length} · Предупреждений: ${warns.length}</span><button type="button" class="modal-close" id="valClose">Закрыть</button>`;
+      $('modalHead').querySelector('#valClose').addEventListener('click', closeModal);
+      const body = $('modalBody');
+      body.innerHTML = '';
+      if (errs.length === 0 && warns.length === 0) {
+        body.innerHTML = '<p style="color:#8be9fd">Отлично! Ошибок и предупреждений нет.</p>';
+      } else {
+        if (errs.length) {
+          body.innerHTML += `<h3 style="color:#ff6b8b;margin-top:0">Ошибки (${errs.length})</h3><ul>${errs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+        }
+        if (warns.length) {
+          body.innerHTML += `<h3 style="color:#ffb86c">Предупреждения (${warns.length})</h3><ul>${warns.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+        }
+      }
+      $('modalBackdrop').hidden = false;
+      setStatus(`Проверка: ошибок ${errs.length}, предупреждений ${warns.length}`, errs.length > 0);
+    } catch (err) {
+      setStatus(`Ошибка проверки: ${err.message}`, true);
+    }
+  });
+  $('modalBackdrop').addEventListener('click', e => {
+    if (e.target === $('modalBackdrop')) closeModal();
+  });
+  $('reload').addEventListener('click', loadCatalog);
+  $('save').addEventListener('click', saveCatalog);
+  loadCatalog();
+})();
+</script>
+</body>
+</html>
