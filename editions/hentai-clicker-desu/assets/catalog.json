@@ -12,7 +12,7 @@
         {
           "art": "webp/reika/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -25,22 +25,22 @@
         {
           "art": "webp/satomi/05.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/satomi/02.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/satomi/03.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/satomi/04.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ]
     },
@@ -53,7 +53,7 @@
         {
           "art": "webp/mizuki/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -71,7 +71,7 @@
         {
           "art": "webp/hina/02.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -84,7 +84,7 @@
         {
           "art": "webp/reina_new/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -97,7 +97,7 @@
         {
           "art": "webp/ran/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -108,22 +108,22 @@
         {
           "art": "webp/yor_forger/1.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/yor_forger/2.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/yor_forger/3.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/yor_forger/4.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Йор Форджер",
@@ -141,7 +141,7 @@
         {
           "art": "webp/aria/127356938.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Ария",
@@ -156,7 +156,7 @@
         {
           "art": "webp/selestia/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -169,7 +169,7 @@
         {
           "art": "webp/elise/75745792.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -180,22 +180,22 @@
         {
           "art": "webp/flora/108248792.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/flora/108248858.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/flora/108248937.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/flora/108248936.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Флора",
@@ -215,7 +215,7 @@
         {
           "art": "webp/nanami/52111052.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -226,7 +226,7 @@
         {
           "art": "webp/hinata/138231757.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ],
       "name": "Хината",
@@ -241,27 +241,27 @@
         {
           "art": "webp/yurika/78923987.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/yurika/78924083.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/yurika/78924130.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/yurika/78924289.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/yurika/78925098.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ]
     },
@@ -272,22 +272,22 @@
         {
           "art": "webp/sarah/1.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/sarah/2.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/sarah/3.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/sarah/4.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Сара",
@@ -305,12 +305,12 @@
         {
           "art": "webp/lilu/24996458.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/lilu/24996461.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Лилу",
@@ -325,7 +325,7 @@
         {
           "art": "webp/marina/72285207.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -341,12 +341,12 @@
         {
           "art": "webp/hotaru/2.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/hotaru/3.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Хотару",
@@ -364,7 +364,7 @@
         {
           "art": "webp/asuka/139773957.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Асука",
@@ -377,22 +377,22 @@
         {
           "art": "webp/nika/67405636.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/nika/67405640.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/nika/67405642.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/nika/67405644.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Ника",
@@ -407,7 +407,7 @@
         {
           "art": "webp/helga/65417035.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -423,12 +423,12 @@
         {
           "art": "webp/aki/143722353.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/aki/143722355.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Аки",
@@ -441,32 +441,32 @@
         {
           "art": "webp/emma/51949234.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/emma/51949242.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/emma/51949220.webp",
           "title": "Доверие",
-          "goal": 225
+          "goal": 210
         },
         {
           "art": "webp/emma/51949215.webp",
           "title": "Близость",
-          "goal": 350
+          "goal": 250
         },
         {
           "art": "webp/emma/51949213.webp",
           "title": "Тепло",
-          "goal": 500
+          "goal": 285
         },
         {
           "art": "webp/emma/51949237.webp",
           "title": "Сближение",
-          "goal": 750
+          "goal": 315
         }
       ],
       "name": "Эмма",
@@ -484,7 +484,7 @@
         {
           "art": "webp/freya/113349297.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Фрея",
@@ -502,12 +502,12 @@
         {
           "art": "webp/aoi/143297837.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/aoi/143297838.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Аой",
@@ -522,7 +522,7 @@
         {
           "art": "webp/sabrina/54031077.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -533,22 +533,22 @@
         {
           "art": "webp/daphne/106053849.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/daphne/106053847.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/daphne/106053837.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/daphne/106053843.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Дафна",
@@ -566,7 +566,7 @@
         {
           "art": "webp/bella/70924970.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Белла",
@@ -584,7 +584,7 @@
         {
           "art": "webp/vera/46140019.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Вера",
@@ -602,12 +602,12 @@
         {
           "art": "webp/chloe/25575376.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/chloe/25575381.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Хлоя",
@@ -620,27 +620,27 @@
         {
           "art": "webp/eva/59353740.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/eva/59353733.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/eva/59353734.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/eva/59353732.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/eva/59353737.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ],
       "name": "Ева",
@@ -653,22 +653,22 @@
         {
           "art": "webp/diana/59153455.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/diana/59153457.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/diana/59153458.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/diana/59153462.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Диана",
@@ -686,12 +686,12 @@
         {
           "art": "webp/emi/2.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/emi/3.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Эми",
@@ -709,7 +709,7 @@
         {
           "art": "webp/grace/73359846.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Грейс",
@@ -727,12 +727,12 @@
         {
           "art": "webp/hana/2.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/hana/3.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Хана",
@@ -747,7 +747,7 @@
         {
           "art": "webp/tamara/58621881.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -758,22 +758,22 @@
         {
           "art": "webp/jasmine/59768198.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/jasmine/59768200.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/jasmine/59768202.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/jasmine/59768205.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Жасмин",
@@ -791,7 +791,7 @@
         {
           "art": "webp/uma/82535125.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Ума",
@@ -809,12 +809,12 @@
         {
           "art": "webp/reina/131792620.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/reina/131792631.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Рэйна",
@@ -832,7 +832,7 @@
         {
           "art": "webp/yana/58579095.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Яна",
@@ -847,7 +847,7 @@
         {
           "art": "webp/alina/59769115.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -858,22 +858,22 @@
         {
           "art": "webp/zoya/59967202.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/zoya/59967203.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/zoya/59967204.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/zoya/59967206.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Зоя",
@@ -891,12 +891,12 @@
         {
           "art": "webp/rika/2.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/rika/3.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Рика",
@@ -914,7 +914,7 @@
         {
           "art": "webp/camilla/74922929.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Камилла",
@@ -929,7 +929,7 @@
         {
           "art": "webp/roxana/69912125.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -945,7 +945,7 @@
         {
           "art": "webp/odetta/76510749.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Одетта",
@@ -963,12 +963,12 @@
         {
           "art": "webp/rin/140053418.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/rin/140053421.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Рин",
@@ -986,7 +986,7 @@
         {
           "art": "webp/kaori/2.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Каори",
@@ -1004,12 +1004,12 @@
         {
           "art": "webp/siro/143400052.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/siro/143400089.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Сиро",
@@ -1022,22 +1022,22 @@
         {
           "art": "webp/kira/60166607.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/kira/60166608.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/kira/60166609.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/kira/60166610.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Кира",
@@ -1055,7 +1055,7 @@
         {
           "art": "webp/kuro/149360923.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Куро",
@@ -1073,12 +1073,12 @@
         {
           "art": "webp/yuki/2.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/yuki/3.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ],
       "name": "Юки",
@@ -1096,7 +1096,7 @@
         {
           "art": "webp/mei/2.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Мэй",
@@ -1111,7 +1111,7 @@
         {
           "art": "webp/daria/75217107.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -1122,22 +1122,22 @@
         {
           "art": "webp/maya/67404670.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/maya/67404671.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/maya/67404672.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/maya/67404673.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Майя",
@@ -1157,12 +1157,12 @@
         {
           "art": "webp/vivian/80104945.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/vivian/80105083.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ]
     },
@@ -1178,7 +1178,7 @@
         {
           "art": "webp/mia/2.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Мия",
@@ -1193,7 +1193,7 @@
         {
           "art": "webp/lavinia/77478981.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -1209,7 +1209,7 @@
         {
           "art": "webp/nana/143093951.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Нана",
@@ -1229,12 +1229,12 @@
         {
           "art": "webp/naomi/74543531.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/naomi/74543536.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ]
     },
@@ -1245,22 +1245,22 @@
         {
           "art": "webp/olivia/67620979.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/olivia/67620980.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/olivia/67620981.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/olivia/67620982.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Оливия",
@@ -1278,7 +1278,7 @@
         {
           "art": "webp/sakura/2.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Сакура",
@@ -1291,22 +1291,22 @@
         {
           "art": "webp/polina/67621370.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/polina/67621371.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/polina/67621372.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/polina/67621374.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Полина",
@@ -1324,7 +1324,7 @@
         {
           "art": "webp/yuna/138339908.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ],
       "name": "Юна",
@@ -1337,32 +1337,32 @@
         {
           "art": "webp/helen/51552494.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/helen/51552507.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/helen/51552503.webp",
           "title": "Доверие",
-          "goal": 225
+          "goal": 210
         },
         {
           "art": "webp/helen/51552502.webp",
           "title": "Близость",
-          "goal": 350
+          "goal": 250
         },
         {
           "art": "webp/helen/51552501.webp",
           "title": "Тепло",
-          "goal": 500
+          "goal": 285
         },
         {
           "art": "webp/helen/51552498.webp",
           "title": "Сближение",
-          "goal": 750
+          "goal": 315
         }
       ],
       "name": "Хелен",
@@ -1375,22 +1375,22 @@
         {
           "art": "webp/rosa/72538258.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/rosa/72538335.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/rosa/72538658.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/rosa/72538766.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Роза",
@@ -1403,27 +1403,27 @@
         {
           "art": "webp/laura/102206745.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/laura/102206743.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/laura/102206738.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/laura/102206731.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/laura/102206739.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ],
       "name": "Лаура",
@@ -1443,7 +1443,7 @@
         {
           "art": "webp/raven_bunny/73645027.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -1454,22 +1454,22 @@
         {
           "art": "webp/sophie/55737815.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/sophie/55737816.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/sophie/55737817.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/sophie/55737818.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Софи",
@@ -1489,7 +1489,7 @@
         {
           "art": "webp/yvette/61929143.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -1500,32 +1500,32 @@
         {
           "art": "webp/violetta/78030970.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/violetta/78031033.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/violetta/78024568.webp",
           "title": "Доверие",
-          "goal": 225
+          "goal": 210
         },
         {
           "art": "webp/violetta/78030965.webp",
           "title": "Близость",
-          "goal": 350
+          "goal": 250
         },
         {
           "art": "webp/violetta/78024566.webp",
           "title": "Тепло",
-          "goal": 500
+          "goal": 285
         },
         {
           "art": "webp/violetta/78009012.webp",
           "title": "Сближение",
-          "goal": 750
+          "goal": 315
         }
       ],
       "name": "Виолетта",
@@ -1538,22 +1538,22 @@
         {
           "art": "webp/tara/81117008.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/tara/81117039.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/tara/81117058.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/tara/81117362.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Тара",
@@ -1573,7 +1573,7 @@
         {
           "art": "webp/monica/62308312.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -1591,12 +1591,12 @@
         {
           "art": "webp/karina/78442276.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/karina/78442308.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ]
     },
@@ -1607,22 +1607,22 @@
         {
           "art": "webp/iris/59967590.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/iris/59967591.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/iris/59967592.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/iris/59967593.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Ирис",
@@ -1637,27 +1637,27 @@
         {
           "art": "webp/leya/58766729.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/leya/58766731.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/leya/58766739.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/leya/58766740.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/leya/58766742.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ]
     },
@@ -1668,22 +1668,22 @@
         {
           "art": "webp/agata/74091910.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/agata/74091906.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/agata/74091909.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/agata/74091905.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Агата",
@@ -1703,7 +1703,7 @@
         {
           "art": "webp/nadia/53165045.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -1714,22 +1714,22 @@
         {
           "art": "webp/luna/1.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/luna/2.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/luna/3.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/luna/4.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Луна",
@@ -1749,7 +1749,7 @@
         {
           "art": "webp/vera_mature/84460429.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -1760,27 +1760,27 @@
         {
           "art": "webp/hanu/134082724.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/hanu/134082730.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/hanu/134082744.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/hanu/134082748.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/hanu/134082731.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ],
       "name": "Хану",
@@ -1793,22 +1793,22 @@
         {
           "art": "webp/midori/1.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/midori/2.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/midori/3.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/midori/4.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Мидори",
@@ -1828,7 +1828,7 @@
         {
           "art": "webp/valeriya/77956838.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -1839,32 +1839,32 @@
         {
           "art": "webp/nora/107913830.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/nora/107913826.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/nora/107913829.webp",
           "title": "Доверие",
-          "goal": 225
+          "goal": 210
         },
         {
           "art": "webp/nora/107913824.webp",
           "title": "Близость",
-          "goal": 350
+          "goal": 250
         },
         {
           "art": "webp/nora/107913828.webp",
           "title": "Тепло",
-          "goal": 500
+          "goal": 285
         },
         {
           "art": "webp/nora/107913823.webp",
           "title": "Сближение",
-          "goal": 750
+          "goal": 315
         }
       ],
       "name": "Нора",
@@ -1877,22 +1877,22 @@
         {
           "art": "webp/miyu/121964383.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/miyu/121964384.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/miyu/121964388.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/miyu/121964392.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Мию",
@@ -1912,7 +1912,7 @@
         {
           "art": "webp/eina/48882268.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -1930,12 +1930,12 @@
         {
           "art": "webp/renata/59155706.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/renata/59329716.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ]
     },
@@ -1953,7 +1953,7 @@
         {
           "art": "webp/shizuka/57824863.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -1964,22 +1964,22 @@
         {
           "art": "webp/momo/134376893.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/momo/134376909.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/momo/134376929.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/momo/134376950.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Момо",
@@ -1992,27 +1992,27 @@
         {
           "art": "webp/alisa/80399180.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/alisa/80399181.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/alisa/80399182.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/alisa/80399183.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/alisa/80399184.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ],
       "name": "Алиса",
@@ -2025,27 +2025,27 @@
         {
           "art": "webp/piper/42215940.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/piper/42215937.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/piper/42215939.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/piper/42215930.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/piper/42215938.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ],
       "name": "Пайпер",
@@ -2058,22 +2058,22 @@
         {
           "art": "webp/nami/1.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/nami/2.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/nami/3.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/nami/4.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Нами",
@@ -2086,27 +2086,27 @@
         {
           "art": "webp/selena/85454473.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/selena/85454472.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/selena/85454471.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/selena/85454474.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/selena/85454475.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ],
       "name": "Селена",
@@ -2121,7 +2121,7 @@
         {
           "art": "webp/margo/81293492.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2132,22 +2132,22 @@
         {
           "art": "webp/sae/127562164.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/sae/127562181.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/sae/127562165.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/sae/127562170.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ],
       "name": "Саэ",
@@ -2160,27 +2160,27 @@
         {
           "art": "webp/mika/1.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/mika/2.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/mika/3.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/mika/4.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/mika/5.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ],
       "name": "Мика",
@@ -2200,7 +2200,7 @@
         {
           "art": "webp/airi/99152888.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -2211,32 +2211,32 @@
         {
           "art": "webp/ramiya/1.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/ramiya/2.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/ramiya/3.webp",
           "title": "Доверие",
-          "goal": 225
+          "goal": 210
         },
         {
           "art": "webp/ramiya/4.webp",
           "title": "Близость",
-          "goal": 350
+          "goal": 250
         },
         {
           "art": "webp/ramiya/5.webp",
           "title": "Тепло",
-          "goal": 500
+          "goal": 285
         },
         {
           "art": "webp/ramiya/6.webp",
           "title": "Сближение",
-          "goal": 750
+          "goal": 315
         }
       ],
       "name": "Рамия",
@@ -2251,7 +2251,7 @@
         {
           "art": "webp/fiona/108408758.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2264,22 +2264,22 @@
         {
           "art": "webp/celeste/69312980.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/celeste/69312981.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/celeste/69312982.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/celeste/69312984.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ]
     },
@@ -2292,32 +2292,32 @@
         {
           "art": "webp/amelia/71416740.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/amelia/71416742.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/amelia/71416743.webp",
           "title": "Доверие",
-          "goal": 225
+          "goal": 210
         },
         {
           "art": "webp/amelia/71416744.webp",
           "title": "Близость",
-          "goal": 350
+          "goal": 250
         },
         {
           "art": "webp/amelia/71416745.webp",
           "title": "Тепло",
-          "goal": 500
+          "goal": 285
         },
         {
           "art": "webp/amelia/71416746.webp",
           "title": "Сближение",
-          "goal": 750
+          "goal": 315
         }
       ]
     },
@@ -2330,7 +2330,7 @@
         {
           "art": "webp/azusa/108508919.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2343,32 +2343,32 @@
         {
           "art": "webp/bianca/77742176.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/bianca/77742177.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/bianca/77742178.webp",
           "title": "Доверие",
-          "goal": 225
+          "goal": 210
         },
         {
           "art": "webp/bianca/77742179.webp",
           "title": "Близость",
-          "goal": 350
+          "goal": 250
         },
         {
           "art": "webp/bianca/77742180.webp",
           "title": "Тепло",
-          "goal": 500
+          "goal": 285
         },
         {
           "art": "webp/bianca/77742181.webp",
           "title": "Сближение",
-          "goal": 750
+          "goal": 315
         }
       ]
     },
@@ -2381,7 +2381,7 @@
         {
           "art": "webp/madoka/126649670.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2399,7 +2399,7 @@
         {
           "art": "webp/yumi/49219593.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -2410,37 +2410,37 @@
         {
           "art": "webp/ruby/133048130.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/ruby/133048132.webp",
           "title": "Симпатия",
-          "goal": 175
+          "goal": 160
         },
         {
           "art": "webp/ruby/133048135.webp",
           "title": "Доверие",
-          "goal": 325
+          "goal": 210
         },
         {
           "art": "webp/ruby/133048143.webp",
           "title": "Близость",
-          "goal": 525
+          "goal": 250
         },
         {
           "art": "webp/ruby/133048131.webp",
           "title": "Тепло",
-          "goal": 725
+          "goal": 285
         },
         {
           "art": "webp/ruby/133048133.webp",
           "title": "Сближение",
-          "goal": 975
+          "goal": 315
         },
         {
           "art": "webp/ruby/133048140.webp",
           "title": "Страсть",
-          "goal": 1250
+          "goal": 340
         }
       ],
       "name": "Руби",
@@ -2455,7 +2455,7 @@
         {
           "art": "webp/natsumi/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2473,12 +2473,12 @@
         {
           "art": "webp/akane/02.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/akane/03.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ]
     },
@@ -2491,7 +2491,7 @@
         {
           "art": "webp/saya/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2504,7 +2504,7 @@
         {
           "art": "webp/mayu/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2517,37 +2517,37 @@
         {
           "art": "webp/erika/01.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/erika/02.webp",
           "title": "Симпатия",
-          "goal": 175
+          "goal": 160
         },
         {
           "art": "webp/erika/03.webp",
           "title": "Доверие",
-          "goal": 325
+          "goal": 210
         },
         {
           "art": "webp/erika/04.webp",
           "title": "Близость",
-          "goal": 525
+          "goal": 250
         },
         {
           "art": "webp/erika/05.webp",
           "title": "Тепло",
-          "goal": 725
+          "goal": 285
         },
         {
           "art": "webp/erika/06.webp",
           "title": "Сближение",
-          "goal": 975
+          "goal": 315
         },
         {
           "art": "webp/erika/07.webp",
           "title": "Страсть",
-          "goal": 1250
+          "goal": 340
         }
       ]
     },
@@ -2565,7 +2565,7 @@
         {
           "art": "webp/ayano/02.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -2578,37 +2578,37 @@
         {
           "art": "webp/rinako/01.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/rinako/02.webp",
           "title": "Симпатия",
-          "goal": 175
+          "goal": 160
         },
         {
           "art": "webp/rinako/03.webp",
           "title": "Доверие",
-          "goal": 325
+          "goal": 210
         },
         {
           "art": "webp/rinako/04.webp",
           "title": "Близость",
-          "goal": 525
+          "goal": 250
         },
         {
           "art": "webp/rinako/05.webp",
           "title": "Тепло",
-          "goal": 725
+          "goal": 285
         },
         {
           "art": "webp/rinako/06.webp",
           "title": "Сближение",
-          "goal": 975
+          "goal": 315
         },
         {
           "art": "webp/rinako/07.webp",
           "title": "Страсть",
-          "goal": 1250
+          "goal": 340
         }
       ]
     },
@@ -2621,7 +2621,7 @@
         {
           "art": "webp/yukina/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2634,7 +2634,7 @@
         {
           "art": "webp/marisol/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2647,7 +2647,7 @@
         {
           "art": "webp/kuroha/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2665,7 +2665,7 @@
         {
           "art": "webp/aimi/02.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -2678,7 +2678,7 @@
         {
           "art": "webp/miyuki/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2696,7 +2696,7 @@
         {
           "art": "webp/sakura_new/02.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -2714,7 +2714,7 @@
         {
           "art": "webp/valentina/02.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -2727,7 +2727,7 @@
         {
           "art": "webp/amara/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2740,7 +2740,7 @@
         {
           "art": "webp/shiori/01.webp",
           "title": "Знакомство",
-          "goal": 200
+          "goal": 100
         }
       ]
     },
@@ -2753,27 +2753,27 @@
         {
           "art": "webp/ellie/01.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/ellie/03.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/ellie/02.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/ellie/04.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/ellie/05.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ]
     },
@@ -2791,7 +2791,7 @@
         {
           "art": "webp/misaki/02.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         }
       ]
     },
@@ -2804,22 +2804,22 @@
         {
           "art": "webp/yuzuha/01.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/yuzuha/02.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/yuzuha/03.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/yuzuha/04.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ]
     },
@@ -2832,22 +2832,22 @@
         {
           "art": "webp/shiona/04.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/shiona/01.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/shiona/03.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/shiona/02.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ]
     },
@@ -2860,22 +2860,22 @@
         {
           "art": "webp/sumire/01.webp",
           "title": "Знакомство",
-          "goal": 75
+          "goal": 100
         },
         {
           "art": "webp/sumire/02.webp",
           "title": "Симпатия",
-          "goal": 150
+          "goal": 160
         },
         {
           "art": "webp/sumire/03.webp",
           "title": "Доверие",
-          "goal": 275
+          "goal": 210
         },
         {
           "art": "webp/sumire/04.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         }
       ]
     },
@@ -2888,27 +2888,27 @@
         {
           "art": "webp/ritsu/02.webp",
           "title": "Знакомство",
-          "goal": 50
+          "goal": 100
         },
         {
           "art": "webp/ritsu/04.webp",
           "title": "Симпатия",
-          "goal": 125
+          "goal": 160
         },
         {
           "art": "webp/ritsu/01.webp",
           "title": "Доверие",
-          "goal": 250
+          "goal": 210
         },
         {
           "art": "webp/ritsu/05.webp",
           "title": "Близость",
-          "goal": 400
+          "goal": 250
         },
         {
           "art": "webp/ritsu/03.webp",
           "title": "Тепло",
-          "goal": 625
+          "goal": 285
         }
       ]
     },
@@ -2926,12 +2926,12 @@
         {
           "art": "webp/emilia/02.webp",
           "title": "Симпатия",
-          "goal": 200
+          "goal": 160
         },
         {
           "art": "webp/emilia/03.webp",
           "title": "Доверие",
-          "goal": 300
+          "goal": 210
         }
       ]
     }

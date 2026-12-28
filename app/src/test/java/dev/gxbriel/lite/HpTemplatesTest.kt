@@ -5,25 +5,17 @@ import org.junit.Test
 
 class HpTemplatesTest {
     @Test
-    fun recommendedProfilesCoverOneToSixArtworks() {
-        val expected = listOf(
-            listOf(200),
-            listOf(100, 200),
-            listOf(100, 200, 300),
-            listOf(75, 150, 275, 400),
-            listOf(50, 125, 250, 400, 625),
-            listOf(50, 125, 225, 350, 500, 750)
-        )
-
-        expected.forEachIndexed { index, goals ->
-            assertEquals(goals, HpTemplates.resolve(HpTemplates.RECOMMENDED, List(index + 1) { null }))
+    fun recommendedProfilesCoverOneToSevenArtworks() {
+        val curve = listOf(100, 160, 210, 250, 285, 315, 340)
+        for (count in 1..7) {
+            assertEquals(curve.take(count), HpTemplates.resolve(HpTemplates.RECOMMENDED, List(count) { null }))
         }
     }
 
     @Test
     fun explicitGoalsOverrideOnlyTheirOwnTemplateStages() {
         assertEquals(
-            listOf(75, 999, 275, 400),
+            listOf(100, 999, 210, 250),
             HpTemplates.resolve(HpTemplates.RECOMMENDED, listOf(null, 999, null, null))
         )
     }
@@ -35,7 +27,7 @@ class HpTemplatesTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun templateRejectsMoreThanSixStages() {
-        HpTemplates.resolve(HpTemplates.RECOMMENDED, List(7) { null })
+    fun templateRejectsMoreThanSevenStages() {
+        HpTemplates.resolve(HpTemplates.RECOMMENDED, List(8) { null })
     }
 }
