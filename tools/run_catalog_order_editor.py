@@ -7,24 +7,18 @@ import mimetypes
 import os
 import re
 import tempfile
+import shutil
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+from hp_curve import HP_DEFAULTS
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 EDITOR_FILE = Path(__file__).with_name("catalog-order-editor.html")
 IDENTIFIER = re.compile(r"^[a-z0-9_-]+$")
-HP_DEFAULTS = {
-    1: [200],
-    2: [100, 200],
-    3: [100, 200, 300],
-    4: [75, 150, 275, 400],
-    5: [50, 125, 250, 400, 625],
-    6: [50, 125, 225, 350, 500, 750],
-}
 
 
 def character_asset_root(art: str, character_id: str) -> Path | None:
@@ -204,6 +198,8 @@ def make_handler(edition: str):
                         stage["goal"] = goal
                         if titles is not None:
                             stage["title"] = titles[stage_index].strip()
+                    if len(char["stages"]) > 7:
+                        char.pop("hpTemplate", None)
                     updated.append(char)
                 catalog.pop("_hpDefaults", None)
                 catalog["characters"] = updated
@@ -260,6 +256,11 @@ def make_handler(edition: str):
                             destination = unique_archive_path(archived_root, Path(relative), "removed")
                         os.replace(source, destination)
                         moved_files.append((source, destination))
+                    backup_dir = catalog_path.parent.parent / "catalog-backups"
+                    backup_dir.mkdir(exist_ok=True)
+                    with tempfile.NamedTemporaryFile(prefix="catalog-", suffix=".json", dir=backup_dir, delete=False) as backup:
+                        backup_path = Path(backup.name)
+                    shutil.copy2(catalog_path, backup_path)
                     os.replace(temp_path, catalog_path)
                     temp_path = None
                 except Exception:

@@ -36,8 +36,10 @@ data class Catalog(val title: String, val subtitle: String, val accent: Long,
                     })
             }
             require(list.isNotEmpty() && list.distinctBy { it.id }.size == list.size)
-            return Catalog(root.getString("title"), root.getString("subtitle"),
+            val catalog = Catalog(root.getString("title"), root.getString("subtitle"),
                 parseColor(root.getString("accent")), allowPlaceholders, list)
+            return if (root.optInt("hpProgressionVersion", 0) == 2)
+                HpProgressMigration.apply(context, catalog) else catalog
         }
         private fun parseColor(value: String): Long {
             require(value.matches(Regex("#[0-9a-fA-F]{6}")))

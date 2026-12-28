@@ -4,7 +4,8 @@ package dev.gxbriel.lite
 internal object HpTemplates {
     const val RECOMMENDED = "recommended"
 
-    private val recommendedCurve = listOf(100, 160, 210, 250, 285, 315, 340)
+    val curve = listOf(100, 160, 210, 250, 285, 315, 340)
+    private val recommendedByStageCount = (1..curve.size).associateWith { curve.take(it) }
 
     /**
      * Resolve a character's stage goals. With no template every stage must provide a goal,
@@ -14,10 +15,8 @@ internal object HpTemplates {
         require(explicitGoals.isNotEmpty()) { "At least one stage is required" }
         val defaults = if (template == null) null else {
             require(template == RECOMMENDED) { "Unknown HP template: $template" }
-            require(explicitGoals.size <= recommendedCurve.size) {
-                "The recommended HP template supports 1–7 stages"
-            }
-            recommendedCurve.take(explicitGoals.size)
+            recommendedByStageCount[explicitGoals.size]
+                ?: throw IllegalArgumentException("The recommended HP template supports 1–7 stages")
         }
 
         return explicitGoals.mapIndexed { index, explicitGoal ->
