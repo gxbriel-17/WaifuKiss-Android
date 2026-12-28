@@ -131,27 +131,18 @@ class Gameplay2DomainTest {
         val firstPick = GameStore.selectNextHeroCandidates(
             characters = chars,
             progress = progress,
-            afterId = "c5",
-            priorIds = emptyList(),
-            random = kotlin.random.Random(42)
+            afterId = "c5"
         )
-        assertEquals(3, firstPick.size)
+        assertEquals(listOf("c1", "c2", "c3"), firstPick.map { it.id })
         assertTrue(firstPick.none { it.id == "done" || it.id == "c5" })
-        assertEquals(3, firstPick.map { it.stages.size }.distinct().size)
 
-        // With c1..c4 unfinished and 3 prior candidates, fresh alternatives are preferred
-        val priorIds = firstPick.map { it.id }
+        // Reopening preserves catalog order.
         val secondPick = GameStore.selectNextHeroCandidates(
             characters = chars,
             progress = progress,
-            afterId = null,
-            priorIds = priorIds,
-            random = kotlin.random.Random(7)
+            afterId = null
         )
-        assertEquals(3, secondPick.size)
+        assertEquals(listOf("c1", "c2", "c3"), secondPick.map { it.id })
         assertTrue(secondPick.none { it.id == "done" })
-        // Remaining 2 fresh (c5 + whichever of c1..c4 wasn't in firstPick) must both be included
-        val freshExpected = listOf("c1", "c2", "c3", "c4", "c5").filter { it !in priorIds }
-        assertTrue(secondPick.map { it.id }.containsAll(freshExpected))
     }
 }

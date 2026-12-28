@@ -639,28 +639,14 @@ class GameStore(context: Context, private val catalog: Catalog) {
         confirmedNextHeroId = confirmed?.takeIf { id -> catalog.characters.any { it.id == id } }
     }
 
-    /** Returns 1-3 unfinished heroine candidates, fixed across restart/cancel until confirmed. */
+    /** Recompute from the current catalog; old random candidate lists are not authoritative. */
     fun getOrCreateNextHeroCandidates(afterId: String? = null): List<Character> {
-        val validExisting = nextHeroCandidates.distinct().mapNotNull { id ->
-            catalog.characters.firstOrNull { c ->
-                c.id == id && c.id != afterId && progress.getValue(c.id).completed < c.stages.size
-            }
-        }.take(3)
-        if (validExisting.isNotEmpty()) {
-            if (validExisting.size != nextHeroCandidates.size) {
-                nextHeroCandidates = validExisting.map { it.id }
-                persistSecureState()
-            }
-            return validExisting
+        val picked = selectNextHeroCandidates(catalog.characters, progress, afterId)
+        val ids = picked.map { it.id }
+        if (nextHeroCandidates != ids) {
+            nextHeroCandidates = ids
+            persistSecureState()
         }
-        val picked = selectNextHeroCandidates(
-            characters = catalog.characters,
-            progress = progress,
-            afterId = afterId,
-            priorIds = previousNextHeroCandidates
-        )
-        nextHeroCandidates = picked.map { it.id }
-        persistSecureState()
         return picked
     }
 
@@ -779,52 +765,17 @@ class GameStore(context: Context, private val catalog: Catalog) {
         fun selectNextHeroCandidates(
             characters: List<Character>,
             progress: Map<String, Progress>,
-            afterId: String? = null,
-            priorIds: List<String> = emptyList(),
-            random: kotlin.random.Random = kotlin.random.Random.Default
+            afterId: String? = null
         ): List<Character> {
-            val unfinished = characters.filter { c ->
-                c.id != afterId &&
-                    (progress[c.id] ?: Progress()).normalized(c.stages).completed < c.stages.size
-            }
-            if (unfinished.size <= 3) return unfinished.shuffled(random)
-
-            val priorSet = priorIds.toSet()
-            val freshPool = unfinished.filter { it.id !in priorSet }
-            val fallbackPool = unfinished.filter { it.id in priorSet }
-
-            val selected = mutableListOf<Character>()
-            pickDiverseFromPool(freshPool, 3, selected, random)
-            if (selected.size < 3) {
-                pickDiverseFromPool(fallbackPool, 3 - selected.size, selected, random)
-            }
-            return selected
-        }
-
-        private fun pickDiverseFromPool(
-            pool: List<Character>,
-            limit: Int,
-            out: MutableList<Character>,
-            random: kotlin.random.Random
-        ) {
-            if (pool.isEmpty() || limit <= 0) return
-            val buckets = pool.groupBy { it.stages.size }
-                .values
-                .map { it.shuffled(random).toMutableList() }
-                .shuffled(random)
-            var added = 0
-            while (added < limit) {
-                var progressed = false
-                for (bucket in buckets) {
-                    if (added >= limit) break
-                    if (bucket.isNotEmpty()) {
-                        out.add(bucket.removeAt(0))
-                        added++
-                        progressed = true
-                    }
+            return characters
+                .asSequence()
+                .filter { c ->
+                    c.id != afterId &&
+                        (progress[c.id] ?: Progress()).normalized(c.stages).completed < c.stages.size
                 }
-                if (!progressed) break
-            }
+                .take(3)
+                .toList()
         }
+
     }
 }

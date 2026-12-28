@@ -227,7 +227,7 @@ class Monetization2Test {
         fun heroine(id: String, stages: Int) = Character(id, id, "", 0xFFFFFFFF, List(stages) { Stage("s$it", 10) })
         for (count in 1..3) {
             val candidates = (0 until count).map { heroine("h$it", it + 1) }
-            val picked = GameStore.selectNextHeroCandidates(candidates, emptyMap(), random = kotlin.random.Random(3))
+            val picked = GameStore.selectNextHeroCandidates(candidates, emptyMap())
             assertEquals(count, picked.size)
             assertEquals(count, picked.map { it.id }.distinct().size)
         }
