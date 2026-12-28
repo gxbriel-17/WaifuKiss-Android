@@ -348,7 +348,6 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                     showCollectionCelebration = true
                 } else {
                     nextHeroCandidates = candidates
-                    store.trackCandidateEvent("candidate_selection_opened", character.id, candidates.map { it.id })
                 }
             }
         }
@@ -853,16 +852,13 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                 candidates = candidates,
                 accent = accent,
                 onDismissRequest = {
-                    store.trackCandidateEvent("candidate_selection_cancelled", character.id, candidates.map { it.id })
                     nextHeroCandidates = null
                 },
                 onConfirm = { chosen ->
-                    store.trackCandidateEvent("candidate_selected", character.id, candidates.map { it.id }, chosen.id)
                     nextHeroCandidates = null
                     pendingHeroConfirmation = chosen
                 },
                 onCancel = {
-                    store.trackCandidateEvent("candidate_selection_cancelled", character.id, candidates.map { it.id })
                     nextHeroCandidates = null
                 },
                 hapticsEnabled = store.haptics,
@@ -877,7 +873,6 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
             }
             GameDialog(
                 onDismissRequest = {
-                    store.trackCandidateEvent("candidate_confirmation_cancelled", character.id, store.nextHeroCandidates, chosen.id)
                     store.clearConfirmedNextHeroChoice()
                     pendingHeroConfirmation = null
                     nextHeroCandidates = store.getOrCreateNextHeroCandidates(afterId = character.id)
@@ -899,7 +894,6 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                     }
                 },
                 onCancel = {
-                    store.trackCandidateEvent("candidate_confirmation_cancelled", character.id, store.nextHeroCandidates, chosen.id)
                     store.clearConfirmedNextHeroChoice()
                     pendingHeroConfirmation = null
                     nextHeroCandidates = store.getOrCreateNextHeroCandidates(afterId = character.id)

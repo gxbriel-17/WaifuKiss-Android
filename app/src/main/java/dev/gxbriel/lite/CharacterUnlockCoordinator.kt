@@ -54,7 +54,6 @@ class CharacterUnlockCoordinator(
     private val adProvider: AdProvider,
     initialPending: PendingTransition? = null,
     private val onPersistPending: (PendingTransition?) -> Boolean = { true },
-    private val eventTracker: TransitionEventTracker = TransitionEventTracker(),
     private val onUnlockExecuted: (PendingTransition) -> Unit
 ) {
     var pendingTransition by mutableStateOf(initialPending)
@@ -99,10 +98,7 @@ class CharacterUnlockCoordinator(
         )
         if (existing == null && !persist(transition)) return TransitionState.READY_TO_UNLOCK
 
-        eventTracker.track(transition.transitionId, "character_unlock_requested", targetCharacterId)
-
         if (targetCharacterId in config.freeCharacterIds) {
-            eventTracker.track(transition.transitionId, "interstitial_skipped_free_characters", targetCharacterId, "free_character")
             completeTransition(transition)
             return TransitionState.UNLOCKED
         }
@@ -111,7 +107,6 @@ class CharacterUnlockCoordinator(
             return TransitionState.UNLOCKED
         }
         if (!recoveringInterruptedAd && frequencyController.remainingCooldownMillis() > 0L) {
-            eventTracker.track(transition.transitionId, "interstitial_skipped_cooldown", targetCharacterId, "cooldown")
             completeTransition(transition)
             return TransitionState.UNLOCKED
         }
@@ -120,7 +115,6 @@ class CharacterUnlockCoordinator(
                 state = if (recoveringInterruptedAd) TransitionState.AD_REQUIRED else TransitionState.WAITING_FOR_NETWORK
             )
             persist(waiting)
-            eventTracker.track(transition.transitionId, "interstitial_skipped_offline", targetCharacterId, "offline")
             return waiting.state
         }
         return showRequiredInterstitial(transition)
@@ -130,20 +124,20 @@ class CharacterUnlockCoordinator(
         if (!adProvider.isInterstitialReady()) {
             val required = transition.copy(state = TransitionState.AD_REQUIRED)
             persist(required)
-            eventTracker.track(transition.transitionId, "interstitial_skipped_no_fill", transition.targetCharacterId, "no_fill")
             adProvider.preloadInterstitial()
             return required.state
         }
 
         val showing = transition.copy(state = TransitionState.AD_SHOWING)
         if (!persist(showing)) return TransitionState.AD_REQUIRED
-        eventTracker.track(transition.transitionId, "interstitial_requested", transition.targetCharacterId)
+        var shownRecorded = false
         adProvider.showInterstitial(
             characterIndex = config.characterIndexById[transition.targetCharacterId] ?: -1,
             onShown = {
                 synchronized(this) {
                     if (pendingTransition?.transitionId != transition.transitionId || pendingTransition?.state != TransitionState.AD_SHOWING) return@synchronized
-                    if (eventTracker.track(transition.transitionId, "interstitial_shown", transition.targetCharacterId)) {
+                    if (!shownRecorded) {
+                        shownRecorded = true
                         frequencyController.recordFullscreenAdShown()
                     }
                 }
@@ -151,14 +145,12 @@ class CharacterUnlockCoordinator(
             onDismissed = {
                 synchronized(this) {
                     if (pendingTransition?.transitionId != transition.transitionId || pendingTransition?.state != TransitionState.AD_SHOWING) return@synchronized
-                    eventTracker.track(transition.transitionId, "interstitial_dismissed", transition.targetCharacterId)
                     completeTransition(transition.copy(state = TransitionState.AD_SHOWN_OR_SKIPPED))
                 }
             },
-            onFailedToShow = { reason ->
+            onFailedToShow = { _ ->
                 synchronized(this) {
                     if (pendingTransition?.transitionId != transition.transitionId || pendingTransition?.state != TransitionState.AD_SHOWING) return@synchronized
-                    eventTracker.track(transition.transitionId, "interstitial_show_failed", transition.targetCharacterId, reason)
                     persist(transition.copy(state = TransitionState.AD_REQUIRED))
                     adProvider.preloadInterstitial()
                 }
@@ -174,7 +166,6 @@ class CharacterUnlockCoordinator(
         if (onPersistPending(completed)) {
             pendingTransition = null
             onUnlockExecuted(completed)
-            eventTracker.track(completed.transitionId, "character_unlock_completed", completed.targetCharacterId)
         } else {
             val retry = transition.copy(state = TransitionState.AD_REQUIRED)
             if (!persist(retry)) pendingTransition = retry

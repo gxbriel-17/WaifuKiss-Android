@@ -77,7 +77,6 @@ class GameStore(context: Context, private val catalog: Catalog) {
     private var pendingTransitionNeedsMigration = false
     private var pendingUnlockTransition: PendingTransition? = loadPendingTransition(initialSecureData)
     private val handledTransitionKeys = loadHandledTransitionKeys(initialSecureData).toMutableSet()
-    private val transitionEventKeys = loadTransitionEventKeys(initialSecureData).toMutableSet()
     var activeCharacterId by mutableStateOf(
         initialSecureData?.optString("active_character_id")?.takeIf { id -> catalog.characters.any { it.id == id } }
     )
@@ -141,11 +140,6 @@ class GameStore(context: Context, private val catalog: Catalog) {
         }
     ).also {
         boostState = it.state
-    }
-
-    private val transitionEventTracker = TransitionEventTracker(transitionEventKeys) { key ->
-        transitionEventKeys.add(key)
-        persistSecureState()
     }
 
     val adManager = YandexAdManager(
@@ -304,7 +298,6 @@ class GameStore(context: Context, private val catalog: Catalog) {
             put("confirmed_next_hero_id", confirmedOverride ?: JSONObject.NULL)
             put("active_character_id", activeOverride ?: JSONObject.NULL)
             put("handled_transition_ids", JSONArray(handledOverride.toList()))
-            put("transition_event_keys", JSONArray(transitionEventTracker.snapshot()))
             put("ticket_used_through", JSONObject(ticketUsedThrough))
             put("new_game_grace_until_epoch_ms", frequencyController.newGameGraceUntilEpochMs)
             pendingOverride?.takeIf { it.state != TransitionState.UNLOCKED }?.let { pending ->
@@ -438,7 +431,6 @@ class GameStore(context: Context, private val catalog: Catalog) {
             frequencyController = frequencyController,
             adProvider = adManager,
             initialPending = pendingUnlockTransition,
-            eventTracker = transitionEventTracker,
             onPersistPending = { pending ->
                 if (pending?.state == TransitionState.UNLOCKED) {
                     commitUnlockTransition(pending)
@@ -684,7 +676,6 @@ class GameStore(context: Context, private val catalog: Catalog) {
             unlockStatusMessage = "Не удалось сохранить выбор. Попробуй подтвердить его ещё раз."
             return false
         }
-        trackCandidateEvent("candidate_confirmed", activeCharacterId ?: "legacy", nextHeroCandidates, characterId)
         return true
     }
 
@@ -694,14 +685,8 @@ class GameStore(context: Context, private val catalog: Catalog) {
         persistSecureState()
     }
 
-    fun trackCandidateEvent(event: String, fromCharacterId: String, candidateIds: List<String>, selectedId: String? = null) {
-        val selectionId = "candidate-selection:$fromCharacterId:${candidateIds.distinct().joinToString("_")}"
-        transitionEventTracker.track(selectionId, event, selectedId ?: fromCharacterId)
-    }
-
     private fun recordHeroineCompleted(characterId: String) {
         if (!completedHeroineIds.add(characterId)) return
-        transitionEventTracker.track("story:$characterId", "story_completed", characterId)
         completedHeroineCount = completedHeroineIds.size
         val earnedMilestones = completedHeroineIds.size / HEROINES_PER_TICKET
         if (earnedMilestones > awardedTicketMilestones) {
