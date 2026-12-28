@@ -738,6 +738,14 @@ class GameStore(context: Context, private val catalog: Catalog) {
         persistSecureState()
     }
 
+    fun isReviewCandidate(characterId: String, activity: androidx.activity.ComponentActivity?): Boolean {
+        if (activity == null || reviewInFlight || reviewCompletionToken != characterId || confirmedNextHeroId != null) return false
+        val stages = catalog.characters.sumOf { progress.getValue(it.id).completed.coerceIn(0, it.stages.size) }
+        return ReviewCoordinator(RuStoreReviewProvider(activity, { networkMonitor.isOnline }, { true }))
+            .isEligible(reviewSnapshot(), completedHeroineCount, stages, true) &&
+            completedHeroineCount < catalog.characters.size
+    }
+
     fun requestReviewAfterStory(characterId: String, activity: androidx.activity.ComponentActivity?,
         safe: Boolean, stillSafe: () -> Boolean, onFinished: () -> Unit): Boolean {
         if (!safe || activity == null || reviewInFlight || reviewCompletionToken != characterId) return false

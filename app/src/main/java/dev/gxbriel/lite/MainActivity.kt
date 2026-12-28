@@ -1,4 +1,4 @@
-﻿package dev.gxbriel.lite
+package dev.gxbriel.lite
 
 import android.os.Bundle
 import android.os.Build
@@ -311,6 +311,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
         var page by rememberSaveable { mutableStateOf("home") }
         var selected by rememberSaveable { mutableStateOf(store.resolveLaunchCharacterId()) }
         var preview by rememberSaveable { mutableIntStateOf(0) }
+        var pendingReviewId by remember { mutableStateOf<String?>(null) }
         val character = catalog.characters.firstOrNull { it.id == selected } ?: catalog.characters.first()
         val unlockCoordinator = remember(store) {
             store.createUnlockCoordinator { targetId ->
@@ -370,21 +371,32 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
         }
         val activity = androidx.activity.compose.LocalActivity.current as? androidx.activity.ComponentActivity
         val onNextCharacter: () -> Unit = {
-            if (!store.reviewInFlight) {
-                val route = page
-                val id = character.id
-                val safe = store.isAppForeground && !store.isFullscreenAdShowing && !isAnyModalOpen &&
-                    unlockCoordinator.pendingTransition == null && store.confirmedNextHeroId == null
-                val requested = store.requestReviewAfterStory(id, activity, safe, stillSafe = {
-                    page == route && selected == id && store.isAppForeground && !store.isFullscreenAdShowing &&
-                        !settings && pendingBoost == null && !showTicketDialog && nextHeroCandidates == null &&
-                        pendingHeroConfirmation == null && !showCollectionCelebration && store.unlockStatusMessage == null &&
-                        store.confirmedNextHeroId == null && unlockCoordinator.pendingTransition == null
-                }) {
-                    if (page == route && character.id == id) continueToSelection()
-                }
-                if (!requested) continueToSelection()
+            if (!store.reviewInFlight && pendingReviewId == null) {
+                if (page == "game" && !isAnyModalOpen && unlockCoordinator.pendingTransition == null &&
+                    store.isReviewCandidate(character.id, activity)) {
+                    pendingReviewId = character.id
+                    page = "home"
+                } else continueToSelection()
             }
+        }
+        LaunchedEffect(pendingReviewId) {
+            val id = pendingReviewId ?: return@LaunchedEffect
+            withFrameNanos { }
+            pendingReviewId = null
+            if (page != "home" || selected != id) return@LaunchedEffect
+            val safe = store.isAppForeground && !store.isFullscreenAdShowing &&
+                !settings && pendingBoost == null && !showTicketDialog && nextHeroCandidates == null &&
+                pendingHeroConfirmation == null && !showCollectionCelebration && store.unlockStatusMessage == null &&
+                unlockCoordinator.pendingTransition == null && store.confirmedNextHeroId == null
+            val requested = store.requestReviewAfterStory(id, activity, safe, stillSafe = {
+                page == "home" && selected == id && store.isAppForeground && !store.isFullscreenAdShowing &&
+                    !settings && pendingBoost == null && !showTicketDialog && nextHeroCandidates == null &&
+                    pendingHeroConfirmation == null && !showCollectionCelebration && store.unlockStatusMessage == null &&
+                    store.confirmedNextHeroId == null && unlockCoordinator.pendingTransition == null
+            }) {
+                if (page == "home" && selected == id) continueToSelection()
+            }
+            if (!requested && page == "home" && selected == id) continueToSelection()
         }
         val goBack = {
             page = when (page) {
@@ -1134,9 +1146,8 @@ private fun Home(catalog: Catalog, store: GameStore, accent: Color,
                  onPlay: () -> Unit, onGallery: () -> Unit) {
     val total = catalog.characters.sumOf { it.stages.size }
     val done = store.progress.values.sumOf { it.completed }
-    val character = catalog.characters.firstOrNull {
-        store.progress.getValue(it.id).completed < it.stages.size
-    } ?: catalog.characters.first()
+    val activeId = store.resolveLaunchCharacterId()
+    val character = catalog.characters.firstOrNull { it.id == activeId } ?: catalog.characters.first()
     val stage = store.progress.getValue(character.id).completed.coerceAtMost(character.stages.lastIndex)
     fun quantity(value: Int, one: String, few: String, many: String): String = when {
         value % 100 in 11..14 -> many
