@@ -64,7 +64,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     var interstitialAdState by mutableStateOf(AdSlotState.AVAILABLE)
         private set
 
-    var isGameplayPaused by mutableStateOf(false)
+    var isGameplayPaused by mutableStateOf(true)
         private set
 
     var boostState by mutableStateOf(BoostStateSnapshot())

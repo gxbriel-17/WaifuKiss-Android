@@ -377,7 +377,9 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                     unlockCoordinator.pendingTransition == null && store.confirmedNextHeroId == null
                 val requested = store.requestReviewAfterStory(id, activity, safe, stillSafe = {
                     page == route && selected == id && store.isAppForeground && !store.isFullscreenAdShowing &&
-                        !isAnyModalOpen && unlockCoordinator.pendingTransition == null
+                        !settings && pendingBoost == null && !showTicketDialog && nextHeroCandidates == null &&
+                        pendingHeroConfirmation == null && !showCollectionCelebration && store.unlockStatusMessage == null &&
+                        store.confirmedNextHeroId == null && unlockCoordinator.pendingTransition == null
                 }) {
                     if (page == route && character.id == id) continueToSelection()
                 }
