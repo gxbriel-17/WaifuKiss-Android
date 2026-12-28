@@ -10,6 +10,7 @@ data class ReviewState(
 
 interface ReviewProvider {
     fun launchReview(
+        beforeRequest: () -> Boolean,
         onLaunched: () -> Unit,
         onFinished: () -> Unit,
         onUnavailable: (String) -> Unit,
@@ -64,37 +65,59 @@ class ReviewCoordinator(
     ): Boolean {
         if (!isEligible(state, completedHeroines, unlockedStages, isSafeWindow)) return false
         val attempt = state.attempts + 1
-        val now = nowMs()
-        MonetizationAnalytics.reviewEligible("story_completed", attempt, completedHeroines)
-        MonetizationAnalytics.reviewRequest("story_completed", attempt, completedHeroines)
-        val updated = state.copy(
-            attempts = attempt,
-            lastAttemptTimestampMs = now,
-            lastAttemptCompletedHeroines = completedHeroines
-        )
-        if (!onStateUpdated(updated)) return false
         var finished = false
+        var committed = false
+        var requesting = false
+        var committedState: ReviewState? = null
         fun finish() {
-            if (!finished) { finished = true; onFlowFinished() }
-        }
-        provider.launchReview(
-            onLaunched = { if (!finished) MonetizationAnalytics.reviewLaunch("story_completed", attempt, completedHeroines) },
-            onFinished = {
-                if (!finished) MonetizationAnalytics.reviewFlowFinished("completed", attempt, completedHeroines)
-                finish()
-            },
-            onUnavailable = { reason ->
-                if (!finished) {
-                    if (reason == "already_rated") onStateUpdated(updated.copy(alreadyRated = true))
-                    MonetizationAnalytics.reviewUnavailable(reason, attempt, completedHeroines)
-                }
-                finish()
-            },
-            onError = { reason ->
-                if (!finished) MonetizationAnalytics.reviewError(reason, attempt, completedHeroines)
-                finish()
+            if (!finished) {
+                finished = true
+                onFlowFinished()
             }
-        )
+        }
+        try {
+            provider.launchReview(
+                beforeRequest = {
+                    if (finished || requesting) false else {
+                        requesting = true
+                        val updated = state.copy(
+                            attempts = attempt,
+                            lastAttemptTimestampMs = nowMs(),
+                            lastAttemptCompletedHeroines = completedHeroines
+                        )
+                        committed = onStateUpdated(updated)
+                        if (committed) committedState = updated
+                        if (committed) {
+                            MonetizationAnalytics.reviewEligible("story_completed", attempt, completedHeroines)
+                            MonetizationAnalytics.reviewRequest("story_completed", attempt, completedHeroines)
+                        }
+                        committed
+                    }
+                },
+                onLaunched = {
+                    if (!finished && committed) MonetizationAnalytics.reviewLaunch("story_completed", attempt, completedHeroines)
+                },
+                onFinished = {
+                    if (!finished && committed) MonetizationAnalytics.reviewFlowFinished("completed", attempt, completedHeroines)
+                    finish()
+                },
+                onUnavailable = { reason ->
+                    if (!finished) {
+                        if (reason == "already_rated" && committed) {
+                            committedState?.let { onStateUpdated(it.copy(alreadyRated = true)) }
+                        }
+                        MonetizationAnalytics.reviewUnavailable(reason, if (committed) attempt else state.attempts, completedHeroines)
+                    }
+                    finish()
+                },
+                onError = { reason ->
+                    if (!finished) MonetizationAnalytics.reviewError(reason, if (committed) attempt else state.attempts, completedHeroines)
+                    finish()
+                }
+            )
+        } catch (_: Exception) {
+            finish()
+        }
         return true
     }
 }

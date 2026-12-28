@@ -9,11 +9,13 @@ class ReviewCoordinatorTest {
     private class FakeReviewProvider : ReviewProvider {
         var launches = 0
         override fun launchReview(
+            beforeRequest: () -> Boolean,
             onLaunched: () -> Unit,
             onFinished: () -> Unit,
             onUnavailable: (String) -> Unit,
             onError: (String) -> Unit
         ) {
+            if (!beforeRequest()) { onUnavailable("save_failed"); return }
             launches++
             onLaunched()
             onFinished()
@@ -80,7 +82,7 @@ class ReviewCoordinatorTest {
         val provider = FakeReviewProvider()
         val coordinator = ReviewCoordinator(provider) { 10_000_000L }
         val state = ReviewState(activeForegroundMs = ReviewCoordinator.FIRST_MIN_ACTIVE_MS)
-        assertFalse(coordinator.maybeRequestReview(state, 5, 15, true) { false })
+        assertTrue(coordinator.maybeRequestReview(state, 5, 15, true) { false })
         assertEquals(0, provider.launches)
     }
 }

@@ -16,7 +16,7 @@ internal class RuStoreReviewProvider(activity: ComponentActivity, private val on
     private val owner = WeakReference(activity)
     private val handler = Handler(Looper.getMainLooper())
 
-    override fun launchReview(onLaunched: () -> Unit, onFinished: () -> Unit,
+    override fun launchReview(beforeRequest: () -> Boolean, onLaunched: () -> Unit, onFinished: () -> Unit,
         onUnavailable: (String) -> Unit, onError: (String) -> Unit) {
         val activity = owner.get()
         if (activity == null || !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || !online() || !safe()) {
@@ -46,6 +46,11 @@ internal class RuStoreReviewProvider(activity: ComponentActivity, private val on
         handler.postDelayed(timeout, 30_000L)
         try {
             val manager = RuStoreReviewManagerFactory.create(activity.applicationContext)
+            // Persist immediately before the SDK request. Fail closed if the write fails.
+            if (!beforeRequest()) {
+                finish { onUnavailable("save_failed") }
+                return
+            }
             manager.requestReviewFlow().addOnSuccessListener { info ->
                 val current = owner.get()
                 if (done) return@addOnSuccessListener

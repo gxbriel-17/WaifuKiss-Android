@@ -745,18 +745,21 @@ class GameStore(context: Context, private val catalog: Catalog) {
         if (catalog.characters.all { progress.getValue(it.id).completed >= it.stages.size }) return false
         val coordinator = ReviewCoordinator(RuStoreReviewProvider(activity, { networkMonitor.isOnline }, stillSafe))
         val unlockedStages = catalog.characters.sumOf { progress.getValue(it.id).completed.coerceIn(0, it.stages.size) }
-        return coordinator.maybeRequestReview(reviewSnapshot(), completedHeroineCount, unlockedStages, true,
+        reviewInFlight = true
+        val requested = coordinator.maybeRequestReview(reviewSnapshot(), completedHeroineCount, unlockedStages, true,
             onStateUpdated = { updated ->
                 val previous = reviewSnapshot()
-                reviewState = updated
+                reviewState = updated.copy(activeForegroundMs = maxOf(previous.activeForegroundMs, updated.activeForegroundMs))
                 if (reviewActiveSince != null) reviewActiveSince = android.os.SystemClock.elapsedRealtime()
                 val saved = persistSecureState()
-                if (saved) reviewInFlight = true else reviewState = previous
+                if (!saved) reviewState = previous
                 saved
             }, onFlowFinished = {
                 reviewInFlight = false
                 onFinished()
             })
+        if (!requested) reviewInFlight = false
+        return requested
     }
 
     fun onAppPaused() {
