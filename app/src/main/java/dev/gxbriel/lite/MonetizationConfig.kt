@@ -111,6 +111,27 @@ object MonetizationAnalytics {
     fun interstitialShowFailed(characterId: String, transitionId: String, reason: String) = track("interstitial_show_failed", transitionParams(characterId, transitionId) + ("ad_format" to "interstitial") + ("reason" to reason))
     fun characterUnlockBlockedOffline(characterIndex: Int) = track("character_unlock_blocked_offline", mapOf("character_index" to characterIndex, "reason" to "offline"))
     fun saveIntegrityFailed(reason: String) = track("save_integrity_failed", mapOf("reason" to reason))
+
+    private fun reviewParams(reason: String, attempt: Int, milestone: Int): Map<String, Any> =
+        mapOf("reason" to reason, "attempt" to attempt, "milestone" to milestone)
+
+    fun reviewEligible(reason: String, attempt: Int, milestone: Int) =
+        track("review_eligible", reviewParams(reason, attempt, milestone))
+
+    fun reviewRequest(reason: String, attempt: Int, milestone: Int) =
+        track("review_request", reviewParams(reason, attempt, milestone))
+
+    fun reviewLaunch(reason: String, attempt: Int, milestone: Int) =
+        track("review_launch", reviewParams(reason, attempt, milestone))
+
+    fun reviewFlowFinished(reason: String, attempt: Int, milestone: Int) =
+        track("review_flow_finished", reviewParams(reason, attempt, milestone))
+
+    fun reviewUnavailable(reason: String, attempt: Int, milestone: Int) =
+        track("review_unavailable", reviewParams(reason, attempt, milestone))
+
+    fun reviewError(reason: String, attempt: Int, milestone: Int) =
+        track("review_error", reviewParams(reason, attempt, milestone))
 }
 
 object SdkBridge {
