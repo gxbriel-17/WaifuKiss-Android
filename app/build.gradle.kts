@@ -78,7 +78,7 @@ android {
         applicationId = gameId
         minSdk = 26
         targetSdk = 35
-        versionCode = providers.gradleProperty("gameVersionCode").orElse("3").get().toInt()
+        versionCode = providers.gradleProperty("gameVersionCode").orElse("4").get().toInt()
         versionName = providers.gradleProperty("gameVersionName").orElse("1.1").get()
         resValue("string", "app_name", providers.gradleProperty("gameName").orElse("Waifu Kiss").get())
         val localConfig = Properties().apply {

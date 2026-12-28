@@ -64,7 +64,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
     var interstitialAdState by mutableStateOf(AdSlotState.AVAILABLE)
         private set
 
-    var isGameplayPaused by mutableStateOf(false)
+    var isGameplayPaused by mutableStateOf(true)
         private set
 
     var boostState by mutableStateOf(BoostStateSnapshot())
@@ -736,6 +736,14 @@ class GameStore(context: Context, private val catalog: Catalog) {
             MonetizationAnalytics.track("ticket_milestone", mapOf("milestone" to earnedMilestones))
         }
         persistSecureState()
+    }
+
+    fun isReviewCandidate(characterId: String, activity: androidx.activity.ComponentActivity?): Boolean {
+        if (activity == null || reviewInFlight || reviewCompletionToken != characterId || confirmedNextHeroId != null) return false
+        val stages = catalog.characters.sumOf { progress.getValue(it.id).completed.coerceIn(0, it.stages.size) }
+        return ReviewCoordinator(RuStoreReviewProvider(activity, { networkMonitor.isOnline }, { true }))
+            .isEligible(reviewSnapshot(), completedHeroineCount, stages, true) &&
+            completedHeroineCount < catalog.characters.size
     }
 
     fun requestReviewAfterStory(characterId: String, activity: androidx.activity.ComponentActivity?,

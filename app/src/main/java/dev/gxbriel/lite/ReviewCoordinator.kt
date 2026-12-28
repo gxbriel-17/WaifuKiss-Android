@@ -1,5 +1,7 @@
 package dev.gxbriel.lite
 
+import java.util.concurrent.atomic.AtomicBoolean
+
 data class ReviewState(
     val attempts: Int = 0,
     val lastAttemptTimestampMs: Long = 0L,
@@ -9,11 +11,15 @@ data class ReviewState(
 )
 
 interface ReviewProvider {
+    fun canLaunchReview(): String?
     fun launchReview(
+        beforeRequest: () -> Boolean,
+        onRequest: () -> Unit,
         onLaunched: () -> Unit,
         onFinished: () -> Unit,
         onUnavailable: (String) -> Unit,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
+        onAlreadyRated: () -> Unit
     )
 }
 
@@ -32,24 +38,16 @@ class ReviewCoordinator(
         const val MIN_SDK_INTERVAL_MS = 24L * 60L * 60L * 1000L
     }
 
-    fun isEligible(
-        state: ReviewState,
-        completedHeroines: Int,
-        unlockedStages: Int,
-        isSafeWindow: Boolean
-    ): Boolean {
+    fun isEligible(state: ReviewState, completedHeroines: Int, unlockedStages: Int, isSafeWindow: Boolean): Boolean {
         if (!isSafeWindow || state.alreadyRated || state.attempts >= MAX_ATTEMPTS) return false
         val now = nowMs()
-        if (state.lastAttemptTimestampMs > 0L && now - state.lastAttemptTimestampMs < MIN_SDK_INTERVAL_MS) {
-            return false
-        }
+        if (state.lastAttemptTimestampMs > 0L && now - state.lastAttemptTimestampMs < MIN_SDK_INTERVAL_MS) return false
         return when (state.attempts) {
-            0 -> completedHeroines >= FIRST_MIN_HEROINES &&
-                unlockedStages >= FIRST_MIN_STAGES &&
+            0 -> completedHeroines >= FIRST_MIN_HEROINES && unlockedStages >= FIRST_MIN_STAGES &&
                 state.activeForegroundMs >= FIRST_MIN_ACTIVE_MS
-            1 -> (now - state.lastAttemptTimestampMs) >= SECOND_COOLDOWN_MS &&
-                (completedHeroines - state.lastAttemptCompletedHeroines) >= SECOND_ADDITIONAL_HEROINES
-            2 -> (now - state.lastAttemptTimestampMs) >= THIRD_COOLDOWN_MS
+            1 -> now - state.lastAttemptTimestampMs >= SECOND_COOLDOWN_MS &&
+                completedHeroines - state.lastAttemptCompletedHeroines >= SECOND_ADDITIONAL_HEROINES
+            2 -> now - state.lastAttemptTimestampMs >= THIRD_COOLDOWN_MS
             else -> false
         }
     }
@@ -59,42 +57,42 @@ class ReviewCoordinator(
         completedHeroines: Int,
         unlockedStages: Int,
         isSafeWindow: Boolean,
-        onFlowFinished: () -> Unit = {},
-        onStateUpdated: (ReviewState) -> Boolean
+        onStateUpdated: (ReviewState) -> Boolean,
+        onFlowFinished: () -> Unit = {}
     ): Boolean {
         if (!isEligible(state, completedHeroines, unlockedStages, isSafeWindow)) return false
         val attempt = state.attempts + 1
-        val now = nowMs()
         MonetizationAnalytics.reviewEligible("story_completed", attempt, completedHeroines)
-        MonetizationAnalytics.reviewRequest("story_completed", attempt, completedHeroines)
-        val updated = state.copy(
-            attempts = attempt,
-            lastAttemptTimestampMs = now,
-            lastAttemptCompletedHeroines = completedHeroines
-        )
-        if (!onStateUpdated(updated)) return false
-        var finished = false
-        fun finish() {
-            if (!finished) { finished = true; onFlowFinished() }
+        val failure = runCatching { provider.canLaunchReview() }.getOrElse { "preflight_error" }
+        if (failure != null) {
+            MonetizationAnalytics.reviewUnavailable(failure, state.attempts, completedHeroines)
+            return false
         }
-        provider.launchReview(
-            onLaunched = { if (!finished) MonetizationAnalytics.reviewLaunch("story_completed", attempt, completedHeroines) },
-            onFinished = {
-                if (!finished) MonetizationAnalytics.reviewFlowFinished("completed", attempt, completedHeroines)
-                finish()
-            },
-            onUnavailable = { reason ->
-                if (!finished) {
-                    if (reason == "already_rated") onStateUpdated(updated.copy(alreadyRated = true))
-                    MonetizationAnalytics.reviewUnavailable(reason, attempt, completedHeroines)
-                }
-                finish()
-            },
-            onError = { reason ->
-                if (!finished) MonetizationAnalytics.reviewError(reason, attempt, completedHeroines)
-                finish()
+        val updated = state.copy(attempts = attempt, lastAttemptTimestampMs = nowMs(),
+            lastAttemptCompletedHeroines = completedHeroines)
+        val done = AtomicBoolean(false)
+        fun finish(action: () -> Unit) {
+            if (done.compareAndSet(false, true)) {
+                try { action() } finally { onFlowFinished() }
             }
-        )
+        }
+        try {
+            provider.launchReview(
+                beforeRequest = {
+                    !done.get() && runCatching { onStateUpdated(updated) }.getOrDefault(false)
+                },
+                onRequest = { if (!done.get()) MonetizationAnalytics.reviewRequest("story_completed", attempt, completedHeroines) },
+                onLaunched = { if (!done.get()) MonetizationAnalytics.reviewLaunch("story_completed", attempt, completedHeroines) },
+                onFinished = { finish { MonetizationAnalytics.reviewFlowFinished("completed", attempt, completedHeroines) } },
+                onUnavailable = { reason -> finish { MonetizationAnalytics.reviewUnavailable(reason, attempt, completedHeroines) } },
+                onError = { reason -> finish { MonetizationAnalytics.reviewError(reason, attempt, completedHeroines) } },
+                onAlreadyRated = {
+                    finish { runCatching { onStateUpdated(updated.copy(alreadyRated = true)) } }
+                }
+            )
+        } catch (error: Exception) {
+            finish { MonetizationAnalytics.reviewError(error.javaClass.simpleName, attempt, completedHeroines) }
+        }
         return true
     }
 }

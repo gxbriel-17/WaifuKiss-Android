@@ -16,13 +16,20 @@ internal class RuStoreReviewProvider(activity: ComponentActivity, private val on
     private val owner = WeakReference(activity)
     private val handler = Handler(Looper.getMainLooper())
 
-    override fun launchReview(onLaunched: () -> Unit, onFinished: () -> Unit,
-        onUnavailable: (String) -> Unit, onError: (String) -> Unit) {
-        val activity = owner.get()
-        if (activity == null || !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || !online() || !safe()) {
-            onUnavailable("foreground_or_network_unavailable")
-            return
-        }
+    override fun canLaunchReview(): String? {
+        val activity = owner.get() ?: return "activity_missing"
+        if (activity.isFinishing || activity.isDestroyed ||
+            !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return "activity_not_resumed"
+        if (!online()) return "offline"
+        if (!safe()) return "unsafe_window"
+        return null
+    }
+
+    override fun launchReview(
+        beforeRequest: () -> Boolean, onRequest: () -> Unit, onLaunched: () -> Unit,
+        onFinished: () -> Unit, onUnavailable: (String) -> Unit, onError: (String) -> Unit,
+        onAlreadyRated: () -> Unit
+    ) {
         var done = false
         val timeout = Runnable { if (!done) { done = true; onError("timeout") } }
         fun finish(action: () -> Unit) {
@@ -33,7 +40,7 @@ internal class RuStoreReviewProvider(activity: ComponentActivity, private val on
         }
         fun failed(error: Throwable) = finish {
             when (error) {
-                is RuStoreReviewExists -> onUnavailable("already_rated")
+                is RuStoreReviewExists -> onAlreadyRated()
                 is RuStoreRequestLimitReached -> onUnavailable("rate_limit")
                 is RuStoreInvalidReviewInfo -> onUnavailable("invalid_review_info")
                 else -> when (error.javaClass.simpleName) {
@@ -43,23 +50,29 @@ internal class RuStoreReviewProvider(activity: ComponentActivity, private val on
                 }
             }
         }
-        handler.postDelayed(timeout, 30_000L)
         try {
+            val failure = canLaunchReview()
+            if (failure != null) { finish { onUnavailable(failure) }; return }
+            val activity = owner.get() ?: run { finish { onUnavailable("activity_missing") }; return }
             val manager = RuStoreReviewManagerFactory.create(activity.applicationContext)
-            manager.requestReviewFlow().addOnSuccessListener { info ->
-                val current = owner.get()
+            if (!beforeRequest()) { finish { onUnavailable("save_failed") }; return }
+            val request = manager.requestReviewFlow()
+            onRequest()
+            handler.postDelayed(timeout, 30_000L)
+            request.addOnSuccessListener { info ->
                 if (done) return@addOnSuccessListener
-                if (current == null || !current.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || !online() || !safe()) {
-                    finish { onUnavailable("foreground_or_network_unavailable") }
-                    return@addOnSuccessListener
-                }
+                val reason = canLaunchReview()
+                if (reason != null) { finish { onUnavailable(reason) }; return@addOnSuccessListener }
                 try {
                     handler.removeCallbacks(timeout)
                     handler.postDelayed(timeout, 120_000L)
-                    onLaunched()
-                    manager.launchReviewFlow(info)
-                        .addOnSuccessListener { finish(onFinished) }
-                        .addOnFailureListener { failed(it) }
+                    val launch = manager.launchReviewFlow(info)
+                    launch.addOnSuccessListener {
+                        if (!done) {
+                            onLaunched()
+                            finish(onFinished)
+                        }
+                    }.addOnFailureListener { failed(it) }
                 } catch (error: Exception) { failed(error) }
             }.addOnFailureListener { failed(it) }
         } catch (error: Exception) { failed(error) }

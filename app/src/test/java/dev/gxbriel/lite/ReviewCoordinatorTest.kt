@@ -6,81 +6,96 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReviewCoordinatorTest {
-    private class FakeReviewProvider : ReviewProvider {
+    private class FakeProvider(var failure: String? = null) : ReviewProvider {
+        var requests = 0
         var launches = 0
-        override fun launchReview(
-            onLaunched: () -> Unit,
-            onFinished: () -> Unit,
-            onUnavailable: (String) -> Unit,
-            onError: (String) -> Unit
-        ) {
-            launches++
-            onLaunched()
-            onFinished()
+        var complete: (() -> Unit)? = null
+        var fail: (() -> Unit)? = null
+        var rated: (() -> Unit)? = null
+        override fun canLaunchReview() = failure
+        override fun launchReview(beforeRequest: () -> Boolean, onRequest: () -> Unit, onLaunched: () -> Unit,
+            onFinished: () -> Unit, onUnavailable: (String) -> Unit, onError: (String) -> Unit,
+            onAlreadyRated: () -> Unit) {
+            if (!beforeRequest()) { onUnavailable("save_failed"); return }
+            requests++
+            onRequest()
+            complete = { onLaunched(); launches++; onFinished() }
+            fail = { onError("sdk_timeout") }
+            rated = onAlreadyRated
         }
     }
 
-    @Test
-    fun firstAttemptRequiresAllThreeThresholdsAndSafeWindow() {
-        val provider = FakeReviewProvider()
+    private val eligible = ReviewState(activeForegroundMs = ReviewCoordinator.FIRST_MIN_ACTIVE_MS)
+
+    @Test fun preflightAndEligibilityDoNotConsumeAttempts() {
+        val provider = FakeProvider()
         val coordinator = ReviewCoordinator(provider) { 1_000_000L }
-        val base = ReviewState(activeForegroundMs = ReviewCoordinator.FIRST_MIN_ACTIVE_MS)
-
-        assertFalse(coordinator.isEligible(base, completedHeroines = 4, unlockedStages = 15, isSafeWindow = true))
-        assertFalse(coordinator.isEligible(base, completedHeroines = 5, unlockedStages = 14, isSafeWindow = true))
-        assertFalse(coordinator.isEligible(
-            ReviewState(activeForegroundMs = ReviewCoordinator.FIRST_MIN_ACTIVE_MS - 1),
-            completedHeroines = 5, unlockedStages = 15, isSafeWindow = true
-        ))
-        assertFalse(coordinator.isEligible(base, completedHeroines = 5, unlockedStages = 15, isSafeWindow = false))
-        assertTrue(coordinator.isEligible(base, completedHeroines = 5, unlockedStages = 15, isSafeWindow = true))
+        var writes = 0
+        for (reason in listOf("offline", "activity_not_resumed", "unsafe_window")) {
+            provider.failure = reason
+            assertFalse(coordinator.maybeRequestReview(eligible, 5, 15, true, { writes++; true }))
+        }
+        provider.failure = null
+        assertFalse(coordinator.maybeRequestReview(eligible, 4, 15, true, { writes++; true }))
+        assertFalse(coordinator.maybeRequestReview(eligible, 5, 14, true, { writes++; true }))
+        assertFalse(coordinator.maybeRequestReview(eligible, 5, 15, false, { writes++; true }))
+        assertFalse(coordinator.maybeRequestReview(eligible.copy(activeForegroundMs = eligible.activeForegroundMs - 1), 5, 15, true, { writes++; true }))
+        assertEquals(0, writes)
+        assertEquals(0, provider.requests)
     }
 
-    @Test
-    fun enforcesCooldownsAndMaxThreeAttempts() {
-        var clock = 10_000_000L
-        val provider = FakeReviewProvider()
-        val coordinator = ReviewCoordinator(provider) { clock }
-        var state = ReviewState(activeForegroundMs = ReviewCoordinator.FIRST_MIN_ACTIVE_MS)
+    @Test fun failedSaveDoesNotRequestAndContinuesOnce() {
+        val provider = FakeProvider()
+        var continued = 0
+        assertTrue(ReviewCoordinator(provider).maybeRequestReview(eligible, 5, 15, true, { false }, { continued++ }))
+        assertEquals(0, provider.requests)
+        assertEquals(1, continued)
+    }
 
-        assertTrue(coordinator.maybeRequestReview(state, 5, 15, true) { state = it; true })
+    @Test fun requestFailureAndRepeatedCallbacksContinueOnce() {
+        val provider = FakeProvider()
+        var state = eligible
+        var continued = 0
+        assertTrue(ReviewCoordinator(provider) { 1_000_000L }.maybeRequestReview(
+            state, 5, 15, true, { state = it; true }, { continued++ }))
         assertEquals(1, state.attempts)
+        assertEquals(1, provider.requests)
+        provider.fail!!()
+        provider.complete!!()
+        provider.fail!!()
+        assertEquals(1, continued)
+        assertEquals(1, state.attempts)
+    }
 
-        // Too soon for 2nd attempt
+    @Test fun alreadyRatedAndSuccessfulFlow() {
+        val provider = FakeProvider()
+        val coordinator = ReviewCoordinator(provider) { 1_000_000L }
+        var state = eligible
+        var continued = 0
+        coordinator.maybeRequestReview(state, 5, 15, true, { state = it; true }, { continued++ })
+        provider.rated!!()
+        provider.rated!!()
+        assertTrue(state.alreadyRated)
+        assertEquals(1, continued)
+        assertFalse(coordinator.isEligible(state, 20, 40, true))
+        val other = FakeProvider()
+        ReviewCoordinator(other) { 1_000_000L }.maybeRequestReview(eligible, 5, 15, true, { true }, { continued++ })
+        other.complete!!()
+        assertEquals(2, continued)
+    }
+
+    @Test fun cooldownsAndMaximum() {
+        var clock = 10_000_000L
+        val coordinator = ReviewCoordinator(FakeProvider()) { clock }
+        val first = eligible.copy(attempts = 1, lastAttemptTimestampMs = clock, lastAttemptCompletedHeroines = 5)
         clock += ReviewCoordinator.SECOND_COOLDOWN_MS - 1
-        assertFalse(coordinator.isEligible(state, 15, 30, true))
-
-        // 14 days passed, +10 heroines
-        clock += 1
-        assertTrue(coordinator.maybeRequestReview(state, 15, 30, true) { state = it; true })
-        assertEquals(2, state.attempts)
-
-        // 30 days passed for 3rd attempt
+        assertFalse(coordinator.isEligible(first, 15, 30, true))
+        clock++
+        assertFalse(coordinator.isEligible(first, 14, 30, true))
+        assertTrue(coordinator.isEligible(first, 15, 30, true))
+        val second = first.copy(attempts = 2, lastAttemptTimestampMs = clock)
         clock += ReviewCoordinator.THIRD_COOLDOWN_MS
-        assertTrue(coordinator.maybeRequestReview(state, 16, 32, true) { state = it; true })
-        assertEquals(3, state.attempts)
-
-        // Max 3 attempts reached
-        clock += ReviewCoordinator.THIRD_COOLDOWN_MS * 2
-        assertFalse(coordinator.isEligible(state, 30, 60, true))
-        assertEquals(3, provider.launches)
-    }
-
-    @Test
-    fun alreadyRatedStopsAllRequests() {
-        val provider = FakeReviewProvider()
-        val coordinator = ReviewCoordinator(provider) { 10_000_000L }
-        val state = ReviewState(activeForegroundMs = ReviewCoordinator.FIRST_MIN_ACTIVE_MS, alreadyRated = true)
-        assertFalse(coordinator.maybeRequestReview(state, 10, 20, true) { true })
-        assertEquals(0, provider.launches)
-    }
-
-    @Test
-    fun failedPersistenceDoesNotLaunch() {
-        val provider = FakeReviewProvider()
-        val coordinator = ReviewCoordinator(provider) { 10_000_000L }
-        val state = ReviewState(activeForegroundMs = ReviewCoordinator.FIRST_MIN_ACTIVE_MS)
-        assertFalse(coordinator.maybeRequestReview(state, 5, 15, true) { false })
-        assertEquals(0, provider.launches)
+        assertTrue(coordinator.isEligible(second, 15, 30, true))
+        assertFalse(coordinator.isEligible(second.copy(attempts = 3), 30, 60, true))
     }
 }
