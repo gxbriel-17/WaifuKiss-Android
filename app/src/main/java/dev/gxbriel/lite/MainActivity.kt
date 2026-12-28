@@ -293,48 +293,41 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
         var nextHeroCandidates by remember { mutableStateOf<List<Character>?>(null) }
         var pendingHeroConfirmation by remember { mutableStateOf<Character?>(null) }
         var showCollectionCelebration by remember { mutableStateOf(false) }
+        var dismissedPendingTransitionId by remember { mutableStateOf<String?>(null) }
         val isAnyModalOpen = settings || pendingBoost != null || showTicketDialog ||
-            nextHeroCandidates != null || pendingHeroConfirmation != null || showCollectionCelebration
+            nextHeroCandidates != null || pendingHeroConfirmation != null || showCollectionCelebration ||
+            store.unlockStatusMessage != null
         JellyShineHost(
-            enabled = !store.isFullscreenAdShowing && !isAnyModalOpen,
+            enabled = !store.isFullscreenAdShowing && !isAnyModalOpen && store.pendingCharacterTransition == null,
             reducedEffects = store.reducedEffects
         ) {
         var page by rememberSaveable { mutableStateOf("home") }
-        var selected by rememberSaveable {
-            mutableStateOf(
-                store.pendingUnlockFromCharacterId
-                    ?.takeIf { id -> catalog.characters.any { it.id == id } }
-                    ?: catalog.characters.first().id
-            )
-        }
+        var selected by rememberSaveable { mutableStateOf(store.resolveLaunchCharacterId()) }
         var preview by rememberSaveable { mutableIntStateOf(0) }
         val character = catalog.characters.firstOrNull { it.id == selected } ?: catalog.characters.first()
         val unlockCoordinator = remember(store) {
-            store.createUnlockCoordinator { targetIndex ->
-                val target = catalog.characters.getOrNull(targetIndex)
-                if (target == null) {
-                    page = "gallery"
-                } else {
-                    selected = target.id
-                    page = "game"
-                }
+            store.createUnlockCoordinator { targetId ->
+                selected = targetId
+                page = "game"
             }
+        }
+        LaunchedEffect(store.activeCharacterId, unlockCoordinator.pendingTransition?.transitionId) {
+            selected = store.resolveLaunchCharacterId()
         }
         val shouldPauseGameplay = page != "game" || !store.isAppForeground ||
             store.isFullscreenAdShowing || isAnyModalOpen || unlockCoordinator.pendingTransition != null
-        LaunchedEffect(shouldPauseGameplay) {
+        SideEffect {
             store.updateGameplayPause(shouldPauseGameplay)
         }
-        LaunchedEffect(unlockCoordinator, character.id) {
-            val completed = store.progress[character.id]?.completed?.let { it >= character.stages.size } == true
-            unlockCoordinator.restorePendingIfNeeded(completed, character.id)
+        LaunchedEffect(unlockCoordinator) {
+            unlockCoordinator.restorePendingIfNeeded()
         }
         val launchUnlockFor: (Character) -> Unit = { target ->
-            val targetIndex = catalog.characters.indexOf(target)
-            if (targetIndex >= 0) {
+            if (catalog.characters.any { it.id == target.id }) {
+                store.clearUnlockMessage()
                 unlockCoordinator.requestUnlock(
                     fromCharacterId = character.id,
-                    targetCharacterIndex = targetIndex,
+                    targetCharacterId = target.id,
                     isCurrentCharacterCompleted = store.progress.getValue(character.id).completed >= character.stages.size,
                     isOnline = store.networkMonitor.isOnline
                 )
@@ -355,6 +348,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                     showCollectionCelebration = true
                 } else {
                     nextHeroCandidates = candidates
+                    store.trackCandidateEvent("candidate_selection_opened", character.id, candidates.map { it.id })
                 }
             }
         }
@@ -436,9 +430,13 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                     when (page) {
                         "home" -> Home(catalog, store, accent,
                             onPlay = {
-                                val next = nextUnfinished(catalog.characters, store.progress)
-                                if (next == null) page = "gallery"
-                                else { selected = next.id; page = "game" }
+                                dismissedPendingTransitionId = null
+                                selected = store.resolveLaunchCharacterId()
+                                page = "game"
+                                unlockCoordinator.restorePendingIfNeeded()
+                                if (store.confirmedNextHeroId != null && unlockCoordinator.pendingTransition == null) {
+                                    onNextCharacter()
+                                }
                             }, onGallery = { page = "gallery" })
                         "game" -> key(character.id) {
                             GameRoute(
@@ -854,12 +852,17 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
             NextHeroSelectionDialog(
                 candidates = candidates,
                 accent = accent,
-                onDismissRequest = { nextHeroCandidates = null },
+                onDismissRequest = {
+                    store.trackCandidateEvent("candidate_selection_cancelled", character.id, candidates.map { it.id })
+                    nextHeroCandidates = null
+                },
                 onConfirm = { chosen ->
+                    store.trackCandidateEvent("candidate_selected", character.id, candidates.map { it.id }, chosen.id)
                     nextHeroCandidates = null
                     pendingHeroConfirmation = chosen
                 },
                 onCancel = {
+                    store.trackCandidateEvent("candidate_selection_cancelled", character.id, candidates.map { it.id })
                     nextHeroCandidates = null
                 },
                 hapticsEnabled = store.haptics,
@@ -873,18 +876,97 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                 else -> "этапов"
             }
             GameDialog(
-                onDismissRequest = { pendingHeroConfirmation = null },
+                onDismissRequest = {
+                    store.trackCandidateEvent("candidate_confirmation_cancelled", character.id, store.nextHeroCandidates, chosen.id)
+                    store.clearConfirmedNextHeroChoice()
+                    pendingHeroConfirmation = null
+                    nextHeroCandidates = store.getOrCreateNextHeroCandidates(afterId = character.id)
+                },
                 title = "Её история ждёт тебя",
-                message = "Начать историю ${chosen.name}? В ней ${chosen.stages.size} $stageWord.",
+                message = buildString {
+                    append("Начать историю ${chosen.name}? В ней ${chosen.stages.size} $stageWord.")
+                    if (store.needsInterstitialFor(chosen.id)) append(" Для открытия потребуется межстраничная реклама после подтверждения.")
+                    else append(" Межстраничная реклама для открытия не потребуется.")
+                },
                 accent = Color(0xFFFF78B8),
                 icon = GameDialogIcon.Heart,
                 confirmLabel = "Начать историю",
                 cancelLabel = "Назад",
                 onConfirm = {
-                    pendingHeroConfirmation = null
-                    if (store.confirmNextHeroChoice(chosen.id)) launchUnlockFor(chosen)
+                    if (store.confirmNextHeroChoice(chosen.id)) {
+                        pendingHeroConfirmation = null
+                        launchUnlockFor(chosen)
+                    }
                 },
-                onCancel = { pendingHeroConfirmation = null },
+                onCancel = {
+                    store.trackCandidateEvent("candidate_confirmation_cancelled", character.id, store.nextHeroCandidates, chosen.id)
+                    store.clearConfirmedNextHeroChoice()
+                    pendingHeroConfirmation = null
+                    nextHeroCandidates = store.getOrCreateNextHeroCandidates(afterId = character.id)
+                },
+                hapticsEnabled = store.haptics,
+                reducedEffects = store.reducedEffects,
+                videoDisclosure = false
+            )
+        }
+        unlockCoordinator.pendingTransition?.takeIf { it.transitionId != dismissedPendingTransitionId }?.let { pending ->
+            if (pending.state != TransitionState.AD_SHOWING) {
+                val online = store.networkMonitor.isOnline
+                val isWaitingForNetwork = pending.state == TransitionState.WAITING_FOR_NETWORK
+                val isAdLoading = store.interstitialAdState == AdSlotState.LOADING
+                val isAdReady = store.interstitialAdState == AdSlotState.READY
+                val status = when {
+                    isWaitingForNetwork -> "Выбор сохранён. Подключись к интернету, затем нажми «Повторить», чтобы продолжить открытие той же героини."
+                    online && isAdLoading -> "Выбор сохранён. Реклама загружается. Показ не начнётся автоматически. Вернись позже и продолжи тот же переход."
+                    online && isAdReady -> "Выбор сохранён. Реклама готова. Нажми кнопку ниже, чтобы продолжить этот переход."
+                    pending.state == TransitionState.AD_REQUIRED -> "Выбор сохранён. Реклама пока недоступна или её показ завершился ошибкой. Проверь подключение и повтори попытку."
+                    else -> "Выбор сохранён. Можно безопасно продолжить этот переход."
+                }
+                val retryNow = online && !isAdLoading
+                GameDialog(
+                    onDismissRequest = { dismissedPendingTransitionId = pending.transitionId },
+                    title = if (isWaitingForNetwork) "Ожидается интернет" else "Открытие героини",
+                    message = status,
+                    accent = Color(0xFFFF78B8),
+                    icon = GameDialogIcon.Heart,
+                    confirmLabel = when {
+                        !online -> "Позже"
+                        isAdLoading -> "Вернуться позже"
+                        isAdReady -> "Показать рекламу"
+                        else -> "Повторить"
+                    },
+                    cancelLabel = if (online) "Позже" else null,
+                    onConfirm = {
+                        if (retryNow) {
+                            val from = catalog.characters.firstOrNull { it.id == pending.fromCharacterId }
+                            if (from != null) unlockCoordinator.requestUnlock(
+                                fromCharacterId = pending.fromCharacterId,
+                                targetCharacterId = pending.targetCharacterId,
+                                isCurrentCharacterCompleted = store.progress.getValue(from.id).completed >= from.stages.size,
+                                isOnline = true,
+                                transitionId = pending.transitionId
+                            )
+                        } else dismissedPendingTransitionId = pending.transitionId
+                    },
+                    onCancel = { dismissedPendingTransitionId = pending.transitionId },
+                    hapticsEnabled = store.haptics,
+                    reducedEffects = store.reducedEffects,
+                    videoDisclosure = false
+                )
+            }
+        }
+        if (store.unlockStatusMessage != null && unlockCoordinator.pendingTransition == null) {
+            GameDialog(
+                onDismissRequest = { store.clearUnlockMessage() },
+                title = "Нужно выбрать продолжение",
+                message = store.unlockStatusMessage,
+                accent = accent,
+                icon = GameDialogIcon.Heart,
+                confirmLabel = "Открыть галерею",
+                onConfirm = {
+                    store.clearUnlockMessage()
+                    page = "gallery"
+                },
                 hapticsEnabled = store.haptics,
                 reducedEffects = store.reducedEffects,
                 videoDisclosure = false

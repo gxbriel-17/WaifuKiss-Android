@@ -9,12 +9,16 @@ class AdFrequencyController(
     private val onPersistCooldown: (remainingCooldownMs: Long) -> Unit = {},
     isNewGame: Boolean = false,
     initialHandledTransitionKeys: Set<String> = emptySet(),
-    private val onPersistHandledTransitionKey: (String) -> Unit = {}
+    private val onPersistHandledTransitionKey: (String) -> Unit = {},
+    initialNewGameGraceUntilEpochMs: Long = 0L,
+    private val wallClockMillis: () -> Long = System::currentTimeMillis
 ) {
     private var lastInterstitialAdRealtimeMs: Long? = null
     private var lastRewardedAdRealtimeMs: Long? = null
     private var startupRemainingCooldownMs: Long = initialRemainingCooldownMs.coerceAtLeast(0L)
-    private val newGameGraceMs: Long = if (isNewGame) config.newGameGracePeriodSeconds * 1000L else 0L
+    private val newGameGraceMs: Long = if (isNewGame && initialNewGameGraceUntilEpochMs <= 0L) config.newGameGracePeriodSeconds * 1000L else 0L
+    val newGameGraceUntilEpochMs: Long = initialNewGameGraceUntilEpochMs.takeIf { it > 0L }
+        ?: if (isNewGame) wallClockMillis() + config.newGameGracePeriodSeconds * 1000L else 0L
     private val initRealtimeMs: Long = clock.elapsedRealtimeMillis()
     private val handledTransitionKeys = LinkedHashSet(initialHandledTransitionKeys)
 
@@ -54,7 +58,9 @@ class AdFrequencyController(
             0L
         }
 
-        val sinceNewGame = if (newGameGraceMs > 0L) {
+        val sinceNewGame = if (newGameGraceUntilEpochMs > 0L) {
+            (newGameGraceUntilEpochMs - wallClockMillis()).coerceAtLeast(0L)
+        } else if (newGameGraceMs > 0L) {
             (newGameGraceMs - (now - initRealtimeMs).coerceAtLeast(0L)).coerceAtLeast(0L)
         } else {
             0L
@@ -93,6 +99,13 @@ class AdFrequencyController(
         if (transitionKey != null && handledTransitionKeys.contains(transitionKey)) {
             return false
         }
+        return remainingCooldownMillis() == 0L
+    }
+
+    @Synchronized
+    fun canShowInterstitial(targetCharacterId: String, transitionKey: String? = null): Boolean {
+        if (targetCharacterId in config.freeCharacterIds) return false
+        if (transitionKey != null && transitionKey in handledTransitionKeys) return false
         return remainingCooldownMillis() == 0L
     }
 
