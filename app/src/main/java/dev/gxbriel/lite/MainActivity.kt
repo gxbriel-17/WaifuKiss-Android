@@ -34,6 +34,13 @@ import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -426,6 +433,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                             Icon(Icons.Rounded.Settings, contentDescription = null, tint = Paper)
                         }
                     }
+                    val galleryGridState = rememberLazyGridState()
                     when (page) {
                         "home" -> Home(catalog, store, accent,
                             onPlay = {
@@ -448,7 +456,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                                 onTicketClick = { showTicketDialog = true }
                             )
                         }
-                        "gallery" -> Gallery(catalog, store, accent,
+                        "gallery" -> Gallery(catalog, store, accent, galleryGridState,
                             onPreview = { c, i -> selected = c.id; preview = i; page = "preview" })
                         "preview" -> GalleryPreviewRoute(character, store, preview, accent)
                     }
@@ -1527,213 +1535,275 @@ private fun StageProgressDots(stageCount: Int, completed: Int, accent: Color) {
     }
 }
 
-@Composable
 @OptIn(FlowPreview::class)
+@Composable
 private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
+                    gridState: androidx.compose.foundation.lazy.grid.LazyGridState,
                     onPreview: (Character, Int) -> Unit) {
-    val listState = rememberLazyListState()
     val context = LocalContext.current
     val density = LocalDensity.current
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
-    val fullCoverRequestSize = with(density) {
-        val width = (screenWidthDp - 32).coerceAtLeast(1).dp.roundToPx()
-        IntSize(width, (width / 0.78f).toInt())
+    val columnCount = galleryColumnCount(screenWidthDp)
+
+    val galleryPrefs = remember(context) {
+        context.getSharedPreferences("gallery_ux_prefs", android.content.Context.MODE_PRIVATE)
     }
-    val blurredCoverRequestSize = with(density) {
-        IntSize(144.dp.roundToPx(), 216.dp.roundToPx())
+    var sortMode by remember(galleryPrefs) {
+        mutableStateOf(GallerySortMode.fromKey(galleryPrefs.getString("gallery_sort_mode", null)))
+    }
+    var sortMenuExpanded by remember { mutableStateOf(false) }
+
+    val progressSnapshot = store.progress
+    val stats by remember(catalog.characters, store) {
+        derivedStateOf { computeGalleryStats(catalog.characters, store.progress) }
+    }
+    val sortedCharacters by remember(catalog.characters, store, sortMode) {
+        derivedStateOf { sortGalleryCharacters(catalog.characters, store.progress, sortMode) }
     }
 
-    LaunchedEffect(catalog, store, listState, fullCoverRequestSize, blurredCoverRequestSize) {
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+    val cardRequestSize = with(density) {
+        val horizontalPadding = 32.dp
+        val spacing = (12 * (columnCount - 1)).dp
+        val cardWidth = ((screenWidthDp.dp - horizontalPadding - spacing) / columnCount)
+            .coerceAtLeast(80.dp)
+            .roundToPx()
+        IntSize(cardWidth, (cardWidth * 1.5f).toInt())
+    }
+
+    LaunchedEffect(sortedCharacters, progressSnapshot, gridState, columnCount, cardRequestSize) {
+        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
             .distinctUntilChanged()
             .debounce(140)
             .collectLatest { lastVisibleIndex ->
-                // Item 0 is the gallery heading; the following list item is the next
-                // character after the currently visible cards.
-                val nextCharacterIndex = (lastVisibleIndex ?: 0)
-                    .coerceIn(0, catalog.characters.lastIndex)
-                val nextCharacter = catalog.characters.getOrNull(nextCharacterIndex)
-                    ?: return@collectLatest
-                val progress = store.progress.getValue(nextCharacter.id)
-                    .normalized(nextCharacter.stages)
-                val stageIndex = progress.completed.coerceAtMost(nextCharacter.stages.lastIndex)
-                val stage = nextCharacter.stages[stageIndex]
-                val art = stage.art ?: return@collectLatest
-                val requestSize = if (progress.completed >= nextCharacter.stages.size) {
-                    fullCoverRequestSize
-                } else {
-                    blurredCoverRequestSize
+                if (sortedCharacters.isEmpty()) return@collectLatest
+                val startIndex = ((lastVisibleIndex ?: 0)).coerceIn(0, sortedCharacters.lastIndex)
+                val endIndex = (startIndex + columnCount - 1).coerceAtMost(sortedCharacters.lastIndex)
+                val requests = (startIndex..endIndex).mapNotNull { idx ->
+                    val ch = sortedCharacters[idx]
+                    val progress = (progressSnapshot[ch.id] ?: Progress()).normalized(ch.stages)
+                    val stageIndex = progress.completed.coerceAtMost(ch.stages.lastIndex)
+                    val art = ch.stages.getOrNull(stageIndex)?.art ?: return@mapNotNull null
+                    context.imageLoader.enqueue(
+                        ImageRequest.Builder(context)
+                            .data("file:///android_asset/$art")
+                            .size(cardRequestSize.width, cardRequestSize.height)
+                            .build()
+                    )
                 }
-                val prefetch = context.imageLoader.enqueue(
-                    ImageRequest.Builder(context)
-                        .data("file:///android_asset/$art")
-                        .size(requestSize.width, requestSize.height)
-                        .build()
-                )
                 try {
                     awaitCancellation()
                 } finally {
-                    prefetch.dispose()
+                    requests.forEach { it.dispose() }
                 }
             }
     }
 
-    LazyColumn(
-        state = listState,
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp)
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(columnCount),
+        state = gridState,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
+        modifier = Modifier.fillMaxSize()
     ) {
-        item(contentType = "gallery_header") {
+        item(
+            span = { GridItemSpan(maxLineSpan) },
+            key = "gallery_header",
+            contentType = "gallery_header"
+        ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     "Галерея героинь",
-                    fontSize = 30.sp,
+                    fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("Просматривайте открытые этапы и знакомьтесь с героинями.",
-                    color = Muted, fontSize = 14.sp)
-            }
-        }
-        items(catalog.characters, key = { it.id }, contentType = { "character_card" }) { character ->
-            val progress = store.progress.getValue(character.id).normalized(character.stages)
-            val stageCount = character.stages.size
-            val finished = progress.completed >= stageCount
-            val currentStage = progress.completed.coerceAtMost(stageCount - 1)
-            val currentFraction = if (finished) 0f else
-                (progress.taps.toFloat() / character.stages[currentStage].goal).coerceIn(0f, 1f)
-            val totalFraction = if (finished) 1f else
-                ((progress.completed + currentFraction) / stageCount).coerceIn(0f, 1f)
-            val available = if (finished) stageCount else
-                (progress.completed + 1).coerceAtMost(stageCount)
-            val characterAccent = Color(character.color)
-            val coverStage = progress.completed.coerceAtMost(stageCount - 1)
-            val coverRequestSize = if (finished) fullCoverRequestSize else blurredCoverRequestSize
-
-            Card(
-                modifier = Modifier.fillMaxWidth().border(
-                    1.dp, characterAccent.copy(alpha = 0.46f), RoundedCornerShape(26.dp)
-                ),
-                shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = Panel),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-            ) {
-                Column {
-                    Box(
-                        Modifier.fillMaxWidth().aspectRatio(0.78f)
-                            .clip(RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp))
-                            .clickable(role = Role.Button,
-                                onClickLabel = "Открыть ${character.name}") {
-                                onPreview(character, coverStage)
-                            }
-                    ) {
-                        Artwork(
-                            character,
-                            coverStage,
-                            Modifier.fillMaxSize().then(
-                                if (finished) Modifier else Modifier.blur(18.dp)
-                            ),
-                            contentScale = ContentScale.Crop,
-                            alignment = Alignment.TopCenter,
-                            requestSize = coverRequestSize
-                        )
-                        Box(
-                            Modifier.fillMaxWidth().height(150.dp).align(Alignment.BottomCenter)
-                                .background(Brush.verticalGradient(
-                                    listOf(Color.Transparent, Color(0xE6100F19))
-                                ))
-                        )
-                        Box(
-                            Modifier.align(Alignment.TopEnd).padding(12.dp)
-                                .background(Ink.copy(alpha = 0.72f), CircleShape)
-                                .padding(horizontal = 11.dp, vertical = 7.dp)
-                        ) {
-                            Text("ЭТАП ${(coverStage + 1).toString().padStart(2, '0')} / ${stageCount}",
-                                color = Paper, fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.7.sp)
-                        }
-                        Column(
-                            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Text(character.name, color = Paper, fontSize = 25.sp,
-                                fontWeight = FontWeight.Bold, maxLines = 1)
-                            if (character.subtitle.isNotBlank()) {
-                                Text(character.subtitle, color = Paper.copy(alpha = 0.78f),
-                                    fontSize = 13.sp, maxLines = 1)
-                            }
-                        }
-                    }
-
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = Panel,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(11.dp)
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                if (finished) "Все этапы открыты" else "Открыто $available из $stageCount",
-                                color = Paper, fontSize = 13.sp, fontWeight = FontWeight.Medium,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text("${(totalFraction * 100).toInt()}%",
-                                color = characterAccent, fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold)
-                        }
-                        LinearProgressIndicator(
-                            progress = { totalFraction },
-                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-                            color = characterAccent, trackColor = Ink
-                        )
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            items(stageCount, key = { it }, contentType = { "stage_chip" }) { index ->
-                                val unlocked = progress.visible(index, character.stages)
-                                val shape = RoundedCornerShape(13.dp)
-                                Box(
-                                    Modifier.width(72.dp).aspectRatio(2f / 3f)
-                                        .clip(shape)
-                                        .then(if (unlocked) Modifier.clickable(
-                                            role = Role.Button,
-                                            onClickLabel = "Открыть этап ${index + 1}"
-                                        ) { onPreview(character, index) } else Modifier)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(
+                                "Всего" to stats.total.toString(),
+                                "Готово" to stats.completed.toString(),
+                                "В игре" to stats.inProgress.toString(),
+                                "Новые" to stats.notStarted.toString()
+                            ).forEach { (label, value) ->
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .background(Ink.copy(alpha = 0.38f), RoundedCornerShape(12.dp))
+                                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    if (unlocked) {
-                                        val blurCover = !finished && index == coverStage
-                                        Artwork(
-                                            character,
-                                            index,
-                                            Modifier.fillMaxSize().then(
-                                                if (blurCover) Modifier.blur(12.dp) else Modifier
-                                            ),
-                                            saturation = 1f
-                                        )
-                                        if (blurCover) {
-                                            Box(Modifier.fillMaxSize().background(Ink.copy(alpha = 0.14f)))
-                                        }
-                                        Box(
-                                            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                                                .background(Ink.copy(alpha = 0.75f))
-                                                .padding(vertical = 4.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text("ЭТАП ${index + 1}", color = Paper,
-                                                fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                    } else {
-                                        Box(
-                                            Modifier.fillMaxSize().background(Color(0xFF17151F)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text("?", color = Muted, fontSize = 28.sp,
-                                                fontWeight = FontWeight.Bold)
-                                        }
-                                    }
+                                    Text(
+                                        value,
+                                        color = Paper,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
+                                    )
+                                    Text(
+                                        label,
+                                        color = Muted,
+                                        fontSize = 10.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                         }
+                        LinearProgressIndicator(
+                            progress = { stats.overallProgress },
+                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                            color = accent,
+                            trackColor = Ink.copy(alpha = 0.45f),
+                            drawStopIndicator = {}
+                        )
+                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Surface(
+                                onClick = { sortMenuExpanded = true },
+                                shape = RoundedCornerShape(12.dp),
+                                color = Ink.copy(alpha = 0.55f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.38f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    "Сортировка: ${sortMode.label}",
+                                    color = Paper,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = sortMenuExpanded,
+                                onDismissRequest = { sortMenuExpanded = false }
+                            ) {
+                                GallerySortMode.entries.forEach { mode ->
+                                    DropdownMenuItem(
+                                        text = { Text(mode.label) },
+                                        onClick = {
+                                            sortMode = mode
+                                            sortMenuExpanded = false
+                                            galleryPrefs.edit().putString("gallery_sort_mode", mode.key).apply()
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        gridItems(sortedCharacters, key = { it.id }, contentType = { "character_card" }) { character ->
+            val progress = (progressSnapshot[character.id] ?: Progress()).normalized(character.stages)
+            val stageCount = character.stages.size
+            val status = classifyHeroineStatus(character, progress)
+            val finished = status == GalleryHeroineStatus.COMPLETED
+            val currentStage = progress.completed.coerceAtMost((stageCount - 1).coerceAtLeast(0))
+            val currentFraction = if (finished || stageCount <= 0) 0f else
+                (progress.taps.toFloat() / character.stages[currentStage].goal.coerceAtLeast(1)).coerceIn(0f, 1f)
+            val totalFraction = if (finished) 1f else if (stageCount <= 0) 0f else
+                ((progress.completed + currentFraction) / stageCount).coerceIn(0f, 1f)
+            val characterAccent = Color(character.color)
+            val coverStage = currentStage
+            val previewStage = (progress.completed - 1).coerceAtLeast(0)
+
+            Card(
+                onClick = { onPreview(character, previewStage) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(2f / 3f)
+                    .border(1.dp, characterAccent.copy(alpha = 0.46f), RoundedCornerShape(18.dp)),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Panel),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Artwork(
+                        character,
+                        coverStage,
+                        Modifier.fillMaxSize().then(
+                            if (finished) Modifier else Modifier.blur(18.dp)
+                        ),
+                        contentScale = ContentScale.Crop,
+                        alignment = Alignment.TopCenter,
+                        requestSize = cardRequestSize
+                    )
+                    Box(
+                        Modifier.fillMaxWidth().height(92.dp).align(Alignment.BottomCenter)
+                            .background(Brush.verticalGradient(
+                                listOf(Color.Transparent, Color(0xEC100F19))
+                            ))
+                    )
+                    Box(
+                        Modifier.align(Alignment.TopEnd).padding(6.dp)
+                            .background(Ink.copy(alpha = 0.72f), CircleShape)
+                            .padding(horizontal = 7.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            "${progress.completed.coerceAtMost(stageCount)}/$stageCount",
+                            color = Paper,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            character.name,
+                            color = Paper,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            status.label,
+                            color = when (status) {
+                                GalleryHeroineStatus.COMPLETED -> characterAccent
+                                GalleryHeroineStatus.IN_PROGRESS -> Paper.copy(alpha = 0.85f)
+                                GalleryHeroineStatus.NOT_STARTED -> Muted
+                            },
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        LinearProgressIndicator(
+                            progress = { totalFraction },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                                .clip(CircleShape),
+                            color = characterAccent,
+                            trackColor = Ink.copy(alpha = 0.5f),
+                            drawStopIndicator = {}
+                        )
                     }
                 }
             }
@@ -1780,10 +1850,40 @@ private fun GalleryLockIcon(modifier: Modifier = Modifier) {
 @Composable
 private fun GalleryPreview(character: Character, progress: Progress, initialIndex: Int, accent: Color) {
     val unlocked = remember(character.id, progress.completed) {
-        character.stages.indices.filter { progress.visible(it, character.stages) }
+        character.stages.indices.filter { it < progress.completed }
     }
     if (unlocked.isEmpty()) {
-        Text("Этот этап ещё не открыт")
+        Box(
+            modifier = Modifier.fillMaxSize().padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = Panel,
+                border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.35f))
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    GalleryLockIcon(modifier = Modifier.size(36.dp))
+                    Text(
+                        "Этот этап ещё не открыт",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Paper,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        "Откройте хотя бы один этап героини в игре, чтобы просматривать арты.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Muted,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
         return
     }
     val n = unlocked.size
