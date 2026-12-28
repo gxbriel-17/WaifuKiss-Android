@@ -4,6 +4,7 @@ import json
 import re
 import sys
 import argparse
+from hp_curve import HP_DEFAULTS
 from pathlib import Path
 
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
@@ -50,20 +51,22 @@ def validate(pack):
         template = c.get("hpTemplate")
         if template is not None and template != "recommended":
             errors.append(f"{cid}: invalid hpTemplate (expected recommended)")
-        if template == "recommended" and len(stages) > 6:
-            errors.append(f"{cid}: recommended HP template supports at most 6 stages")
+        if template == "recommended" and len(stages) > 7:
+            errors.append(f"{cid}: recommended HP template supports at most 7 stages")
         for i, stage in enumerate(stages, 1):
             label = f"{cid}/{i}"
             if not isinstance(stage, dict):
                 errors.append(f"{label}: invalid stage")
                 continue
             goal = stage.get("goal")
-            if "goal" not in stage and template == "recommended" and len(stages) <= 6:
+            if "goal" not in stage and template == "recommended" and len(stages) <= 7:
                 pass
             elif type(goal) is not int or not 1 <= goal <= 1_000_000:
                 errors.append(f"{label}: invalid goal")
             if not isinstance(stage.get("title"), str) or not stage["title"].strip():
                 errors.append(f"{label}: missing title")
+            if template == "recommended" and len(stages) in HP_DEFAULTS and type(goal) is int and goal != HP_DEFAULTS[len(stages)][i - 1]:
+                warnings.append(f"{label}: manual HP {goal} differs from recommended {HP_DEFAULTS[len(stages)][i - 1]}")
             art = stage.get("art")
             if art is None and allow_placeholders:
                 continue

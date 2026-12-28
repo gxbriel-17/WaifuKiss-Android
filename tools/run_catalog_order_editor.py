@@ -7,24 +7,18 @@ import mimetypes
 import os
 import re
 import tempfile
+import shutil
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+from hp_curve import HP_DEFAULTS
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 EDITOR_FILE = Path(__file__).with_name("catalog-order-editor.html")
 IDENTIFIER = re.compile(r"^[a-z0-9_-]+$")
-HP_DEFAULTS = {
-    1: [200],
-    2: [100, 200],
-    3: [100, 200, 300],
-    4: [75, 150, 275, 400],
-    5: [50, 125, 250, 400, 625],
-    6: [50, 125, 225, 350, 500, 750],
-}
 
 
 def character_asset_root(art: str, character_id: str) -> Path | None:
@@ -159,6 +153,27 @@ def make_handler(edition: str):
                     if isinstance(stage.get("art"), str)
                 }
                 by_id = {char.get("id"): char for char in chars if isinstance(char, dict)}
+                additions = payload.get("newCharacters", {})
+                if not isinstance(additions, dict):
+                    raise ValueError("Некорректный список новых героинь")
+                for cid, char in additions.items():
+                    if (not isinstance(cid, str) or not IDENTIFIER.fullmatch(cid) or cid in by_id
+                            or not isinstance(char, dict) or char.get("id") != cid
+                            or not isinstance(char.get("name"), str) or not char["name"].strip()
+                            or not re.fullmatch(r"#[0-9a-fA-F]{6}", str(char.get("color")))):
+                        raise ValueError("Некорректные данные новой героини")
+                    stages = char.get("stages")
+                    if not isinstance(stages, list) or not stages:
+                        raise ValueError("Новой героине нужны арты")
+                    for stage in stages:
+                        art = stage.get("art") if isinstance(stage, dict) else None
+                        if (not isinstance(art, str) or not re.fullmatch(r"[a-zA-Z0-9_/-]+\.(webp|jpg|png)", art)
+                                or any(part in ("", ".", "..", "originals") for part in art.split("/"))):
+                            raise ValueError("Некорректный путь арта")
+                        candidate = (assets_root / art).resolve()
+                        if not candidate.is_relative_to(assets_root) or not candidate.is_file():
+                            raise ValueError(f"Архив арта не найден: {art}")
+                    by_id[cid] = {key: char[key] for key in ("id", "name", "color", "subtitle", "stages", "hpTemplate") if key in char}
                 order = payload.get("characterOrder")
                 if (not isinstance(order, list) or not order or any(not isinstance(item, str) for item in order)
                         or len(set(order)) != len(order) or not set(order).issubset(by_id)):
@@ -204,6 +219,8 @@ def make_handler(edition: str):
                         stage["goal"] = goal
                         if titles is not None:
                             stage["title"] = titles[stage_index].strip()
+                    if len(char["stages"]) > 7:
+                        char.pop("hpTemplate", None)
                     updated.append(char)
                 catalog.pop("_hpDefaults", None)
                 catalog["characters"] = updated
@@ -214,7 +231,7 @@ def make_handler(edition: str):
                     if isinstance(stage.get("art"), str)
                 }
                 removed_art_paths = old_art_paths - new_art_paths
-                deleted_ids = set(by_id) - active_ids
+                deleted_ids = {char["id"] for char in chars} - active_ids
                 deleted_art_roots = set()
                 for character_id in deleted_ids:
                     for stage in by_id[character_id].get("stages", []):
@@ -260,6 +277,11 @@ def make_handler(edition: str):
                             destination = unique_archive_path(archived_root, Path(relative), "removed")
                         os.replace(source, destination)
                         moved_files.append((source, destination))
+                    backup_dir = catalog_path.parent.parent / "catalog-backups"
+                    backup_dir.mkdir(exist_ok=True)
+                    with tempfile.NamedTemporaryFile(prefix="catalog-", suffix=".json", dir=backup_dir, delete=False) as backup:
+                        backup_path = Path(backup.name)
+                    shutil.copy2(catalog_path, backup_path)
                     os.replace(temp_path, catalog_path)
                     temp_path = None
                 except Exception:
