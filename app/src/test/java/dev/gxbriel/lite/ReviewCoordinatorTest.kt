@@ -9,11 +9,13 @@ class ReviewCoordinatorTest {
     private class FakeReviewProvider : ReviewProvider {
         var launches = 0
         override fun launchReview(
+            onLaunched: () -> Unit,
             onFinished: () -> Unit,
             onUnavailable: (String) -> Unit,
             onError: (String) -> Unit
         ) {
             launches++
+            onLaunched()
             onFinished()
         }
     }
@@ -41,7 +43,7 @@ class ReviewCoordinatorTest {
         val coordinator = ReviewCoordinator(provider) { clock }
         var state = ReviewState(activeForegroundMs = ReviewCoordinator.FIRST_MIN_ACTIVE_MS)
 
-        assertTrue(coordinator.maybeRequestReview(state, 5, 15, true) { state = it })
+        assertTrue(coordinator.maybeRequestReview(state, 5, 15, true) { state = it; true })
         assertEquals(1, state.attempts)
 
         // Too soon for 2nd attempt
@@ -50,12 +52,12 @@ class ReviewCoordinatorTest {
 
         // 14 days passed, +10 heroines
         clock += 1
-        assertTrue(coordinator.maybeRequestReview(state, 15, 30, true) { state = it })
+        assertTrue(coordinator.maybeRequestReview(state, 15, 30, true) { state = it; true })
         assertEquals(2, state.attempts)
 
         // 30 days passed for 3rd attempt
         clock += ReviewCoordinator.THIRD_COOLDOWN_MS
-        assertTrue(coordinator.maybeRequestReview(state, 16, 32, true) { state = it })
+        assertTrue(coordinator.maybeRequestReview(state, 16, 32, true) { state = it; true })
         assertEquals(3, state.attempts)
 
         // Max 3 attempts reached
@@ -69,7 +71,16 @@ class ReviewCoordinatorTest {
         val provider = FakeReviewProvider()
         val coordinator = ReviewCoordinator(provider) { 10_000_000L }
         val state = ReviewState(activeForegroundMs = ReviewCoordinator.FIRST_MIN_ACTIVE_MS, alreadyRated = true)
-        assertFalse(coordinator.maybeRequestReview(state, 10, 20, true) {})
+        assertFalse(coordinator.maybeRequestReview(state, 10, 20, true) { true })
+        assertEquals(0, provider.launches)
+    }
+
+    @Test
+    fun failedPersistenceDoesNotLaunch() {
+        val provider = FakeReviewProvider()
+        val coordinator = ReviewCoordinator(provider) { 10_000_000L }
+        val state = ReviewState(activeForegroundMs = ReviewCoordinator.FIRST_MIN_ACTIVE_MS)
+        assertFalse(coordinator.maybeRequestReview(state, 5, 15, true) { false })
         assertEquals(0, provider.launches)
     }
 }

@@ -10,6 +10,7 @@ data class ReviewState(
 
 interface ReviewProvider {
     fun launchReview(
+        onLaunched: () -> Unit,
         onFinished: () -> Unit,
         onUnavailable: (String) -> Unit,
         onError: (String) -> Unit
@@ -58,7 +59,8 @@ class ReviewCoordinator(
         completedHeroines: Int,
         unlockedStages: Int,
         isSafeWindow: Boolean,
-        onStateUpdated: (ReviewState) -> Unit
+        onFlowFinished: () -> Unit = {},
+        onStateUpdated: (ReviewState) -> Boolean
     ): Boolean {
         if (!isEligible(state, completedHeroines, unlockedStages, isSafeWindow)) return false
         val attempt = state.attempts + 1
@@ -70,17 +72,27 @@ class ReviewCoordinator(
             lastAttemptTimestampMs = now,
             lastAttemptCompletedHeroines = completedHeroines
         )
-        onStateUpdated(updated)
-        MonetizationAnalytics.reviewLaunch("story_completed", attempt, completedHeroines)
+        if (!onStateUpdated(updated)) return false
+        var finished = false
+        fun finish() {
+            if (!finished) { finished = true; onFlowFinished() }
+        }
         provider.launchReview(
+            onLaunched = { if (!finished) MonetizationAnalytics.reviewLaunch("story_completed", attempt, completedHeroines) },
             onFinished = {
-                MonetizationAnalytics.reviewFlowFinished("completed", attempt, completedHeroines)
+                if (!finished) MonetizationAnalytics.reviewFlowFinished("completed", attempt, completedHeroines)
+                finish()
             },
             onUnavailable = { reason ->
-                MonetizationAnalytics.reviewUnavailable(reason, attempt, completedHeroines)
+                if (!finished) {
+                    if (reason == "already_rated") onStateUpdated(updated.copy(alreadyRated = true))
+                    MonetizationAnalytics.reviewUnavailable(reason, attempt, completedHeroines)
+                }
+                finish()
             },
             onError = { reason ->
-                MonetizationAnalytics.reviewError(reason, attempt, completedHeroines)
+                if (!finished) MonetizationAnalytics.reviewError(reason, attempt, completedHeroines)
+                finish()
             }
         )
         return true

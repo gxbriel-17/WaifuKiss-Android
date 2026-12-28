@@ -7,6 +7,11 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven {
+            name = "RuStore"
+            url = uri("https://nexus-external.rustore.ru/repository/maven-rustore-exposed")
+            content { includeGroupAndSubgroups("ru.rustore.sdk") }
+        }
+        maven {
             name = "YandexMobileAds"
             url = uri("https://ads.maven.yandex.net/")
             content {

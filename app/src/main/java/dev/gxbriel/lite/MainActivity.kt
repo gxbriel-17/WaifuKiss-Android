@@ -350,7 +350,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                 )
             }
         }
-        val onNextCharacter = {
+        val continueToSelection: () -> Unit = {
             val confirmedId = store.confirmedNextHeroId
             val confirmedTarget = confirmedId?.let { id ->
                 catalog.characters.firstOrNull { c ->
@@ -366,6 +366,22 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                 } else {
                     nextHeroCandidates = candidates
                 }
+            }
+        }
+        val activity = androidx.activity.compose.LocalActivity.current as? androidx.activity.ComponentActivity
+        val onNextCharacter: () -> Unit = {
+            if (!store.reviewInFlight) {
+                val route = page
+                val id = character.id
+                val safe = store.isAppForeground && !store.isFullscreenAdShowing && !isAnyModalOpen &&
+                    unlockCoordinator.pendingTransition == null && store.confirmedNextHeroId == null
+                val requested = store.requestReviewAfterStory(id, activity, safe, stillSafe = {
+                    page == route && selected == id && store.isAppForeground && !store.isFullscreenAdShowing &&
+                        !isAnyModalOpen && unlockCoordinator.pendingTransition == null
+                }) {
+                    if (page == route && character.id == id) continueToSelection()
+                }
+                if (!requested) continueToSelection()
             }
         }
         val goBack = {
