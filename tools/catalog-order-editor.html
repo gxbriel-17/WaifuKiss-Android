@@ -338,6 +338,7 @@
     <h1>Редактор героинь и этапов</h1>
     <p>Перетаскивай карточки в сетке для очерёдности. Нажми «Этапы» для правки артов и HP.</p>
     <div class="toolbar">
+      <button id="addCharacter">Добавить героиню</button>
       <button id="viewGrid" class="active">Сетка (очерёдность)</button>
       <button id="viewFull">Все этапы</button>
       <button id="sortArtCount" title="Меняет только порядок отображения карточек; игровой порядок героинь не меняется">Сортировать по количеству артов</button>
@@ -377,6 +378,7 @@
   let catalog = null;
   let originalStageIndex = new WeakMap();
   let originalStageCount = new Map();
+  let newCharacters = new Set();
   let viewMode = 'grid'; // 'grid' | 'full'
   let modalCharId = null;
   let searchQuery = '';
@@ -423,6 +425,7 @@
   }
 
   function rememberSourceOrder() {
+    newCharacters = new Set();
     originalStageCount = new Map(catalog.characters.map(c => [c.id, c.stages.length]));
     originalStageIndex = new WeakMap();
     for (const c of catalog.characters) {
@@ -814,6 +817,7 @@
 
     const payload = {
       characterOrder: catalog.characters.map(c => c.id),
+      newCharacters: Object.fromEntries(catalog.characters.filter(c => newCharacters.has(c.id)).map(c => [c.id, c])),
       characterNames: Object.fromEntries(catalog.characters.map(c => [c.id, String(c.name).trim()])),
       stageOrders,
       hpGoals: Object.fromEntries(catalog.characters.map(c => [c.id, c.stages.map(s => s.goal)])),
@@ -845,6 +849,41 @@
     $('viewGrid').classList.add('active');
     $('viewFull').classList.remove('active');
     render();
+  });
+  $('addCharacter').addEventListener('click', () => {
+    if (!catalog) return;
+    const id = prompt('Уникальный ID героини (a-z, 0-9, _ или -):')?.trim();
+    if (!id) return;
+    if (!/^[a-z0-9_-]+$/.test(id) || catalog.characters.some(c => c.id === id)) {
+      setStatus('Некорректный или повторяющийся ID', true); return;
+    }
+    const name = prompt('Имя героини:')?.trim();
+    if (!name) return;
+    const input = prompt('Пути к готовым артам относительно assets, через запятую:')?.trim();
+    if (!input) return;
+    const arts = input.split(',').map(s => s.trim());
+    if (arts.some(a => !/^[a-zA-Z0-9_/-]+\.(webp|jpg|png)$/.test(a) || a.split('/').some(p => !p || p === '..')) || new Set(arts).size !== arts.length) {
+      setStatus('Некорректные пути артов', true); return;
+    }
+    let goals;
+    if (arts.length <= 7) goals = getRecommendedHp(arts.length);
+    else {
+      const values = prompt('Для более 7 этапов укажи ручные HP через запятую:');
+      if (!values) return;
+      goals = values.split(',').map(Number);
+      if (goals.length !== arts.length || goals.some(n => !Number.isInteger(n) || n < 1 || n > 1000000)) {
+        setStatus('Некорректные HP', true); return;
+      }
+    }
+    const character = {id, name, color: catalog.accent || '#FF79B5', subtitle: 'Коллекция',
+      stages: arts.map((art, i) => ({art, goal: goals[i], title: STAGE_TITLE_SEQUENCE[i] || `Этап ${i + 1}`}))};
+    if (arts.length <= 7) character.hpTemplate = 'recommended';
+    character.stages.forEach((stage, i) => originalStageIndex.set(stage, i));
+    newCharacters.add(id);
+    catalog.characters.push(character);
+    render();
+    $('save').disabled = false;
+    setStatus(`Добавлена «${name}», всего ${goals.reduce((a, b) => a + b, 0)} HP. Проверь пути перед сохранением.`);
   });
   $('viewFull').addEventListener('click', () => {
     viewMode = 'full';

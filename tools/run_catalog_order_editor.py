@@ -153,6 +153,27 @@ def make_handler(edition: str):
                     if isinstance(stage.get("art"), str)
                 }
                 by_id = {char.get("id"): char for char in chars if isinstance(char, dict)}
+                additions = payload.get("newCharacters", {})
+                if not isinstance(additions, dict):
+                    raise ValueError("Некорректный список новых героинь")
+                for cid, char in additions.items():
+                    if (not isinstance(cid, str) or not IDENTIFIER.fullmatch(cid) or cid in by_id
+                            or not isinstance(char, dict) or char.get("id") != cid
+                            or not isinstance(char.get("name"), str) or not char["name"].strip()
+                            or not re.fullmatch(r"#[0-9a-fA-F]{6}", str(char.get("color")))):
+                        raise ValueError("Некорректные данные новой героини")
+                    stages = char.get("stages")
+                    if not isinstance(stages, list) or not stages:
+                        raise ValueError("Новой героине нужны арты")
+                    for stage in stages:
+                        art = stage.get("art") if isinstance(stage, dict) else None
+                        if (not isinstance(art, str) or not re.fullmatch(r"[a-zA-Z0-9_/-]+\.(webp|jpg|png)", art)
+                                or any(part in ("", ".", "..", "originals") for part in art.split("/"))):
+                            raise ValueError("Некорректный путь арта")
+                        candidate = (assets_root / art).resolve()
+                        if not candidate.is_relative_to(assets_root) or not candidate.is_file():
+                            raise ValueError(f"Архив арта не найден: {art}")
+                    by_id[cid] = {key: char[key] for key in ("id", "name", "color", "subtitle", "stages", "hpTemplate") if key in char}
                 order = payload.get("characterOrder")
                 if (not isinstance(order, list) or not order or any(not isinstance(item, str) for item in order)
                         or len(set(order)) != len(order) or not set(order).issubset(by_id)):
@@ -210,7 +231,7 @@ def make_handler(edition: str):
                     if isinstance(stage.get("art"), str)
                 }
                 removed_art_paths = old_art_paths - new_art_paths
-                deleted_ids = set(by_id) - active_ids
+                deleted_ids = {char["id"] for char in chars} - active_ids
                 deleted_art_roots = set()
                 for character_id in deleted_ids:
                     for stage in by_id[character_id].get("stages", []):
