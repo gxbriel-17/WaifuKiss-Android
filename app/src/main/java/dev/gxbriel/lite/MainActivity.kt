@@ -321,6 +321,16 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
         LaunchedEffect(store.activeCharacterId, unlockCoordinator.pendingTransition?.transitionId) {
             selected = store.resolveLaunchCharacterId()
         }
+        SideEffect {
+            val screen = when {
+                !store.isAppForeground || store.isFullscreenAdShowing -> null
+                settings -> "settings"
+                isAnyModalOpen -> "modal"
+                page == "preview" -> "gallery_preview"
+                else -> page
+            }
+            store.gameplayAnalytics.screen(screen)
+        }
         val shouldPauseGameplay = page != "game" || !store.isAppForeground ||
             store.isFullscreenAdShowing || isAnyModalOpen || unlockCoordinator.pendingTransition != null
         SideEffect {
@@ -864,6 +874,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                 },
                 onConfirm = { chosen ->
                     nextHeroCandidates = null
+                    MonetizationAnalytics.track("heroine_selected", mapOf("character_id" to chosen.id))
                     pendingHeroConfirmation = chosen
                 },
                 onCancel = {
@@ -897,6 +908,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                 cancelLabel = "Назад",
                 onConfirm = {
                     if (store.confirmNextHeroChoice(chosen.id)) {
+                        MonetizationAnalytics.track("heroine_confirmed", mapOf("character_id" to chosen.id))
                         pendingHeroConfirmation = null
                         launchUnlockFor(chosen)
                     }
