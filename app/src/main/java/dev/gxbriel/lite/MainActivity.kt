@@ -440,6 +440,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                             Icon(Icons.Rounded.Settings, contentDescription = null, tint = Paper)
                         }
                     }
+                    val galleryGridState = rememberLazyGridState()
                     when (page) {
                         "home" -> Home(catalog, store, accent,
                             onPlay = {
@@ -458,7 +459,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                                 onTicketClick = { showTicketDialog = true }
                             )
                         }
-                        "gallery" -> Gallery(catalog, store, accent,
+                        "gallery" -> Gallery(catalog, store, accent, galleryGridState,
                             onPreview = { c, i -> selected = c.id; preview = i; page = "preview" })
                         "preview" -> GalleryPreviewRoute(character, store, preview, accent)
                     }
@@ -1461,8 +1462,8 @@ private fun StageProgressDots(stageCount: Int, completed: Int, accent: Color) {
 @OptIn(FlowPreview::class)
 @Composable
 private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
+                    gridState: androidx.compose.foundation.lazy.grid.LazyGridState,
                     onPreview: (Character, Int) -> Unit) {
-    val gridState = rememberLazyGridState()
     val context = LocalContext.current
     val density = LocalDensity.current
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
@@ -1477,11 +1478,11 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
     var sortMenuExpanded by remember { mutableStateOf(false) }
 
     val progressSnapshot = store.progress
-    val stats = remember(catalog.characters, progressSnapshot) {
-        computeGalleryStats(catalog.characters, progressSnapshot)
+    val stats by remember(catalog.characters, store) {
+        derivedStateOf { computeGalleryStats(catalog.characters, store.progress) }
     }
-    val sortedCharacters = remember(catalog.characters, progressSnapshot, sortMode) {
-        sortGalleryCharacters(catalog.characters, progressSnapshot, sortMode)
+    val sortedCharacters by remember(catalog.characters, store, sortMode) {
+        derivedStateOf { sortGalleryCharacters(catalog.characters, store.progress, sortMode) }
     }
 
     val cardRequestSize = with(density) {
