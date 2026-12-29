@@ -7,7 +7,8 @@ enum class RewardAttemptStatus {
     AD_SHOWING,
     REWARD_CONFIRMED,
     APPLIED,
-    DISMISSED_WITHOUT_REWARD
+    DISMISSED_WITHOUT_REWARD,
+    SHOW_FAILED
 }
 
 data class RewardAttempt(
@@ -36,12 +37,11 @@ class RewardTransactionRepository(
     }
 
     @Synchronized
-    fun markShowing(attemptId: String) {
-        activeAttempts[attemptId]?.let {
-            if (it.status == RewardAttemptStatus.CREATED) {
-                it.status = RewardAttemptStatus.AD_SHOWING
-            }
-        }
+    fun markShowing(attemptId: String): Boolean {
+        val attempt = activeAttempts[attemptId] ?: return false
+        if (attempt.status != RewardAttemptStatus.CREATED) return false
+        attempt.status = RewardAttemptStatus.AD_SHOWING
+        return true
     }
 
     @Synchronized
@@ -79,12 +79,19 @@ class RewardTransactionRepository(
     }
 
     @Synchronized
-    fun markDismissed(attemptId: String) {
-        activeAttempts[attemptId]?.let {
-            if (!it.rewardConfirmed && !it.rewardApplied) {
-                it.status = RewardAttemptStatus.DISMISSED_WITHOUT_REWARD
-            }
-        }
+    fun markDismissed(attemptId: String): Boolean {
+        val attempt = activeAttempts[attemptId] ?: return false
+        if (attempt.status != RewardAttemptStatus.AD_SHOWING) return false
+        attempt.status = RewardAttemptStatus.DISMISSED_WITHOUT_REWARD
+        return true
+    }
+
+    @Synchronized
+    fun markShowFailed(attemptId: String): Boolean {
+        val attempt = activeAttempts[attemptId] ?: return false
+        if (attempt.status != RewardAttemptStatus.CREATED && attempt.status != RewardAttemptStatus.AD_SHOWING) return false
+        attempt.status = RewardAttemptStatus.SHOW_FAILED
+        return true
     }
 
     @Synchronized

@@ -94,6 +94,9 @@ object MonetizationAnalytics {
     }
 
     fun rewardedRequested(type: BoostType) = track("rewarded_requested", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
+    fun rewardedLoadRequested(type: BoostType) = rewardedEvent("rewarded_load_requested", type)
+    fun rewardedEvent(event: String, type: BoostType) = track(event, mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
+    fun rewardedShowFailed(type: BoostType, reason: String) = track("rewarded_show_failed", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded", "reason" to reason))
     fun rewardedLoaded(type: BoostType) = track("rewarded_loaded", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
     fun rewardedLoadFailed(type: BoostType, reason: String) = track("rewarded_load_failed", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded", "reason" to reason))
     fun rewardedShown(type: BoostType) = track("rewarded_shown", mapOf("boost_type" to type.analyticsKey, "ad_format" to "rewarded"))
