@@ -44,11 +44,13 @@ import dev.gxbriel.lite.Muted
 import dev.gxbriel.lite.Panel
 import dev.gxbriel.lite.Paper
 import dev.gxbriel.lite.SettingToggleRow
+import dev.gxbriel.lite.SoundEffects
 import dev.gxbriel.lite.UiTypographyTokens
 
 @Composable
 internal fun GameSettingsDialog(
     store: GameStore,
+    sfx: SoundEffects,
     music: BackgroundMusic,
     accent: Color,
     onDismiss: () -> Unit
@@ -101,7 +103,25 @@ internal fun GameSettingsDialog(
                     SettingToggleRow(
                         label = "Звуки при касании",
                         checked = store.sounds,
-                        onCheckedChange = store::setSoundsEnabled,
+                        onCheckedChange = {
+                            store.setSoundsEnabled(it)
+                            if (!it) sfx.stopVoice()
+                        },
+                        accent = accent,
+                        paper = Paper,
+                        muted = Muted,
+                        ink = Ink,
+                        panel = Panel,
+                        hapticsEnabled = store.haptics,
+                        reducedEffects = store.reducedEffects
+                    )
+                    SettingToggleRow(
+                        label = "Голосовые реакции",
+                        checked = store.voiceEnabled,
+                        onCheckedChange = {
+                            store.updateVoiceEnabled(it)
+                            if (!it) sfx.stopVoice()
+                        },
                         accent = accent,
                         paper = Paper,
                         muted = Muted,

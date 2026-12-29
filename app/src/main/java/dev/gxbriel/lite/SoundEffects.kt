@@ -9,6 +9,7 @@ class SoundEffects(context: Context) {
     private val pool: SoundPool
     private val tapIds: IntArray
     private val commands = AudioCommandQueue()
+    private val voices = VoiceReactions(context)
 
     init {
         val attrs = AudioAttributes.Builder()
@@ -34,7 +35,11 @@ class SoundEffects(context: Context) {
         commands.submit { pool.play(id, 0.72f, 0.72f, 1, 0, rate) }
     }
 
+    fun playVoice(enabled: Boolean) = voices.hit(enabled)
+    fun stopVoice() = voices.stop()
+
     fun release() {
+        voices.release()
         commands.close { pool.release() }
     }
 }
