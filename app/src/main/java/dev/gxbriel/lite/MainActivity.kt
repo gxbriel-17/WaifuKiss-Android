@@ -2827,6 +2827,9 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                         val label = burst.damageLabel ?: continue
                         val scale = 1f - 0.1f * t
                         val baseline = -(damageLabelFillPaint.ascent() + damageLabelFillPaint.descent()) / 2f
+                        val labelAlpha = (alpha * 255f).roundToInt().coerceIn(0, 255)
+                        damageLabelStrokePaint.alpha = labelAlpha
+                        damageLabelFillPaint.alpha = labelAlpha
                         drawIntoCanvas { canvas ->
                             val nativeCanvas = canvas.nativeCanvas
                             nativeCanvas.save()
