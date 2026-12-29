@@ -33,6 +33,7 @@ class RewardManager(
     private val repository: RewardTransactionRepository,
     private val boostManager: BoostManager,
     private val frequencyController: AdFrequencyController,
+    private val emitRewardEvent: (String, BoostType) -> Unit = MonetizationAnalytics::rewardedEvent,
     private val onRewardApplied: (BoostType) -> Unit = {}
 ) {
     @Synchronized
@@ -47,15 +48,15 @@ class RewardManager(
 
     @Synchronized
     fun onAdShown(attemptId: String, type: BoostType) {
-        repository.markShowing(attemptId)
+        if (!repository.markShowing(attemptId)) return
         frequencyController.recordRewardedAdShown()
-        MonetizationAnalytics.rewardedShown(type)
+        emitRewardEvent("rewarded_shown", type)
     }
 
     @Synchronized
     fun onRewardEarned(attemptId: String): Boolean {
         val attempt = repository.confirmReward(attemptId) ?: return false
-        MonetizationAnalytics.rewardedCompleted(attempt.boostType)
+        emitRewardEvent("rewarded_completed", attempt.boostType)
         // Apply the benefit before persisting the receipt. The persistence callback writes the
         // active boost state and applied attempt ID together in the same secure snapshot.
         if (!boostManager.activateBoost(attempt.boostType)) return false
@@ -67,13 +68,17 @@ class RewardManager(
         if (attempt.boostType == BoostType.TAP_POWER || attempt.boostType == BoostType.TENDERNESS_WAVE) {
             onRewardApplied(attempt.boostType)
         }
-        MonetizationAnalytics.rewardGranted(attempt.boostType)
+        emitRewardEvent("reward_granted", attempt.boostType)
         return true
     }
 
     @Synchronized
     fun onAdDismissed(attemptId: String, type: BoostType) {
-        repository.markDismissed(attemptId)
-        MonetizationAnalytics.rewardedDismissed(type)
+        if (repository.markDismissed(attemptId)) emitRewardEvent("rewarded_dismissed_without_reward", type)
+    }
+
+    @Synchronized
+    fun onAdShowFailed(attemptId: String, type: BoostType, reason: String) {
+        if (repository.markShowFailed(attemptId)) MonetizationAnalytics.rewardedShowFailed(type, reason)
     }
 }

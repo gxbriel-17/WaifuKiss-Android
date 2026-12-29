@@ -456,9 +456,12 @@ class GameStore(context: Context, private val catalog: Catalog) {
     }
 
     fun requestRewardedBoost(type: BoostType) {
-        if (!networkMonitor.isOnline) return
-        val attempt = rewardManager.startAttempt(type) ?: return
         MonetizationAnalytics.rewardedRequested(type)
+        if (!networkMonitor.isOnline) {
+            MonetizationAnalytics.rewardedShowFailed(type, "offline")
+            return
+        }
+        val attempt = rewardManager.startAttempt(type) ?: return
         adManager.showRewarded(
             type = type,
             attemptId = attempt.attemptId,
@@ -468,7 +471,7 @@ class GameStore(context: Context, private val catalog: Catalog) {
                 persistSecureState()
             },
             onDismissed = { id -> rewardManager.onAdDismissed(id, type) },
-            onFailedToShow = { id, _ -> rewardManager.onAdDismissed(id, type) }
+            onFailedToShow = { id, reason -> rewardManager.onAdShowFailed(id, type, reason) }
         )
     }
 

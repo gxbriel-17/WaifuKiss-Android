@@ -145,6 +145,35 @@ class Monetization2Test {
     }
 
     @Test
+    fun rewardedFunnelDistinguishesCompletionDismissalAndFailure() {
+        val events = mutableListOf<String>()
+        val repository = RewardTransactionRepository()
+        val rewards = RewardManager(repository, BoostManager(config, clock = { 0L }),
+            AdFrequencyController(config, clock = { 0L }),
+            emitRewardEvent = { event, _ -> events.add(event) })
+
+        val completed = rewards.startAttempt(BoostType.TAP_POWER)!!
+        rewards.onAdShown(completed.attemptId, completed.boostType)
+        rewards.onAdShown(completed.attemptId, completed.boostType)
+        assertTrue(rewards.onRewardEarned(completed.attemptId))
+        rewards.onAdDismissed(completed.attemptId, completed.boostType)
+        assertEquals(listOf("rewarded_shown", "rewarded_completed", "reward_granted"), events)
+
+        val dismissed = rewards.startAttempt(BoostType.TENDERNESS_WAVE)!!
+        rewards.onAdShown(dismissed.attemptId, dismissed.boostType)
+        rewards.onAdDismissed(dismissed.attemptId, dismissed.boostType)
+        rewards.onAdDismissed(dismissed.attemptId, dismissed.boostType)
+        assertEquals("rewarded_dismissed_without_reward", events.last())
+        assertEquals(1, events.count { it == "rewarded_dismissed_without_reward" })
+
+        val failed = rewards.startAttempt(BoostType.TENDERNESS_WAVE)!!
+        rewards.onAdShowFailed(failed.attemptId, failed.boostType, "not_ready")
+        rewards.onAdDismissed(failed.attemptId, failed.boostType)
+        assertEquals(RewardAttemptStatus.SHOW_FAILED, failed.status)
+        assertEquals(5, events.size)
+    }
+
+    @Test
     fun interstitialRulesRespectFreeCharactersOfflineCooldownAndNoFill() {
         var nowMs = 0L
         val freq = AdFrequencyController(config, clock = { nowMs })

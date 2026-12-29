@@ -83,7 +83,7 @@ class YandexAdManager(
         }
         rewardedLoading += type
         rewardedStates[type] = AdSlotState.LOADING
-        MonetizationAnalytics.rewardedRequested(type)
+        MonetizationAnalytics.rewardedLoadRequested(type)
 
         rewardedLoader.loadAd(AdRequest.Builder(unitId).build(), object : RewardedAdLoadListener {
             override fun onAdLoaded(ad: RewardedAd) {
