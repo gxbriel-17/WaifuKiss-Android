@@ -31,6 +31,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -1443,9 +1444,12 @@ internal fun GameScreen(character: Character, p: Progress, accent: Color, store:
                 stageReady && !initiallyAwaiting,
                 Modifier.fillMaxSize()
             ) {
-                store.tap(character)
-                if (store.haptics) hapticEngine.tap(store.comboMultiplier)
-                if (store.sounds) sfx.playTap()
+                val result = store.tap(character)
+                if (result.totalMilliHp > 0) {
+                    if (store.haptics) hapticEngine.tap(store.comboMultiplier)
+                    if (store.sounds) sfx.playTap()
+                }
+                result
             }
             LiquidComboIndicator(
                 visualState = store.comboVisualState,
@@ -2549,20 +2553,22 @@ private fun Artwork(character: Character, index: Int, modifier: Modifier = Modif
     val artworkModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && revealProgress != null) {
         val density = LocalDensity.current
         val initialRadius = with(density) { 5.dp.toPx() }
-        val initialBlur = remember(initialRadius) { BlurEffect(initialRadius, initialRadius, TileMode.Decal) }
-        // The radius is constant while fog is visible. Avoid invalidating the
-        // artwork layer on every animation frame in that interval.
+        val blurSteps = remember(initialRadius) {
+            Array(9) { step ->
+                if (step == 0) null else {
+                    val radius = initialRadius * step / 8f
+                    BlurEffect(radius, radius, TileMode.Decal)
+                }
+            }
+        }
+        // Reuse effects while the reveal moves through visually similar radii.
         val blurFraction = remember(revealProgress) {
-            androidx.compose.runtime.derivedStateOf { artworkBlurFraction(revealProgress.value) }
+            androidx.compose.runtime.derivedStateOf {
+                (artworkBlurFraction(revealProgress.value) * 8f).roundToInt().coerceIn(0, 8)
+            }
         }
         modifier.graphicsLayer {
-            val fraction = blurFraction.value
-            val radius = initialRadius * fraction
-            renderEffect = when {
-                fraction == 1f -> initialBlur
-                radius > 0.25f -> BlurEffect(radius, radius, TileMode.Decal)
-                else -> null
-            }
+            renderEffect = blurSteps[blurFraction.value]
         }
     } else {
         modifier
@@ -2602,14 +2608,21 @@ private fun Artwork(character: Character, index: Int, modifier: Modifier = Modif
     }
 }
 
-private data class Burst(val point: Offset, val born: Long, val isCelebration: Boolean = false)
+private data class Burst(val point: Offset, val born: Long, val isCelebration: Boolean = false, val damageMilli: Int = 0) {
+    val damageLabel: String? = when {
+        damageMilli <= 0 -> null
+        damageMilli % 1000 == 0 -> "+${damageMilli / 1000}"
+        else -> "+%.1f".format(java.util.Locale.ROOT, damageMilli / 1000f)
+    }
+}
 
 /** One draw layer, bounded particles, and no independent animation coroutine per tap. */
 @Composable
 private fun TapArtwork(character: Character, index: Int, accent: Color,
                        enabled: Boolean, progress: State<Float>, targetProgress: Float,
                        reducedEffects: Boolean, completionPulse: Boolean,
-                       modifier: Modifier, onTap: () -> Unit) {
+                       modifier: Modifier, onTap: () -> TapCalculationResult) {
+    val motionReduced = reducedEffects || !android.animation.ValueAnimator.areAnimatorsEnabled()
     val normalizedProgress = targetProgress.coerceIn(0f, 1f)
     val blurT = ((normalizedProgress - 0.55f) / 0.45f).coerceIn(0f, 1f)
     val smoothReveal = blurT * blurT * (3f - 2f * blurT)
@@ -2648,7 +2661,7 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
     var lastTouchNorm by remember(character.id) { mutableStateOf(Offset(0.5f, 0.5f)) }
     val touchWave = remember(character.id, index) {
         { bursts.lastOrNull()?.let { burst ->
-            ((now.longValue - burst.born) / 520_000_000f).coerceIn(0f, 1f)
+            ((now.longValue - burst.born) / 380_000_000f).coerceIn(0f, 1f)
         } ?: 1f }
     }
     val heart = remember { Path() }
@@ -2659,16 +2672,20 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                     val time = System.nanoTime()
                     now.longValue = time
                     bursts.removeAll {
-                        time - it.born >= if (it.isCelebration) 1_050_000_000L else 520_000_000L
+                        time - it.born >= if (it.isCelebration) 1_050_000_000L else 380_000_000L
                     }
                     if (bursts.isEmpty()) hasActiveBursts = false
                 }
             }
         }
     }
+    val density = LocalDensity.current
+    val damageLabels = remember(density) {
+        android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(8)
+    }
     var celebrationPlayed by remember(character.id, index) { mutableStateOf(false) }
     LaunchedEffect(completionPulse, artSize) {
-        if (completionPulse && !celebrationPlayed && artSize.width > 0 && artSize.height > 0) {
+        if (completionPulse && !motionReduced && !celebrationPlayed && artSize.width > 0 && artSize.height > 0) {
             celebrationPlayed = true
             val time = System.nanoTime()
             bursts.add(Burst(Offset(artSize.width / 2f, artSize.height / 2f), time, isCelebration = true))
@@ -2686,6 +2703,8 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
         }
         .clickable(interactionSource = interaction, indication = null, enabled = enabled,
             role = Role.Button, onClickLabel = "Коснуться изображения") {
+            val result = onTap()
+            if (result.totalMilliHp <= 0) return@clickable
             val origin = touch[0] ?: Offset(artSize.width / 2f, artSize.height / 2f)
             if (artSize.width > 0 && artSize.height > 0) {
                 lastTouchNorm = Offset(
@@ -2694,32 +2713,33 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                 )
             }
             touch[0] = null
-            if (!reducedEffects) {
+            if (!motionReduced) {
                 zoomJob[0]?.cancel()
                 zoomJob[0] = scope.launch {
                     tapZoom.snapTo(1.03f)
                     tapZoom.animateTo(
                         targetValue = 1f,
                         animationSpec = spring(
-                            dampingRatio = 0.58f,
-                            stiffness = 450f
+                            dampingRatio = 0.52f,
+                            stiffness = 680f
                         )
                     )
                 }
             }
-            val time = System.nanoTime()
-            if (bursts.size >= 12) bursts.removeAt(0)
-            bursts.add(Burst(origin, time))
-            hasActiveBursts = true
-            now.longValue = time
-            onTap()
+            if (!motionReduced) {
+                val time = System.nanoTime()
+                if (bursts.size >= 5) bursts.removeAt(0)
+                bursts.add(Burst(origin, time, damageMilli = result.totalMilliHp))
+                hasActiveBursts = true
+                now.longValue = time
+            }
         }) {
         FogRevealBox(
             progress = progress,
             accent = accent,
             lastTouchNormalized = lastTouchNorm,
             touchPulse = touchWave,
-            reducedEffects = reducedEffects,
+            reducedEffects = motionReduced,
             modifier = Modifier.fillMaxSize()
         ) {
             Crossfade(targetState = index, animationSpec = tween(180), label = "art transition",
@@ -2742,8 +2762,7 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                 )
             }
         }
-        if (hasActiveBursts) {
-            val heartBitmap = remember {
+    val heartBitmap = remember { lazy {
                 val sizePx = 48
                 val bmp = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
                 val c = android.graphics.Canvas(bmp)
@@ -2762,13 +2781,14 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                 }
                 c.drawPath(path, p)
                 bmp.asImageBitmap()
-            }
+            } }
+    val accentFilter = remember(accent) { androidx.compose.ui.graphics.ColorFilter.tint(accent) }
+    val paperFilter = remember { androidx.compose.ui.graphics.ColorFilter.tint(Paper) }
+        if (hasActiveBursts) {
             Canvas(Modifier.matchParentSize()) {
                 val time = now.longValue
-                val accentFilter = androidx.compose.ui.graphics.ColorFilter.tint(accent)
-                val paperFilter = androidx.compose.ui.graphics.ColorFilter.tint(Paper)
                 for (burst in bursts) {
-                    val duration = if (burst.isCelebration) 1_050_000_000f else 520_000_000f
+                    val duration = if (burst.isCelebration) 1_050_000_000f else 380_000_000f
                     val t = ((time - burst.born) / duration).coerceIn(0f, 1f)
                     val alpha = (1f - t) * 0.85f
                     drawCircle(
@@ -2779,12 +2799,41 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                     drawCircle(accent.copy(alpha = alpha * 0.7f),
                         radius = (12f + 64f * t).dp.toPx(), center = burst.point,
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.4.dp.toPx()))
-                    drawCircle(Paper.copy(alpha = alpha * 0.5f),
-                        radius = (6f + 42f * t).dp.toPx(), center = burst.point,
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx()))
-                    val count = if (burst.isCelebration) 10 else 4
+                    val count = if (burst.isCelebration) 8 else 3
                     val step = if (burst.isCelebration) 36f else 40f
                     val startAngle = if (burst.isCelebration) 0f else -150f
+                    if (burst.damageMilli > 0) {
+                        val x = burst.point.x.coerceIn(22.dp.toPx(), (size.width - 22.dp.toPx()).coerceAtLeast(22.dp.toPx()))
+                        val y = (burst.point.y - (18f + 38f * t).dp.toPx()).coerceAtLeast(20.dp.toPx())
+                        val label = burst.damageLabel ?: continue
+                        val bitmap = damageLabels.get(label) ?: run {
+                            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                                textAlign = android.graphics.Paint.Align.CENTER
+                                textSize = 17.sp.toPx()
+                            }
+                            val padding = 4.dp.toPx()
+                            val image = android.graphics.Bitmap.createBitmap(
+                                (paint.measureText(label) + padding * 2).toInt().coerceAtLeast(1),
+                                (paint.textSize * 1.5f + padding * 2).toInt().coerceAtLeast(1),
+                                android.graphics.Bitmap.Config.ARGB_8888
+                            )
+                            val canvas = android.graphics.Canvas(image)
+                            val baseline = image.height / 2f - (paint.ascent() + paint.descent()) / 2f
+                            paint.style = android.graphics.Paint.Style.STROKE
+                            paint.strokeWidth = 3.dp.toPx()
+                            paint.color = android.graphics.Color.rgb(35, 15, 37)
+                            canvas.drawText(label, image.width / 2f, baseline, paint)
+                            paint.style = android.graphics.Paint.Style.FILL
+                            paint.color = android.graphics.Color.rgb(255, 224, 238)
+                            canvas.drawText(label, image.width / 2f, baseline, paint)
+                            image.asImageBitmap().also { damageLabels.put(label, it) }
+                        }
+                        val w = (bitmap.width * (1f - 0.1f * t)).toInt().coerceAtLeast(1)
+                        val h = (bitmap.height * (1f - 0.1f * t)).toInt().coerceAtLeast(1)
+                        drawImage(bitmap, dstOffset = androidx.compose.ui.unit.IntOffset((x - w / 2f).toInt(), (y - h / 2f).toInt()),
+                            dstSize = androidx.compose.ui.unit.IntSize(w, h), alpha = alpha)
+                    }
                     repeat(count) { i ->
                         val angle = (startAngle + i * step) * Math.PI.toFloat() / 180f
                         val maxDist = if (burst.isCelebration) 96f else 54f
@@ -2795,7 +2844,7 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                         val drawSize = (s * 4f).toInt().coerceAtLeast(1)
                         val half = drawSize / 2
                         drawImage(
-                            image = heartBitmap,
+                            image = heartBitmap.value,
                             dstOffset = androidx.compose.ui.unit.IntOffset(x.toInt() - half, y.toInt() - half),
                             dstSize = androidx.compose.ui.unit.IntSize(drawSize, drawSize),
                             alpha = alpha,
