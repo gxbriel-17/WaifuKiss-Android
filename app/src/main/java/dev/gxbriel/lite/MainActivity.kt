@@ -269,6 +269,7 @@ class MainActivity : ComponentActivity() {
         }
         store?.flush()
         store?.onAppPaused()
+        sfx?.stopVoice()
         music?.pause()
         super.onStop()
     }
@@ -337,6 +338,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
             store.isFullscreenAdShowing || isAnyModalOpen || unlockCoordinator.pendingTransition != null
         SideEffect {
             store.updateGameplayPause(shouldPauseGameplay)
+            if (shouldPauseGameplay || !store.sounds || !store.voiceEnabled) sfx.stopVoice()
         }
         LaunchedEffect(unlockCoordinator) {
             unlockCoordinator.restorePendingIfNeeded()
@@ -553,7 +555,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                         SettingToggleRow(
                             label = "Звуки при касании",
                             checked = store.sounds,
-                            onCheckedChange = store::setSoundsEnabled,
+                            onCheckedChange = { store.setSoundsEnabled(it); if (!it) sfx.stopVoice() },
                             accent = accent,
                             paper = Paper,
                             muted = Muted,
@@ -561,6 +563,13 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                             panel = Panel,
                             hapticsEnabled = store.haptics,
                             reducedEffects = store.reducedEffects
+                        )
+                        SettingToggleRow(
+                            label = "Голосовые реакции",
+                            checked = store.voiceEnabled,
+                            onCheckedChange = { store.updateVoiceEnabled(it); if (!it) sfx.stopVoice() },
+                            accent = accent, paper = Paper, muted = Muted, ink = Ink, panel = Panel,
+                            hapticsEnabled = store.haptics, reducedEffects = store.reducedEffects
                         )
                         SettingToggleRow(
                             label = "Фоновая музыка",
@@ -1447,7 +1456,11 @@ internal fun GameScreen(character: Character, p: Progress, accent: Color, store:
                 val result = store.tap(character)
                 if (result.totalMilliHp > 0) {
                     if (store.haptics) hapticEngine.tap(store.comboMultiplier)
-                    if (store.sounds) sfx.playTap()
+                    if (store.sounds) {
+                        sfx.playTap()
+                        sfx.playVoice(store.voiceEnabled && store.isAppForeground &&
+                            !store.isGameplayPaused && !store.isFullscreenAdShowing)
+                    }
                 }
                 result
             }

@@ -44,6 +44,12 @@ class GameStore(context: Context, private val catalog: Catalog) {
         private set
     var sounds by mutableStateOf(prefs.getBoolean("sounds", true))
         private set
+    var voiceEnabled by mutableStateOf(prefs.getBoolean("voice_enabled", true))
+        private set
+    fun updateVoiceEnabled(enabled: Boolean) {
+        voiceEnabled = enabled
+        prefs.edit().putBoolean("voice_enabled", enabled).apply()
+    }
     var musicEnabled by mutableStateOf(prefs.getBoolean("music_enabled", true))
         private set
     var musicVolume by mutableFloatStateOf(prefs.getFloat("music_volume", 0.5f).coerceIn(0f, 1f))
