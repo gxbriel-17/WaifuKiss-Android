@@ -2679,8 +2679,8 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
             }
         }
     }
-    val density = LocalDensity.current
-    val damageLabels = remember(density) {
+    val labelDensity = LocalDensity.current
+    val damageLabels = remember(labelDensity) {
         android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(8)
     }
     var celebrationPlayed by remember(character.id, index) { mutableStateOf(false) }
