@@ -133,7 +133,7 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
-        jankStats = JankStats.createAndTrack(window) { frame ->
+        if (BuildConfig.DEBUG) jankStats = JankStats.createAndTrack(window) { frame ->
             sessionFrames += 1
             if (frame.isJank) sessionJankFrames += 1
         }
@@ -2608,7 +2608,7 @@ private fun Artwork(character: Character, index: Int, modifier: Modifier = Modif
     }
 }
 
-private data class Burst(val point: Offset, val born: Long, val isCelebration: Boolean = false, val damageMilli: Int = 0) {
+private data class Burst(val point: Offset, val born: Long, val isCelebration: Boolean = false, val damageMilli: Int = 0, val damageBitmap: androidx.compose.ui.graphics.ImageBitmap? = null) {
     val damageLabel: String? = when {
         damageMilli <= 0 -> null
         damageMilli % 1000 == 0 -> "+${damageMilli / 1000}"
@@ -2683,6 +2683,53 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
     val damageLabels = remember(labelDensity) {
         android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(8)
     }
+    fun damageBitmap(label: String): androidx.compose.ui.graphics.ImageBitmap = damageLabels.get(label) ?: run {
+        val image = with(labelDensity) {
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                textAlign = android.graphics.Paint.Align.CENTER
+                textSize = 17.sp.toPx()
+            }
+            val padding = 4.dp.toPx()
+            val image = android.graphics.Bitmap.createBitmap(
+                (paint.measureText(label) + padding * 2).toInt().coerceAtLeast(1),
+                (paint.textSize * 1.5f + padding * 2).toInt().coerceAtLeast(1),
+                android.graphics.Bitmap.Config.ARGB_8888
+            )
+            val canvas = android.graphics.Canvas(image)
+            val baseline = image.height / 2f - (paint.ascent() + paint.descent()) / 2f
+            paint.style = android.graphics.Paint.Style.STROKE
+            paint.strokeWidth = 3.dp.toPx()
+            paint.color = android.graphics.Color.rgb(35, 15, 37)
+            canvas.drawText(label, image.width / 2f, baseline, paint)
+            paint.style = android.graphics.Paint.Style.FILL
+            paint.color = android.graphics.Color.rgb(255, 224, 238)
+            canvas.drawText(label, image.width / 2f, baseline, paint)
+            image.asImageBitmap()
+        }
+        damageLabels.put(label, image)
+        image
+    }
+    val heartBitmap = remember {
+                val sizePx = 48
+                val bmp = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
+                val c = android.graphics.Canvas(bmp)
+                val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    style = android.graphics.Paint.Style.FILL
+                }
+                val cx = sizePx / 2f
+                val cy = sizePx / 2f
+                val s = sizePx * 0.26f
+                val path = android.graphics.Path().apply {
+                    moveTo(cx, cy + s)
+                    cubicTo(cx - s * 2f, cy - s * 0.5f, cx - s * 0.8f, cy - s * 1.7f, cx, cy - s * 0.35f)
+                    cubicTo(cx + s * 0.8f, cy - s * 1.7f, cx + s * 2f, cy - s * 0.5f, cx, cy + s)
+                    close()
+                }
+                c.drawPath(path, p)
+                bmp.asImageBitmap()
+            }
     var celebrationPlayed by remember(character.id, index) { mutableStateOf(false) }
     LaunchedEffect(completionPulse, artSize) {
         if (completionPulse && !motionReduced && !celebrationPlayed && artSize.width > 0 && artSize.height > 0) {
@@ -2729,7 +2776,8 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
             if (!motionReduced) {
                 val time = System.nanoTime()
                 if (bursts.size >= 5) bursts.removeAt(0)
-                bursts.add(Burst(origin, time, damageMilli = result.totalMilliHp))
+                val burst = Burst(origin, time, damageMilli = result.totalMilliHp)
+                bursts.add(burst.copy(damageBitmap = burst.damageLabel?.let { damageBitmap(it) }))
                 hasActiveBursts = true
                 now.longValue = time
             }
@@ -2762,26 +2810,6 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                 )
             }
         }
-    val heartBitmap = remember { lazy {
-                val sizePx = 48
-                val bmp = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
-                val c = android.graphics.Canvas(bmp)
-                val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.WHITE
-                    style = android.graphics.Paint.Style.FILL
-                }
-                val cx = sizePx / 2f
-                val cy = sizePx / 2f
-                val s = sizePx * 0.26f
-                val path = android.graphics.Path().apply {
-                    moveTo(cx, cy + s)
-                    cubicTo(cx - s * 2f, cy - s * 0.5f, cx - s * 0.8f, cy - s * 1.7f, cx, cy - s * 0.35f)
-                    cubicTo(cx + s * 0.8f, cy - s * 1.7f, cx + s * 2f, cy - s * 0.5f, cx, cy + s)
-                    close()
-                }
-                c.drawPath(path, p)
-                bmp.asImageBitmap()
-            } }
     val accentFilter = remember(accent) { androidx.compose.ui.graphics.ColorFilter.tint(accent) }
     val paperFilter = remember { androidx.compose.ui.graphics.ColorFilter.tint(Paper) }
         if (hasActiveBursts) {
@@ -2806,29 +2834,7 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                         val x = burst.point.x.coerceIn(22.dp.toPx(), (size.width - 22.dp.toPx()).coerceAtLeast(22.dp.toPx()))
                         val y = (burst.point.y - (18f + 38f * t).dp.toPx()).coerceAtLeast(20.dp.toPx())
                         val label = burst.damageLabel ?: continue
-                        val bitmap = damageLabels.get(label) ?: run {
-                            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-                                textAlign = android.graphics.Paint.Align.CENTER
-                                textSize = 17.sp.toPx()
-                            }
-                            val padding = 4.dp.toPx()
-                            val image = android.graphics.Bitmap.createBitmap(
-                                (paint.measureText(label) + padding * 2).toInt().coerceAtLeast(1),
-                                (paint.textSize * 1.5f + padding * 2).toInt().coerceAtLeast(1),
-                                android.graphics.Bitmap.Config.ARGB_8888
-                            )
-                            val canvas = android.graphics.Canvas(image)
-                            val baseline = image.height / 2f - (paint.ascent() + paint.descent()) / 2f
-                            paint.style = android.graphics.Paint.Style.STROKE
-                            paint.strokeWidth = 3.dp.toPx()
-                            paint.color = android.graphics.Color.rgb(35, 15, 37)
-                            canvas.drawText(label, image.width / 2f, baseline, paint)
-                            paint.style = android.graphics.Paint.Style.FILL
-                            paint.color = android.graphics.Color.rgb(255, 224, 238)
-                            canvas.drawText(label, image.width / 2f, baseline, paint)
-                            image.asImageBitmap().also { damageLabels.put(label, it) }
-                        }
+                        val bitmap = burst.damageBitmap ?: continue
                         val w = (bitmap.width * (1f - 0.1f * t)).toInt().coerceAtLeast(1)
                         val h = (bitmap.height * (1f - 0.1f * t)).toInt().coerceAtLeast(1)
                         drawImage(bitmap, dstOffset = androidx.compose.ui.unit.IntOffset((x - w / 2f).toInt(), (y - h / 2f).toInt()),
@@ -2844,7 +2850,7 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                         val drawSize = (s * 4f).toInt().coerceAtLeast(1)
                         val half = drawSize / 2
                         drawImage(
-                            image = heartBitmap.value,
+                            image = heartBitmap,
                             dstOffset = androidx.compose.ui.unit.IntOffset(x.toInt() - half, y.toInt() - half),
                             dstSize = androidx.compose.ui.unit.IntSize(drawSize, drawSize),
                             alpha = alpha,

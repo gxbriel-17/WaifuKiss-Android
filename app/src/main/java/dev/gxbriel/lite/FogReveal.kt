@@ -214,11 +214,11 @@ private fun FogLayer(
     content: @Composable () -> Unit
 ) {
     // Slow cloud drift needs fewer updates than the touch and reveal effects.
-    val timeState = if (!reducedEffects) produceState(0f) {
+    val timeState = if (!reducedEffects && BuildConfig.FOG_DRIFT_MS > 0) produceState(0f) {
         val start = android.os.SystemClock.elapsedRealtime()
         while (true) {
             value = ((android.os.SystemClock.elapsedRealtime() - start) % 1_000_000L) / 1000f
-            delay(80)
+            delay(BuildConfig.FOG_DRIFT_MS.toLong())
         }
     } else null
 

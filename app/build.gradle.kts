@@ -91,6 +91,7 @@ android {
         buildConfigField("String", "APPMETRICA_API_KEY", "\"$metricaKey\"")
         buildConfigField("boolean", "USE_YANDEX_DEMO_ADS", "false")
         buildConfigField("boolean", "BENCHMARK_TRACE", "false")
+        buildConfigField("int", "FOG_DRIFT_MS", "80")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     sourceSets["main"].assets.setSrcDirs(listOf(stagedEditionAssets))
@@ -136,6 +137,7 @@ android {
         create("benchmark") {
             initWith(getByName("release"))
             buildConfigField("boolean", "BENCHMARK_TRACE", "true")
+            buildConfigField("int", "FOG_DRIFT_MS", providers.gradleProperty("fogDriftMs").orElse("0").get().toInt().toString())
             applicationIdSuffix = ".benchmark"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
