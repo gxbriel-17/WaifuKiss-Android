@@ -6,12 +6,6 @@ import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +14,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.async
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.produceState
@@ -218,20 +213,14 @@ private fun FogLayer(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val timeState = if (!reducedEffects) {
-        val infiniteTransition = rememberInfiniteTransition(label = "fog_drift")
-        infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1000f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 1_000_000, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart
-            ),
-            label = "fog_time"
-        )
-    } else {
-        null
-    }
+    // Slow cloud drift needs fewer updates than the touch and reveal effects.
+    val timeState = if (!reducedEffects) produceState(0f) {
+        val start = android.os.SystemClock.elapsedRealtime()
+        while (true) {
+            value = ((android.os.SystemClock.elapsedRealtime() - start) % 1_000_000L) / 1000f
+            delay(80)
+        }
+    } else null
 
     Box(modifier = modifier) {
         Box(Modifier.fillMaxSize()) {

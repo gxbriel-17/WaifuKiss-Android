@@ -153,7 +153,7 @@ fun AffinityProgressBar(
         } else {
             animatedProgress.animateTo(
                 target,
-                animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 110, easing = FastOutSlowInEasing)
             )
         }
     }
