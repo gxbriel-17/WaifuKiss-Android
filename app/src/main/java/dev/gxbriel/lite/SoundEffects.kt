@@ -36,6 +36,7 @@ class SoundEffects(context: Context) {
     }
 
     fun playVoice(enabled: Boolean) = voices.hit(enabled)
+    fun setVoiceVolume(volume: Float) = voices.setVolume(volume)
     fun stopVoice() = voices.stop()
 
     fun release() {

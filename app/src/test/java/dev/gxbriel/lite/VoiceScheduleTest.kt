@@ -35,15 +35,25 @@ class VoiceScheduleTest {
         repeat(15) { previous -> repeat(50) { assertNotEquals(previous, schedule.choose(15, previous)) } }
     }
 
-    @Test fun categoryDistributionApproximates75To25() {
+    @Test fun categoryDistributionApproximatesTargetWeights() {
         val schedule = VoiceSchedule(Random(7))
-        var shorts = 0
+        var ah = 0
+        var oh = 0
+        var mmm = 0
+        var moan = 0
         val total = 10_000
         repeat(total) {
-            if (schedule.category() == VoiceCategory.SHORT) shorts++
+            when (schedule.category()) {
+                VoiceCategory.AH -> ah++
+                VoiceCategory.OH -> oh++
+                VoiceCategory.MMM -> mmm++
+                VoiceCategory.MOAN -> moan++
+            }
         }
-        val ratio = shorts.toDouble() / total
-        assertTrue("Expected ~0.75 short ratio, got $ratio", ratio in 0.72..0.78)
+        assertTrue("Expected ~0.30 AH, got ${ah.toDouble() / total}", ah.toDouble() / total in 0.27..0.33)
+        assertTrue("Expected ~0.2625 OH, got ${oh.toDouble() / total}", oh.toDouble() / total in 0.23..0.295)
+        assertTrue("Expected ~0.1875 MMM, got ${mmm.toDouble() / total}", mmm.toDouble() / total in 0.16..0.215)
+        assertTrue("Expected ~0.25 MOAN, got ${moan.toDouble() / total}", moan.toDouble() / total in 0.22..0.28)
     }
 
     @Test fun chooseAvoidingRecentSkipsLastThreeWhenPossible() {
@@ -54,7 +64,6 @@ class VoiceScheduleTest {
             val picked = schedule.chooseAvoidingRecent(available, recent)
             assertTrue("Picked $picked from recent $recent", picked !in recent)
         }
-        // Falls back cleanly when all available items are in recent
         val small = listOf(1, 2)
         val smallPicked = schedule.chooseAvoidingRecent(small, listOf(1, 2))
         assertTrue(smallPicked in small)

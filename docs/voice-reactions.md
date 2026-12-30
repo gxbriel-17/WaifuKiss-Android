@@ -1,18 +1,19 @@
 # Voice reactions
 
-Two logical categories share one `VoiceSchedule` and one single-stream `SoundPool`:
+Four logical categories share one `VoiceSchedule` and one single-stream `SoundPool`:
 
-1. **Short Reactions (`SHORT`, 75% weight):**
-   - Packaged in `res/raw` as `voice_short_{ah,mmm,oh}_<n>.wav` (14 stereo 44.1 kHz 16-bit PCM files).
-   - Normalized to match the active RMS (~1279) and peak cap (<= 4711) of the existing moans without clipping.
-   - Durations range from 841 ms to 2014 ms.
+| Category | Weight | Source |
+|---|---|---|
+| `AH` (Ах) | 30% | `voice_short_ah_{1,6,11,12}.wav` |
+| `OH` (Ох) | 26.25% | `voice_short_oh_{2,3,4,5,7,13,14}.wav` |
+| `MMM` (Ммм) | 18.75% | `voice_short_mmm_{8,9,10}.wav` |
+| `MOAN` (Стоны) | 25% | 60 files `voice_{original,up15,down15,up25}_{3..17}.wav` (55/20/15/10 pitch-group weights) |
 
-2. **Moans (`MOAN`, 25% weight):**
-   - Existing 60 files `voice_{original,up15,down15,up25}_{3..17}.wav` (0.42–0.76 s).
-   - Preserves the 55/20/15/10 pitch-group weights within the Moans category.
+## Loudness & Settings
+- All 74 WAV files (60 moans + 14 short reactions) are normalized to a uniform active RMS (~1500) with peak headroom <= 8675/32767 (no clipping).
+- Single **«Голосовые реакции»** toggle and single **«Громкость голоса»** slider (0–100%, **50%** default), persisted in `SharedPreferences`.
 
 ## Scheduling & Audio Behavior
-- Counts accepted gameplay hits only: triggers every 35–55 hits with a 3 s minimum interval between starts.
-- Excludes the last 3 played clips within the chosen category (when enough variants exist) and falls back to the other category if the chosen one has no ready samples.
-- Channel busy guard uses each clip's actual duration plus a 200 ms margin (`durationMs + 200 ms`), preventing overlap or premature cutoff of longer clips.
-- Controlled by the single **«Голосовые реакции»** setting; stops immediately on gameplay pause, sound off, or `onStop`.
+- Triggers every 35–55 accepted gameplay hits with a 3 s minimum interval between starts.
+- Excludes up to the last 3 played clips per category and falls back across categories if a category has no ready samples.
+- Busy channel guard uses actual clip duration + 200 ms margin (`durationMs + 200 ms`), preventing overlap or cutoff.

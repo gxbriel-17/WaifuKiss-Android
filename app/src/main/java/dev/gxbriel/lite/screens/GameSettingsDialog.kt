@@ -44,11 +44,13 @@ import dev.gxbriel.lite.Muted
 import dev.gxbriel.lite.Panel
 import dev.gxbriel.lite.Paper
 import dev.gxbriel.lite.SettingToggleRow
+import dev.gxbriel.lite.SoundEffects
 import dev.gxbriel.lite.UiTypographyTokens
 
 @Composable
 internal fun GameSettingsDialog(
     store: GameStore,
+    sfx: SoundEffects,
     music: BackgroundMusic,
     accent: Color,
     onDismiss: () -> Unit
@@ -122,6 +124,39 @@ internal fun GameSettingsDialog(
                         hapticsEnabled = store.haptics,
                         reducedEffects = store.reducedEffects
                     )
+                    Column(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Громкость голоса", style = UiTypographyTokens.caption, color = Muted)
+                            Text("${(store.voiceVolume * 100).toInt()}%", style = UiTypographyTokens.caption, color = Paper)
+                        }
+                        val sliderCtx = LocalContext.current
+                        val sliderHaptic = remember(sliderCtx) { HapticEngine(sliderCtx) }
+                        var lastStep by remember { mutableIntStateOf((store.voiceVolume * 20).toInt()) }
+                        MusicVolumeSlider(
+                            value = store.voiceVolume,
+                            onValueChange = {
+                                val step = (it * 20).toInt()
+                                if (step != lastStep) {
+                                    lastStep = step
+                                    if (store.haptics) sliderHaptic.sliderTick()
+                                }
+                                store.updateVoiceVolume(it)
+                                sfx.setVoiceVolume(it)
+                            },
+                            onValueChangeFinished = store::persistVoiceVolume,
+                            accent = accent,
+                            paper = Paper,
+                            ink = Ink,
+                            reducedEffects = store.reducedEffects
+                        )
+                    }
                     SettingToggleRow(
                         label = "Фоновая музыка",
                         checked = store.musicEnabled,

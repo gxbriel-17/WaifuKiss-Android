@@ -4,11 +4,14 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
 import android.os.SystemClock
+import java.util.EnumMap
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
 
 internal enum class VoiceCategory {
-    SHORT,
+    AH,
+    OH,
+    MMM,
     MOAN,
 }
 
@@ -35,9 +38,15 @@ internal class VoiceSchedule(private val random: Random = Random.Default) {
         remaining = random.nextInt(35, 56)
     }
 
-    /** 75% Short Reactions, 25% Moans. */
-    fun category(): VoiceCategory =
-        if (random.nextInt(100) < 75) VoiceCategory.SHORT else VoiceCategory.MOAN
+    /**
+     * 30% AH, 26.25% OH, 18.75% MMM, 25% MOAN (total 10,000 basis points).
+     */
+    fun category(): VoiceCategory = when (random.nextInt(10_000)) {
+        in 0..2999 -> VoiceCategory.AH
+        in 3000..5624 -> VoiceCategory.OH
+        in 5625..7499 -> VoiceCategory.MMM
+        else -> VoiceCategory.MOAN
+    }
 
     /** 55/20/15/10 pitch-variant weights within the Moans category. */
     fun group(): Int = when (random.nextInt(100)) {
@@ -67,14 +76,14 @@ internal class VoiceSchedule(private val random: Random = Random.Default) {
 }
 
 internal class VoiceReactions(context: Context) {
-    private val shortClips = arrayOf(
+    private val ahClips = arrayOf(
         VoiceClip(R.raw.voice_short_ah_1, 846),
         VoiceClip(R.raw.voice_short_ah_6, 856),
         VoiceClip(R.raw.voice_short_ah_11, 841),
         VoiceClip(R.raw.voice_short_ah_12, 2014),
-        VoiceClip(R.raw.voice_short_mmm_8, 861),
-        VoiceClip(R.raw.voice_short_mmm_9, 861),
-        VoiceClip(R.raw.voice_short_mmm_10, 851),
+    )
+
+    private val ohClips = arrayOf(
         VoiceClip(R.raw.voice_short_oh_2, 861),
         VoiceClip(R.raw.voice_short_oh_3, 851),
         VoiceClip(R.raw.voice_short_oh_4, 841),
@@ -82,6 +91,12 @@ internal class VoiceReactions(context: Context) {
         VoiceClip(R.raw.voice_short_oh_7, 865),
         VoiceClip(R.raw.voice_short_oh_13, 1236),
         VoiceClip(R.raw.voice_short_oh_14, 1240),
+    )
+
+    private val mmmClips = arrayOf(
+        VoiceClip(R.raw.voice_short_mmm_8, 861),
+        VoiceClip(R.raw.voice_short_mmm_9, 861),
+        VoiceClip(R.raw.voice_short_mmm_10, 851),
     )
 
     private val moanGroups = arrayOf(
@@ -98,14 +113,18 @@ internal class VoiceReactions(context: Context) {
 
     private val ready = ConcurrentHashMap<Int, Boolean>()
     private val sampleDurationsMs = ConcurrentHashMap<Int, Int>()
-    private val shortSamples: IntArray
+    private val ahSamples: IntArray
+    private val ohSamples: IntArray
+    private val mmmSamples: IntArray
     private val moanSamples: Array<IntArray>
     private val schedule = VoiceSchedule()
     private val commands = AudioCommandQueue()
-    private val recentShort = ArrayDeque<Int>(RECENT_LIMIT)
-    private val recentMoan = ArrayDeque<Int>(RECENT_LIMIT)
+    private val recentByCategory = EnumMap<VoiceCategory, ArrayDeque<Int>>(VoiceCategory::class.java).apply {
+        VoiceCategory.entries.forEach { put(it, ArrayDeque(RECENT_LIMIT)) }
+    }
 
     @Volatile private var generation = 0L
+    @Volatile private var volume = DEFAULT_VOLUME
     private var stream = 0
     private var busyUntil = 0L
     private var released = false
@@ -113,12 +132,15 @@ internal class VoiceReactions(context: Context) {
     init {
         val appContext = context.applicationContext
         pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) ready[id] = true }
-        shortSamples = IntArray(shortClips.size) { index ->
-            val clip = shortClips[index]
+        fun loadClips(clips: Array<VoiceClip>): IntArray = IntArray(clips.size) { index ->
+            val clip = clips[index]
             val id = pool.load(appContext, clip.resId, 1)
             sampleDurationsMs[id] = clip.durationMs
             id
         }
+        ahSamples = loadClips(ahClips)
+        ohSamples = loadClips(ohClips)
+        mmmSamples = loadClips(mmmClips)
         moanSamples = Array(moanGroups.size) { group ->
             IntArray(moanGroups[group].size) { index ->
                 val id = pool.load(appContext, moanGroups[group][index], 1)
@@ -128,49 +150,66 @@ internal class VoiceReactions(context: Context) {
         }
     }
 
+    fun setVolume(value: Float) {
+        val clamped = value.coerceIn(0f, 1f)
+        volume = clamped
+        if (released) return
+        commands.submit(expire = false) {
+            if (stream != 0) pool.setVolume(stream, clamped, clamped)
+        }
+    }
+
     fun hit(enabled: Boolean) {
         if (released) return
         val now = SystemClock.elapsedRealtime()
         if (!schedule.hit(now, enabled, now < busyUntil)) return
 
-        val primaryCategory = schedule.category()
-        val (chosenCategory, id) = pickSample(primaryCategory)
-            ?: pickSample(if (primaryCategory == VoiceCategory.SHORT) VoiceCategory.MOAN else VoiceCategory.SHORT)
-            ?: return
+        val primary = schedule.category()
+        var chosen: Pair<VoiceCategory, Int>? = pickSample(primary)
+        if (chosen == null) {
+            for (fallback in VoiceCategory.entries) {
+                if (fallback == primary) continue
+                chosen = pickSample(fallback)
+                if (chosen != null) break
+            }
+        }
+        val (category, id) = chosen ?: return
 
-        recordRecent(chosenCategory, id)
+        recordRecent(category, id)
         val durationMs = sampleDurationsMs[id] ?: MAX_MOAN_DURATION_MS
         busyUntil = now + durationMs + BUSY_MARGIN_MS
         val token = generation
+        val playVolume = volume
         commands.submit {
             if (generation == token) {
                 if (stream != 0) pool.stop(stream)
-                stream = pool.play(id, 0.45f, 0.45f, 1, 0, 1f)
+                stream = pool.play(id, playVolume, playVolume, 1, 0, 1f)
             }
         }
     }
 
-    private fun pickSample(category: VoiceCategory): Pair<VoiceCategory, Int>? = when (category) {
-        VoiceCategory.SHORT -> {
-            val available = shortSamples.filter { ready[it] == true }
-            if (available.isEmpty()) null
-            else VoiceCategory.SHORT to schedule.chooseAvoidingRecent(available, recentShort)
-        }
-        VoiceCategory.MOAN -> {
-            val group = schedule.group()
-            val groupAvailable = moanSamples[group].filter { ready[it] == true }
-            val available = if (groupAvailable.isNotEmpty()) {
-                groupAvailable
-            } else {
-                moanSamples.flatMap { arr -> arr.filter { ready[it] == true } }
+    private fun pickSample(category: VoiceCategory): Pair<VoiceCategory, Int>? {
+        val available = when (category) {
+            VoiceCategory.AH -> ahSamples.filter { ready[it] == true }
+            VoiceCategory.OH -> ohSamples.filter { ready[it] == true }
+            VoiceCategory.MMM -> mmmSamples.filter { ready[it] == true }
+            VoiceCategory.MOAN -> {
+                val group = schedule.group()
+                val groupAvailable = moanSamples[group].filter { ready[it] == true }
+                if (groupAvailable.isNotEmpty()) {
+                    groupAvailable
+                } else {
+                    moanSamples.flatMap { arr -> arr.filter { ready[it] == true } }
+                }
             }
-            if (available.isEmpty()) null
-            else VoiceCategory.MOAN to schedule.chooseAvoidingRecent(available, recentMoan)
         }
+        if (available.isEmpty()) return null
+        val recent = recentByCategory.getValue(category)
+        return category to schedule.chooseAvoidingRecent(available, recent)
     }
 
     private fun recordRecent(category: VoiceCategory, id: Int) {
-        val queue = if (category == VoiceCategory.SHORT) recentShort else recentMoan
+        val queue = recentByCategory.getValue(category)
         if (queue.size >= RECENT_LIMIT) queue.removeFirst()
         queue.addLast(id)
     }
@@ -201,6 +240,7 @@ internal class VoiceReactions(context: Context) {
     }
 
     private companion object {
+        private const val DEFAULT_VOLUME = 0.5f
         private const val RECENT_LIMIT = 3
         private const val MAX_MOAN_DURATION_MS = 760
         private const val BUSY_MARGIN_MS = 200L
