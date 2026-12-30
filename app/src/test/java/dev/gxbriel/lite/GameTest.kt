@@ -1,5 +1,7 @@
 package dev.gxbriel.lite
 
+import dev.gxbriel.lite.screens.formatCollectionProgressPercent
+
 import org.junit.Assert.*
 import org.junit.Test
 
