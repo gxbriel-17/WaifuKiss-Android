@@ -44,7 +44,7 @@ def main() -> int:
         if not src.is_file():
             continue
         dst = out_root / Path(art).with_suffix(".webp")
-        if dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime:
+        if dst.is_file() and dst.stat().st_mtime + 1.0 >= src.stat().st_mtime:
             continue
         pending.append((src, dst))
 

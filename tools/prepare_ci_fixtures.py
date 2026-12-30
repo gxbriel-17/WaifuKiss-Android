@@ -41,6 +41,10 @@ def main():
                     raise ValueError("Invalid artwork path")
                 # Packaging only. JVM tests do not decode these assets.
                 create(path, pixel)
+    for character in data["characters"]:
+        for stage in character["stages"]:
+            art = stage.get("art")
+            if art:
                 thumb_path = root / "app/build/generated/editionThumbs/main/thumbs" / Path(art).with_suffix(".webp")
                 create(thumb_path, pixel)
     create(res / "drawable/ic_hud_heart.png", pixel)
