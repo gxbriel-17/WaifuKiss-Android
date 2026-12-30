@@ -11,6 +11,7 @@ require(edition.matches(Regex("[a-z0-9_-]+"))) { "Invalid edition" }
 val pack = rootProject.file("editions/$edition")
 val editionAssets = pack.resolve("assets")
 val stagedEditionAssets = layout.buildDirectory.dir("generated/editionAssets/main")
+val stagedEditionThumbs = layout.buildDirectory.dir("generated/editionThumbs/main")
 val gameId = providers.gradleProperty("gameId").orElse(
     if (edition == "hentai-clicker-desu") "com.gxbriel.waifukiss" else "dev.gxbriel.lite.${edition.replace('-', '_')}"
 ).get()
@@ -35,6 +36,19 @@ val artworkSources = linkedMapOf<String, File>()
             artworkSources.putIfAbsent(art, source)
         }
     }
+
+val generateBlurredThumbs = tasks.register<Exec>("generateBlurredThumbs") {
+    workingDir(rootProject.projectDir)
+    inputs.file(catalogFile)
+    inputs.files(artworkSources.values)
+    outputs.dir(stagedEditionThumbs)
+    commandLine(
+        providers.gradleProperty("pythonExecutable").orElse("python").get(),
+        rootProject.file("tools/generate_blurred_thumbs.py"),
+        "--edition", edition,
+        "--output-dir", stagedEditionThumbs.get().dir("thumbs").asFile.absolutePath
+    )
+}
 
 // Sync is Gradle-incremental: unchanged inputs keep the output UP-TO-DATE;
 // on an art change, only selected catalog assets are synced, never originals/cache.
@@ -95,7 +109,7 @@ android {
         buildConfigField("int", "FOG_DRIFT_MS", "80")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    sourceSets["main"].assets.setSrcDirs(listOf(stagedEditionAssets))
+    sourceSets["main"].assets.setSrcDirs(listOf(stagedEditionAssets, stagedEditionThumbs))
     buildFeatures {
         compose = true
         buildConfig = true
@@ -162,7 +176,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
-tasks.named("preBuild").configure { dependsOn(prepareEditionAssets) }
+tasks.named("preBuild").configure { dependsOn(prepareEditionAssets, generateBlurredThumbs) }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.1")

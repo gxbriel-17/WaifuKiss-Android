@@ -115,23 +115,31 @@ internal fun Gallery(
         IntSize(cardWidth, (cardWidth * 1.5f).toInt())
     }
 
-    LaunchedEffect(sortedCharacters, progressSnapshot, gridState, columnCount, cardRequestSize) {
-        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+    LaunchedEffect(sortedCharacters, gridState, columnCount, cardRequestSize) {
+        snapshotFlow {
+            if (gridState.isScrollInProgress) null
+            else gridState.layoutInfo.visibleItemsInfo.lastOrNull { it.key != "gallery_header" }?.index
+        }
             .distinctUntilChanged()
             .debounce(140)
-            .collectLatest { lastVisibleIndex ->
-                if (sortedCharacters.isEmpty()) return@collectLatest
-                val startIndex = ((lastVisibleIndex ?: 0)).coerceIn(0, sortedCharacters.lastIndex)
+            .collectLatest { lastVisibleItemIndex ->
+                if (sortedCharacters.isEmpty() || lastVisibleItemIndex == null) return@collectLatest
+                val lastVisibleCharIndex = lastVisibleItemIndex - 1
+                val startIndex = lastVisibleCharIndex + 1
+                if (startIndex > sortedCharacters.lastIndex) return@collectLatest
                 val endIndex = (startIndex + columnCount - 1).coerceAtMost(sortedCharacters.lastIndex)
                 val requests = (startIndex..endIndex).mapNotNull { idx ->
                     val ch = sortedCharacters[idx]
                     val progress = (progressSnapshot[ch.id] ?: Progress()).normalized(ch.stages)
-                    val stageIndex = progress.completed.coerceAtMost(ch.stages.lastIndex)
+                    val finished = ch.stages.isNotEmpty() && progress.completed >= ch.stages.size
+                    val stageIndex = progress.completed.coerceAtMost((ch.stages.size - 1).coerceAtLeast(0))
                     val art = ch.stages.getOrNull(stageIndex)?.art ?: return@mapNotNull null
+                    val assetPath = if (finished) art else dev.gxbriel.lite.artwork.blurredThumbAssetPath(art)
                     context.imageLoader.enqueue(
                         ImageRequest.Builder(context)
-                            .data("file:///android_asset/$art")
+                            .data("file:///android_asset/$assetPath")
                             .size(cardRequestSize.width, cardRequestSize.height)
+                            .precision(coil.size.Precision.INEXACT)
                             .build()
                     )
                 }
@@ -277,7 +285,13 @@ internal fun Gallery(
                 (progress.taps.toFloat() / character.stages[currentStage].goal.coerceAtLeast(1)).coerceIn(0f, 1f)
             val totalFraction = if (finished) 1f else if (stageCount <= 0) 0f else
                 ((progress.completed + currentFraction) / stageCount).coerceIn(0f, 1f)
-            val characterAccent = Color(character.color)
+            val characterAccent = remember(character.color) { Color(character.color) }
+            val cardShape = remember { RoundedCornerShape(18.dp) }
+            val borderColor = remember(characterAccent) { characterAccent.copy(alpha = 0.46f) }
+            val scrimBrush = remember {
+                Brush.verticalGradient(listOf(Color.Transparent, Color(0xEC100F19)))
+            }
+            val badgeBg = remember { Ink.copy(alpha = 0.72f) }
             val coverStage = currentStage
             val previewStage = (progress.completed - 1).coerceAtLeast(0)
 
@@ -286,31 +300,28 @@ internal fun Gallery(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(2f / 3f)
-                    .border(1.dp, characterAccent.copy(alpha = 0.46f), RoundedCornerShape(18.dp)),
-                shape = RoundedCornerShape(18.dp),
+                    .border(1.dp, borderColor, cardShape),
+                shape = cardShape,
                 colors = CardDefaults.cardColors(containerColor = Panel),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     Artwork(
-                        character,
-                        coverStage,
-                        Modifier.fillMaxSize().then(
-                            if (finished) Modifier else Modifier.blur(18.dp)
-                        ),
+                        character = character,
+                        index = coverStage,
+                        modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
                         alignment = Alignment.TopCenter,
-                        requestSize = cardRequestSize
+                        requestSize = cardRequestSize,
+                        useBlurredThumb = !finished
                     )
                     Box(
                         Modifier.fillMaxWidth().height(92.dp).align(Alignment.BottomCenter)
-                            .background(Brush.verticalGradient(
-                                listOf(Color.Transparent, Color(0xEC100F19))
-                            ))
+                            .background(scrimBrush)
                     )
                     Box(
                         Modifier.align(Alignment.TopEnd).padding(6.dp)
-                            .background(Ink.copy(alpha = 0.72f), CircleShape)
+                            .background(badgeBg, CircleShape)
                             .padding(horizontal = 7.dp, vertical = 3.dp)
                     ) {
                         Text(
