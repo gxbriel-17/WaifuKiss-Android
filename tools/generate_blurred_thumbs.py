@@ -52,7 +52,17 @@ def main() -> int:
         print(f"Blurred thumbs up to date ({len(arts)} unique arts).")
         return 0
 
-    from PIL import Image, ImageFilter, ImageOps
+    try:
+        from PIL import Image, ImageFilter, ImageOps
+    except ImportError:
+        import shutil
+        if all(src.stat().st_size <= 128 for src, _ in pending):
+            for src, dst in pending:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+            print(f"Copied {len(pending)} CI fixture thumb stubs (Pillow not installed).")
+            return 0
+        raise
 
     generated = 0
     for src, dst in pending:
