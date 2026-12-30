@@ -28,14 +28,14 @@ class SoundEffects(context: Context) {
         tapIds = IntArray(rawIds.size) { i -> pool.load(context, rawIds[i], 1) }
     }
 
-    fun playTap() {
+    fun playTap(volume: Float = 1f) {
         if (tapIds.isEmpty()) return
         val id = tapIds[Random.nextInt(tapIds.size)]
         val rate = 0.94f + Random.nextFloat() * 0.12f
-        commands.submit { pool.play(id, 0.72f, 0.72f, 1, 0, rate) }
+        commands.submit { pool.play(id, 0.72f * volume.coerceIn(0f, 1f), 0.72f * volume.coerceIn(0f, 1f), 1, 0, rate) }
     }
 
-    fun playVoice(enabled: Boolean) = voices.hit(enabled)
+    fun playVoice(enabled: Boolean, volume: Float = 1f) = voices.hit(enabled, volume)
     fun stopVoice() = voices.stop()
 
     fun release() {

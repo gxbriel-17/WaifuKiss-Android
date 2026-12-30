@@ -60,7 +60,7 @@ internal class VoiceReactions(context: Context) {
             IntArray(resources[group].size) { index -> pool.load(context.applicationContext, resources[group][index], 1) }
         }
     }
-    fun hit(enabled: Boolean) {
+    fun hit(enabled: Boolean, volume: Float = 1f) {
         if (released) return
         val now = SystemClock.elapsedRealtime()
         if (!schedule.hit(now, enabled, now < busyUntil)) return
@@ -74,7 +74,7 @@ internal class VoiceReactions(context: Context) {
         commands.submit {
             if (generation == token) {
                 if (stream != 0) pool.stop(stream)
-                stream = pool.play(id, 0.45f, 0.45f, 1, 0, 1f)
+                stream = pool.play(id, 0.45f * volume.coerceIn(0f, 1f), 0.45f * volume.coerceIn(0f, 1f), 1, 0, 1f)
             }
         }
     }

@@ -122,6 +122,10 @@ internal fun GameSettingsDialog(
                         hapticsEnabled = store.haptics,
                         reducedEffects = store.reducedEffects
                     )
+                    AudioLevelSlider("Громкость кликов", store.tapVolume, store::updateTapVolume,
+                        store::persistTapVolume, accent, store.reducedEffects)
+                    AudioLevelSlider("Громкость голосовых реакций", store.voiceVolume, store::updateVoiceVolume,
+                        store::persistVoiceVolume, accent, store.reducedEffects)
                     SettingToggleRow(
                         label = "Фоновая музыка",
                         checked = store.musicEnabled,
@@ -360,4 +364,21 @@ internal fun GameSettingsDialog(
             }
         }
     )
+}
+
+@Composable
+private fun AudioLevelSlider(
+    label: String, value: Float, onChange: (Float) -> Unit, onFinished: () -> Unit,
+    accent: Color, reducedEffects: Boolean
+) {
+    Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = UiTypographyTokens.caption, color = Muted)
+            Text("${(value * 100).toInt()}%", style = UiTypographyTokens.caption, color = Paper)
+        }
+        MusicVolumeSlider(value = value, onValueChange = onChange,
+            onValueChangeFinished = onFinished, accent = accent, paper = Paper,
+            ink = Ink, reducedEffects = reducedEffects)
+    }
 }

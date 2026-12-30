@@ -169,9 +169,9 @@ internal fun GameScreen(
                 val result = store.tap(character)
                 if (result.totalMilliHp > 0) {
                     if (store.haptics) hapticEngine.tap(store.comboMultiplier)
-                    if (store.sounds) sfx.playTap()
+                    if (store.sounds) sfx.playTap(store.tapVolume)
                     sfx.playVoice(store.voiceEnabled && store.isAppForeground &&
-                        !store.isGameplayPaused && !store.isFullscreenAdShowing)
+                        !store.isGameplayPaused && !store.isFullscreenAdShowing, store.voiceVolume)
                 }
                 result
             }

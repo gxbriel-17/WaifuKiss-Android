@@ -52,6 +52,10 @@ class GameStore(context: Context, private val catalog: Catalog) {
     }
     var musicEnabled by mutableStateOf(prefs.getBoolean("music_enabled", true))
         private set
+    var tapVolume by mutableFloatStateOf(prefs.getFloat("tap_volume", 1f).coerceIn(0f, 1f))
+        private set
+    var voiceVolume by mutableFloatStateOf(prefs.getFloat("voice_volume", 1f).coerceIn(0f, 1f))
+        private set
     var musicVolume by mutableFloatStateOf(prefs.getFloat("music_volume", 0.5f).coerceIn(0f, 1f))
         private set
     var reducedEffects by mutableStateOf(prefs.getBoolean("reduced_effects", false))
@@ -379,6 +383,11 @@ class GameStore(context: Context, private val catalog: Catalog) {
         musicEnabled = enabled
         prefs.edit().putBoolean("music_enabled", enabled).apply()
     }
+
+    fun updateTapVolume(volume: Float) { tapVolume = volume.coerceIn(0f, 1f) }
+    fun updateVoiceVolume(volume: Float) { voiceVolume = volume.coerceIn(0f, 1f) }
+    fun persistTapVolume() { prefs.edit().putFloat("tap_volume", tapVolume).apply() }
+    fun persistVoiceVolume() { prefs.edit().putFloat("voice_volume", voiceVolume).apply() }
 
     fun updateMusicVolume(volume: Float) {
         musicVolume = volume.coerceIn(0f, 1f)
