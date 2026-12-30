@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import coil.imageLoader
 import coil.request.ImageRequest
 import dev.gxbriel.lite.Artwork
+import dev.gxbriel.lite.BuildConfig
 import dev.gxbriel.lite.Catalog
 import dev.gxbriel.lite.Character
 import dev.gxbriel.lite.GalleryHeroineStatus
@@ -147,7 +149,16 @@ internal fun Gallery(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
-        modifier = Modifier.fillMaxSize()
+        modifier = if (BuildConfig.BENCHMARK_TRACE) {
+            Modifier.fillMaxSize().drawWithContent {
+                if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("Gallery.draw")
+                try {
+                    drawContent()
+                } finally {
+                    if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
+                }
+            }
+        } else Modifier.fillMaxSize()
     ) {
         item(
             span = { GridItemSpan(maxLineSpan) },
