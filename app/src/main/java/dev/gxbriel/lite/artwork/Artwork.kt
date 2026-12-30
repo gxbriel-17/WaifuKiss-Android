@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import coil.size.Precision
 import dev.gxbriel.lite.BuildConfig
 import dev.gxbriel.lite.Character
 import dev.gxbriel.lite.Corners
@@ -51,6 +52,12 @@ internal fun artworkBlurFraction(progress: Float): Float {
     return 1f - t * t * (3f - 2f * t)
 }
 
+internal fun blurredThumbAssetPath(artPath: String): String {
+    val dot = artPath.lastIndexOf('.')
+    val base = if (dot > 0) artPath.substring(0, dot) else artPath
+    return "thumbs/$base.webp"
+}
+
 @Composable
 internal fun Artwork(
     character: Character,
@@ -60,21 +67,30 @@ internal fun Artwork(
     revealProgress: State<Float>? = null,
     contentScale: ContentScale = ContentScale.Crop,
     alignment: Alignment = Alignment.TopCenter,
-    requestSize: IntSize? = null
+    requestSize: IntSize? = null,
+    useBlurredThumb: Boolean = false
 ) {
     val stage = character.stages[index]
     val context = LocalContext.current
-    val model = remember(context, stage.art, requestSize) {
-        val assetUri = "file:///android_asset/" + stage.art
-        requestSize?.let { size ->
-            ImageRequest.Builder(context)
-                .data(assetUri)
-                .size(size.width, size.height)
-                .build()
-        } ?: assetUri
+    val resolvedAsset = remember(stage.art, useBlurredThumb) {
+        stage.art?.let { art -> if (useBlurredThumb) blurredThumbAssetPath(art) else art }
     }
-    val colorFilter = remember(saturation) {
-        ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation.coerceIn(0f, 1f)) })
+    val model = remember(context, resolvedAsset, requestSize) {
+        resolvedAsset?.let { asset ->
+            val assetUri = "file:///android_asset/$asset"
+            requestSize?.let { size ->
+                ImageRequest.Builder(context)
+                    .data(assetUri)
+                    .size(size.width, size.height)
+                    .precision(Precision.INEXACT)
+                    .build()
+            } ?: assetUri
+        }
+    }
+    val clampedSaturation = saturation.coerceIn(0f, 1f)
+    val colorFilter = remember(clampedSaturation) {
+        if (clampedSaturation >= 0.999f) null
+        else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(clampedSaturation) })
     }
     val artworkModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && revealProgress != null) {
         val density = LocalDensity.current
@@ -112,8 +128,8 @@ internal fun Artwork(
         artworkModifier
     }
     Box(tracedArtworkModifier.clip(Corners).background(Panel), contentAlignment = Alignment.Center) {
-        if (stage.art != null) {
-            var failed by remember(stage.art) { mutableStateOf(false) }
+        var failed by remember(resolvedAsset) { mutableStateOf(false) }
+        if (model != null && !failed) {
             AsyncImage(
                 model = model,
                 contentDescription = character.name + " · " + stage.title,
@@ -124,7 +140,6 @@ internal fun Artwork(
                 onError = { failed = true },
                 onSuccess = { failed = false }
             )
-            if (failed) Text("Изображение недоступно", color = Muted)
         } else {
             val color = Color(character.color)
             Canvas(Modifier.fillMaxSize()) {

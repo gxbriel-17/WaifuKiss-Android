@@ -207,11 +207,16 @@ class MainActivity : ComponentActivity() {
                     ?.stages?.firstOrNull()?.art
                     ?: loadedCatalog.characters.firstOrNull()?.stages?.firstOrNull()?.art
                 if (initialArt != null) {
+                    val cardWidthPx = (resources.displayMetrics.widthPixels - (32f * resources.displayMetrics.density))
+                        .toInt().coerceAtLeast(1)
+                    val cardHeightPx = (cardWidthPx * 1.5f).toInt().coerceAtLeast(1)
                     withContext(Dispatchers.IO) {
                         runCatching {
                             imageLoader.execute(
                                 ImageRequest.Builder(this@MainActivity)
                                     .data("file:///android_asset/$initialArt")
+                                    .size(cardWidthPx, cardHeightPx)
+                                    .precision(coil.size.Precision.INEXACT)
                                     .build()
                             )
                         }

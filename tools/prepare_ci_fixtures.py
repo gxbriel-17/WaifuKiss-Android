@@ -41,6 +41,8 @@ def main():
                     raise ValueError("Invalid artwork path")
                 # Packaging only. JVM tests do not decode these assets.
                 create(path, pixel)
+                thumb_path = root / "app/build/generated/editionThumbs/main/thumbs" / Path(art).with_suffix(".webp")
+                create(thumb_path, pixel)
     create(res / "drawable/ic_hud_heart.png", pixel)
     for name in ("affinity_ticket", "ic_launcher_foreground", "loading_bg", "loading_heart_marker"):
         create(res / "drawable-nodpi" / (name + ".png"), pixel)
