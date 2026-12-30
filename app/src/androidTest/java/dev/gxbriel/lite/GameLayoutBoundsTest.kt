@@ -1,5 +1,7 @@
 package dev.gxbriel.lite
 
+import dev.gxbriel.lite.screens.GameScreen
+
 import dev.gxbriel.lite.components.GameHeader
 import dev.gxbriel.lite.components.GameHeaderSlot
 
