@@ -97,6 +97,18 @@ For a JankStats overhead comparison, use the same phone, app state, scenario, co
 | Physical timing, CPU, allocation and GC evidence | PARTIAL: one 6 TPS trace file, no completed Macrobenchmark metrics |
 | JankStats enabled/disabled overhead comparison | NOT MEASURED |
 
-The 6 TPS smoke run emitted one trace at `/sdcard/Android/media/dev.gxbriel.lite.macrobenchmark/targeted-profile-6tps-off/TapAcceptanceBenchmark_sustained_iter000_2026-12-30-09-38-06.perfetto-trace`, then instrumentation reported `System has crashed`. The device reconnected with a fresh boot uptime and `ro.boot.bootreason=reboot`. The cause is undetermined. The run is aborted and is not performance evidence. Do not repeat device measurements until the device is stable and the trace is inspected.
+### Exploratory 6 TPS trace
+
+| Measure | Single captured iteration |
+| --- | --- |
+| Driver events | 30 sent at 6.00 TPS |
+| Accepted taps | 30 `WaifuTapAccepted` slices |
+| FrameTimeline rows in tap interval | 178 |
+| FrameTimeline duration P50 / P95 | 59.33 ms / 118.11 ms |
+| App deadline-missed rows | 80 / 178 (44.94%) |
+| Main Thread, RenderThread and GC comparison | Not captured as a completed baseline/candidate pair |
+| Allocation timeline | Not captured |
+
+This is a diagnostic trace from one incomplete run. The frame values were queried from `actual_frame_timeline_slice` within the accepted-tap window, and they do not establish a repeatable performance result or identify the cause. The run emitted `/sdcard/Android/media/dev.gxbriel.lite.macrobenchmark/targeted-profile-6tps-off/TapAcceptanceBenchmark_sustained_iter000_2026-12-30-09-38-06.perfetto-trace`, then instrumentation reported `System has crashed`. The device reconnected with a fresh boot uptime and `ro.boot.bootreason=reboot`. The cause is undetermined. Do not repeat device measurements until the device is stable and this trace has been reviewed.
 
 Do not identify a bottleneck or claim an improvement until raw physical traces support it. This profiling work alone does not authorize an optimization, PR merge or Issue #16 closure.
