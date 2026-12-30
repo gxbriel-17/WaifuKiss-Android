@@ -50,7 +50,6 @@ import dev.gxbriel.lite.UiTypographyTokens
 internal fun GameSettingsDialog(
     store: GameStore,
     music: BackgroundMusic,
-    sfx: SoundEffects,
     accent: Color,
     onDismiss: () -> Unit
 ) {
@@ -102,10 +101,7 @@ internal fun GameSettingsDialog(
                     SettingToggleRow(
                         label = "Звуки при касании",
                         checked = store.sounds,
-                        onCheckedChange = {
-                            store.setSoundsEnabled(it)
-                            if (!it) sfx.stopVoice()
-                        },
+                        onCheckedChange = store::setSoundsEnabled,
                         accent = accent,
                         paper = Paper,
                         muted = Muted,
@@ -117,10 +113,7 @@ internal fun GameSettingsDialog(
                     SettingToggleRow(
                         label = "Голосовые реакции",
                         checked = store.voiceEnabled,
-                        onCheckedChange = {
-                            store.updateVoiceEnabled(it)
-                            if (!it) sfx.stopVoice()
-                        },
+                        onCheckedChange = store::updateVoiceEnabled,
                         accent = accent,
                         paper = Paper,
                         muted = Muted,

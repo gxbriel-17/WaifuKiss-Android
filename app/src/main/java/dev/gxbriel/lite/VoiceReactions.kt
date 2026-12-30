@@ -48,6 +48,8 @@ internal class VoiceReactions(context: Context) {
     private val ready = ConcurrentHashMap<Int, Boolean>()
     private val samples: Array<IntArray>
     private val schedule = VoiceSchedule()
+    private val commands = AudioCommandQueue()
+    @Volatile private var generation = 0L
     private var previous = -1
     private var stream = 0
     private var busyUntil = 0L
@@ -66,26 +68,36 @@ internal class VoiceReactions(context: Context) {
         val available = samples[group].filter { ready[it] == true && it != previous }
         if (available.isEmpty()) return
         val id = available.random()
-        val started = pool.play(id, 0.45f, 0.45f, 1, 0, 1f)
-        if (started != 0) {
-            previous = id
-            stream = started
-            busyUntil = now + 1000L
+        previous = id
+        busyUntil = now + 1000L
+        val token = generation
+        commands.submit {
+            if (generation == token) {
+                if (stream != 0) pool.stop(stream)
+                stream = pool.play(id, 0.45f, 0.45f, 1, 0, 1f)
+            }
         }
     }
     fun stop() {
         if (released) return
-        if (stream != 0) pool.stop(stream)
-        stream = 0
+        generation++
         busyUntil = 0
         schedule.reset()
+        commands.submit(expire = false) {
+            if (stream != 0) pool.stop(stream)
+            stream = 0
+        }
     }
     fun release() {
         if (released) return
-        stop()
+        generation++
         released = true
-        pool.setOnLoadCompleteListener(null)
-        pool.release()
-        ready.clear()
+        commands.close {
+            if (stream != 0) pool.stop(stream)
+            stream = 0
+            pool.setOnLoadCompleteListener(null)
+            pool.release()
+            ready.clear()
+        }
     }
 }

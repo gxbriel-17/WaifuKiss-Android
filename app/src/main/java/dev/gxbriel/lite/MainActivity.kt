@@ -351,8 +351,8 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
         SideEffect {
             store.updateGameplayPause(shouldPauseGameplay)
         }
-        LaunchedEffect(shouldPauseGameplay, store.sounds, store.voiceEnabled) {
-            if (shouldPauseGameplay || !store.sounds || !store.voiceEnabled) sfx.stopVoice()
+        LaunchedEffect(shouldPauseGameplay, store.voiceEnabled) {
+            if (shouldPauseGameplay || !store.voiceEnabled) sfx.stopVoice()
         }
         LaunchedEffect(unlockCoordinator) {
             unlockCoordinator.restorePendingIfNeeded()
@@ -524,7 +524,6 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
         if (settings) GameSettingsDialog(
             store = store,
             music = music,
-            sfx = sfx,
             accent = accent,
             onDismiss = { settings = false }
         )
