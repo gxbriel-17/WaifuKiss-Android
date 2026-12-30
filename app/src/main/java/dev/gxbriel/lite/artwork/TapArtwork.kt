@@ -121,9 +121,12 @@ internal fun TapArtwork(
     var hasActiveBursts by remember(character.id, index) { mutableStateOf(false) }
     val now = remember(character.id, index) { mutableLongStateOf(0L) }
     var lastTouchNorm by remember(character.id) { mutableStateOf(Offset(0.5f, 0.5f)) }
-    val touchWave = remember(character.id, index) {
+    var reducedTouch by remember(character.id, index) { mutableStateOf(false) }
+    val touchWave = remember(character.id, index, motionReduced) {
         {
-            bursts.lastOrNull()?.let { burst ->
+            if (motionReduced) {
+                if (reducedTouch) 0.5f else 1f
+            } else bursts.lastOrNull()?.let { burst ->
                 ((now.longValue - burst.born) / 380_000_000f).coerceIn(0f, 1f)
             } ?: 1f
         }
@@ -220,6 +223,7 @@ internal fun TapArtwork(
                     )
                 }
                 touch[0] = null
+                if (motionReduced) reducedTouch = true
                 if (!motionReduced) {
                     val time = System.nanoTime()
                     if (bursts.size >= 5) bursts.removeAt(0)
