@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -129,7 +130,7 @@ internal fun JellyButton(
     val pressed by interaction.collectIsPressedAsState()
     val press by animateFloatAsState(
         targetValue = if (pressed && enabled && !reducedEffects) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMedium),
+        animationSpec = spring(dampingRatio = 0.54f, stiffness = Spring.StiffnessMedium),
         label = "jelly-press"
     )
     val haptic = LocalHapticFeedback.current
@@ -191,51 +192,76 @@ internal fun JellyButton(
     }
     val opacity = if (muted) 0.57f else 1f
     val shineClock = LocalJellyShineClock.current?.elapsedSeconds
-    val translationPx = with(androidx.compose.ui.platform.LocalDensity.current) { 2.2.dp.toPx() }
-    val shadowColor = colors.glow.copy(alpha = if (enabled && !reducedEffects && !muted) 0.30f else 0.10f)
+    val baseLipDp = when {
+        muted || style == JellyButtonStyle.Disabled -> 2.2.dp
+        style == JellyButtonStyle.Primary -> 4.6.dp
+        style == JellyButtonStyle.Boost -> 3.8.dp
+        style == JellyButtonStyle.Secondary -> 3.2.dp
+        else -> 3.0.dp
+    }
+    val idleElevation = when {
+        !enabled || reducedEffects || muted -> 3.dp
+        style == JellyButtonStyle.Primary -> 10.dp
+        style == JellyButtonStyle.Boost -> 8.dp
+        else -> 6.dp
+    }
+    val pressedElevation = (idleElevation - 5.dp).coerceAtLeast(2.dp)
+    val shadowElevation = if (pressed && enabled && !reducedEffects) pressedElevation else idleElevation
+    val shadowColor = colors.glow.copy(
+        alpha = when {
+            !enabled || reducedEffects || muted -> 0.10f
+            pressed -> 0.18f
+            style == JellyButtonStyle.Primary -> 0.34f
+            else -> 0.26f
+        }
+    )
 
     Box(
         modifier = modifier
             .shadow(
-                elevation = if (enabled && !reducedEffects) 9.dp else 3.dp,
+                elevation = shadowElevation,
                 shape = shape,
                 clip = false,
                 ambientColor = shadowColor,
                 spotColor = shadowColor
             )
             .graphicsLayer {
-                scaleX = 1f + press * 0.035f
-                scaleY = 1f - press * 0.075f
-                translationY = press * translationPx
+                scaleX = 1f + press * 0.022f
+                scaleY = 1f - press * 0.042f
             }
             .clip(shape)
             .drawWithCache {
+                val baseLipPx = baseLipDp.toPx()
+                val faceHeight = (size.height - baseLipPx).coerceAtLeast(1f)
+                val seamStrokePx = 0.9.dp.toPx()
+                val edgeStrokePx = 1.1.dp.toPx()
                 val faceBrush = Brush.verticalGradient(
                     listOf(colors.top.copy(alpha = opacity), colors.middle.copy(alpha = opacity), colors.bottom.copy(alpha = opacity)),
                     startY = 0f,
-                    endY = size.height
+                    endY = faceHeight
                 )
                 val glossBrush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.34f * opacity), Color.White.copy(alpha = 0.08f * opacity), Color.Transparent),
+                    listOf(Color.White.copy(alpha = 0.36f * opacity), Color.White.copy(alpha = 0.08f * opacity), Color.Transparent),
                     startY = 0f,
-                    endY = size.height * 0.66f
+                    endY = faceHeight * 0.64f
                 )
                 val lowerShade = Brush.verticalGradient(
-                    listOf(Color.Transparent, colors.lip.copy(alpha = 0.08f * opacity), colors.lip.copy(alpha = 0.46f * opacity)),
-                    startY = size.height * 0.52f,
-                    endY = size.height
+                    listOf(Color.Transparent, colors.lip.copy(alpha = 0.10f * opacity), colors.lip.copy(alpha = 0.50f * opacity)),
+                    startY = faceHeight * 0.52f,
+                    endY = faceHeight
                 )
                 val lipBrush = Brush.verticalGradient(
-                    listOf(colors.lip.copy(alpha = 0.95f * opacity), colors.lip.copy(alpha = opacity))
+                    listOf(colors.lip.copy(alpha = 0.96f * opacity), mix(colors.lip, Color.Black, 0.22f).copy(alpha = opacity))
                 )
                 val highlightBrush = Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = 0.19f * opacity), Color.Transparent),
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.02f),
+                    listOf(Color.White.copy(alpha = 0.22f * opacity), Color.Transparent),
+                    center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, faceHeight * 0.02f),
                     radius = size.width * 0.58f
                 )
                 val edgeBrush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.48f * opacity), Color.Transparent)
+                    listOf(Color.White.copy(alpha = 0.55f * opacity), Color.White.copy(alpha = 0.08f * opacity), Color.Transparent)
                 )
+                val seamColor = mix(colors.lip, Color.Black, 0.28f).copy(alpha = 0.52f * opacity)
                 val shineWidth = size.width * 0.46f
                 val shineBrush = Brush.linearGradient(
                     listOf(
@@ -260,48 +286,70 @@ internal fun JellyButton(
                     is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
                     else -> size.minDimension / 2f
                 }
+                val cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner)
+                val faceSize = androidx.compose.ui.geometry.Size(size.width, faceHeight)
+                val edgeInset = 0.75.dp.toPx()
+                val edgeSize = androidx.compose.ui.geometry.Size(
+                    (size.width - edgeInset * 2f).coerceAtLeast(1f),
+                    (faceHeight - edgeInset * 2f).coerceAtLeast(1f)
+                )
                 onDrawWithContent {
+                    val currentLipPx = baseLipPx * (1f - press * 0.65f)
+                    val faceOffsetY = baseLipPx - currentLipPx
                     drawRoundRect(
                         brush = lipBrush,
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner)
-                    )
-                    drawRoundRect(
-                        brush = faceBrush,
-                        topLeft = androidx.compose.ui.geometry.Offset(0f, 0f),
-                        size = androidx.compose.ui.geometry.Size(size.width, size.height - 3.dp.toPx()),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner)
+                        topLeft = androidx.compose.ui.geometry.Offset(0f, faceOffsetY),
+                        size = androidx.compose.ui.geometry.Size(size.width, (size.height - faceOffsetY).coerceAtLeast(1f)),
+                        cornerRadius = cornerRadius
                     )
                     clipPath(clip) {
-                        drawRoundRect(brush = glossBrush, cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner))
-                        drawRoundRect(brush = lowerShade, cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner))
-                        // A soft oval reflection gives the upper edge a rounded, wet-glass highlight.
-                        drawOval(
-                            brush = highlightBrush,
-                            topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.13f, -size.height * 0.23f),
-                            size = androidx.compose.ui.geometry.Size(size.width * 0.74f, size.height * 0.54f)
-                        )
-                        val elapsed = shineClock?.floatValue ?: -1f
-                        val localProgress = (elapsed - shineDelayMillis / 1_000f) / 0.9f
-                        if (enabled && !muted && !reducedEffects && localProgress in 0f..1f) {
-                            val bandLeft = -shineWidth + localProgress * (size.width + shineWidth * 2f)
-                            rotate(-17f, pivot = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)) {
-                                drawRoundRect(
-                                    brush = shineBrush,
-                                    topLeft = androidx.compose.ui.geometry.Offset(bandLeft, -size.height * 0.1f),
-                                    size = androidx.compose.ui.geometry.Size(shineWidth, size.height * 1.2f),
-                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(shineWidth * 0.5f)
-                                )
+                        translate(top = faceOffsetY) {
+                            drawRoundRect(
+                                brush = faceBrush,
+                                size = faceSize,
+                                cornerRadius = cornerRadius
+                            )
+                            drawRoundRect(brush = glossBrush, size = faceSize, cornerRadius = cornerRadius)
+                            drawRoundRect(brush = lowerShade, size = faceSize, cornerRadius = cornerRadius)
+                            // A soft oval reflection gives the upper edge a rounded, wet-glass highlight.
+                            drawOval(
+                                brush = highlightBrush,
+                                topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.13f, -faceHeight * 0.23f),
+                                size = androidx.compose.ui.geometry.Size(size.width * 0.74f, faceHeight * 0.54f),
+                                alpha = 1f - press * 0.18f
+                            )
+                            val elapsed = shineClock?.floatValue ?: -1f
+                            val localProgress = (elapsed - shineDelayMillis / 1_000f) / 0.9f
+                            if (enabled && !muted && !reducedEffects && localProgress in 0f..1f) {
+                                val bandLeft = -shineWidth + localProgress * (size.width + shineWidth * 2f)
+                                rotate(-17f, pivot = androidx.compose.ui.geometry.Offset(size.width / 2f, faceHeight / 2f)) {
+                                    drawRoundRect(
+                                        brush = shineBrush,
+                                        topLeft = androidx.compose.ui.geometry.Offset(bandLeft, -faceHeight * 0.1f),
+                                        size = androidx.compose.ui.geometry.Size(shineWidth, faceHeight * 1.2f),
+                                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(shineWidth * 0.5f)
+                                    )
+                                }
                             }
+                            drawRoundRect(
+                                color = seamColor,
+                                topLeft = androidx.compose.ui.geometry.Offset(edgeInset, edgeInset),
+                                size = edgeSize,
+                                cornerRadius = cornerRadius,
+                                style = Stroke(width = seamStrokePx)
+                            )
+                            drawRoundRect(
+                                brush = edgeBrush,
+                                topLeft = androidx.compose.ui.geometry.Offset(edgeInset, edgeInset),
+                                size = edgeSize,
+                                cornerRadius = cornerRadius,
+                                style = Stroke(width = edgeStrokePx)
+                            )
                         }
-                        drawRoundRect(
-                            brush = edgeBrush,
-                            topLeft = androidx.compose.ui.geometry.Offset(0.8.dp.toPx(), 0.8.dp.toPx()),
-                            size = androidx.compose.ui.geometry.Size(size.width - 1.6.dp.toPx(), size.height - 1.6.dp.toPx()),
-                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner),
-                            style = Stroke(width = 1.dp.toPx())
-                        )
                     }
-                    drawContent()
+                    translate(top = faceOffsetY * 0.72f) {
+                        this@onDrawWithContent.drawContent()
+                    }
                 }
             }
             .semantics {
