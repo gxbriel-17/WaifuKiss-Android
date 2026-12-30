@@ -111,6 +111,18 @@ internal fun GameSettingsDialog(
                         reducedEffects = store.reducedEffects
                     )
                     SettingToggleRow(
+                        label = "Голосовые реакции",
+                        checked = store.voiceEnabled,
+                        onCheckedChange = store::updateVoiceEnabled,
+                        accent = accent,
+                        paper = Paper,
+                        muted = Muted,
+                        ink = Ink,
+                        panel = Panel,
+                        hapticsEnabled = store.haptics,
+                        reducedEffects = store.reducedEffects
+                    )
+                    SettingToggleRow(
                         label = "Фоновая музыка",
                         checked = store.musicEnabled,
                         onCheckedChange = {

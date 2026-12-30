@@ -13,12 +13,12 @@ internal class AudioCommandQueue {
     private val lock = Any()
     @Volatile private var closed = false
 
-    fun submit(command: () -> Unit) { synchronized(lock) {
+    fun submit(expire: Boolean = true, command: () -> Unit) { synchronized(lock) {
         if (!closed) {
             val submitted = System.nanoTime()
             executor.queue.clear()
             executor.execute {
-                if (!closed && System.nanoTime() - submitted <= 100_000_000L) command()
+                if (!closed && (!expire || System.nanoTime() - submitted <= 100_000_000L)) command()
             }
         }
     } }

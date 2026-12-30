@@ -281,6 +281,7 @@ class MainActivity : ComponentActivity() {
         }
         store?.flush()
         store?.onAppPaused()
+        sfx?.stopVoice()
         music?.pause()
         super.onStop()
     }
@@ -349,6 +350,9 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
             store.isFullscreenAdShowing || isAnyModalOpen || unlockCoordinator.pendingTransition != null
         SideEffect {
             store.updateGameplayPause(shouldPauseGameplay)
+        }
+        LaunchedEffect(shouldPauseGameplay, store.voiceEnabled) {
+            if (shouldPauseGameplay || !store.voiceEnabled) sfx.stopVoice()
         }
         LaunchedEffect(unlockCoordinator) {
             unlockCoordinator.restorePendingIfNeeded()
