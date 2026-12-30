@@ -110,7 +110,9 @@ fun LiquidComboIndicator(
             }
             .graphicsLayer {
                 if (animationEnabled) {
-                    val pulse = pulseFrame(pulsePhase.value)
+                    val pulse = benchmarkTraceSection("LiquidCombo.animation") {
+                        pulseFrame(pulsePhase.value)
+                    }
                     val unit = size.width / VIEWBOX_WIDTH
                     scaleX = pulse.scale
                     scaleY = pulse.scale
@@ -185,6 +187,8 @@ fun LiquidComboIndicator(
                     val starPath = makeStarPath()
                     val tinyStarPath = makeTinyStarPath()
                     onDrawBehind {
+                        if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("LiquidCombo.waveDraw")
+                        try {
                         val visual = visualState.value
                         val energy = visual.energy.coerceIn(0f, 1f)
                         if (energy <= 0f && comboVisible.value) return@onDrawBehind
@@ -223,6 +227,9 @@ fun LiquidComboIndicator(
                                 energy * tierIntensity, sparkPhase.value)
                         }
                         nativeCanvas.restore()
+                        } finally {
+                            if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
+                        }
                     }
                 }
         ) { }

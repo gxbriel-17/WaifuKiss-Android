@@ -56,25 +56,27 @@ class SecureSaveManager(context: Context) {
         false
     }
 
-    private fun writePayload(snapshot: String): Boolean = synchronized(this) {
-        try {
-            val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
-            val encrypted = cipher.doFinal(snapshot.toByteArray(Charsets.UTF_8))
-            val payload = "v2:" + Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" +
-                Base64.encodeToString(encrypted, Base64.NO_WRAP)
-            val tmp = File(appContext.filesDir, "secure_monetization_v2.tmp")
-            tmp.writeText(payload, Charsets.UTF_8)
-            if (tryReadFile(primaryFile) != null) {
-                val backupTmp = File(appContext.filesDir, "secure_monetization_v2.bak.tmp")
-                Files.copy(primaryFile.toPath(), backupTmp.toPath(), StandardCopyOption.REPLACE_EXISTING)
-                replaceFile(backupTmp, backupFile)
+    private fun writePayload(snapshot: String): Boolean = benchmarkTraceSection("SavePipeline.diskWrite") {
+        synchronized(this) {
+            try {
+                val cipher = Cipher.getInstance(TRANSFORMATION)
+                cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+                val encrypted = cipher.doFinal(snapshot.toByteArray(Charsets.UTF_8))
+                val payload = "v2:" + Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" +
+                    Base64.encodeToString(encrypted, Base64.NO_WRAP)
+                val tmp = File(appContext.filesDir, "secure_monetization_v2.tmp")
+                tmp.writeText(payload, Charsets.UTF_8)
+                if (tryReadFile(primaryFile) != null) {
+                    val backupTmp = File(appContext.filesDir, "secure_monetization_v2.bak.tmp")
+                    Files.copy(primaryFile.toPath(), backupTmp.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    replaceFile(backupTmp, backupFile)
+                }
+                replaceFile(tmp, primaryFile)
+                true
+            } catch (error: Exception) {
+                Log.e("SecureSave", "Unable to write save", error)
+                false
             }
-            replaceFile(tmp, primaryFile)
-            true
-        } catch (error: Exception) {
-            Log.e("SecureSave", "Unable to write save", error)
-            false
         }
     }
 
