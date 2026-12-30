@@ -183,7 +183,9 @@ class MainActivity : ComponentActivity() {
                 readinessProgress = 0.45f
 
                 val local = GameStore(this@MainActivity, loadedCatalog)
-                val localSfx = withContext(Dispatchers.IO) { SoundEffects(this@MainActivity) }
+                val localSfx = withContext(Dispatchers.IO) {
+                    SoundEffects(this@MainActivity).apply { setVoiceVolume(local.voiceVolume) }
+                }
                 val localMusic = BackgroundMusic(this@MainActivity, local.musicEnabled, local.musicVolume)
                 store = local
                 sfx = localSfx
@@ -523,6 +525,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
         }
         if (settings) GameSettingsDialog(
             store = store,
+            sfx = sfx,
             music = music,
             accent = accent,
             onDismiss = { settings = false }
