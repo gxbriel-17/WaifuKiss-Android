@@ -48,17 +48,17 @@ uniform float4 iAccentColor;
 
 half4 main(float2 fragCoord) {
     float2 uv = fragCoord / max(iResolution, float2(1.0));
-    // Keep motion slow and broad so the fog drifts like a soft cloud instead
-    // of rippling like liquid.
-    float2 d1 = float2(iTime * 0.008, -iTime * 0.005);
-    float2 d2 = float2(-iTime * 0.006, iTime * 0.004);
+    float aspect = iResolution.x / max(iResolution.y, 1.0);
+    float2 p = float2(uv.x * aspect, uv.y);
+    // Visible, counter-drifting cloud billows with balanced spatial frequency
+    // so there is no monotonous left-to-right gradient across the card.
+    float2 d1 = float2(iTime * 0.045, -iTime * 0.028);
+    float2 d2 = float2(-iTime * 0.036, iTime * 0.032);
 
-    // Two low-frequency samples create large billows. Fine noise is retained
-    // only as a slight surface variation, not as the cloud's main shape.
-    half4 broad = iNoise.eval((uv * 0.42 + d1) * 128.0);
-    float2 warp = (float2(broad.r, broad.g) - 0.5) * 0.20;
-    half4 detail = iNoise.eval((uv * 0.54 + warp * 0.25 + d2) * 128.0);
-    float cloud = clamp(broad.r * 0.48 + broad.g * 0.27 + detail.g * 0.21 + detail.b * 0.04,
+    half4 broad = iNoise.eval((p * 1.45 + d1) * 256.0);
+    float2 warp = (float2(broad.r, broad.g) - 0.5) * 0.22;
+    half4 detail = iNoise.eval((p * 1.75 + float2(0.43, 0.27) + warp * 0.24 + d2) * 256.0);
+    float cloud = clamp(broad.r * 0.34 + broad.g * 0.20 + detail.g * 0.28 + detail.b * 0.18,
         0.0, 1.0);
 
     // Continuous spatial dissolve: progress moves the coverage threshold across
@@ -259,14 +259,14 @@ private fun FogLayer(
                     // from this layer instead of lowering a global overlay alpha.
                     drawRect(Color(0xFF47345F))
                     val t = (timeState?.value ?: 0f) * FOG_DRIFT_SPEED
-                    val ox1 = ((t * 4f) % w).roundToInt()
-                    val ox2 = ((t * 2.5f) % w).roundToInt()
+                    val ox1 = ((t * 28f) % w).roundToInt()
+                    val ox2 = ((t * 20f) % w).roundToInt()
                     val white = ColorFilter.tint(Color(0xFFFFF8FD), BlendMode.SrcIn)
                     val pink = ColorFilter.tint(Color(0xFFFF9DCB), BlendMode.SrcIn)
-                    drawImage(noise, IntOffset(ox1 - w, 0), dstSize = IntSize(w, h), alpha = 0.12f, colorFilter = white)
-                    drawImage(noise, IntOffset(ox1, 0), dstSize = IntSize(w, h), alpha = 0.12f, colorFilter = white)
-                    drawImage(noise, IntOffset(-ox2, 0), dstSize = IntSize(w, h), alpha = 0.08f, colorFilter = pink)
-                    drawImage(noise, IntOffset(w - ox2, 0), dstSize = IntSize(w, h), alpha = 0.08f, colorFilter = pink)
+                    drawImage(noise, IntOffset(ox1 - w, 0), dstSize = IntSize(w, h), alpha = 0.24f, colorFilter = white)
+                    drawImage(noise, IntOffset(ox1, 0), dstSize = IntSize(w, h), alpha = 0.24f, colorFilter = white)
+                    drawImage(noise, IntOffset(-ox2, 0), dstSize = IntSize(w, h), alpha = 0.16f, colorFilter = pink)
+                    drawImage(noise, IntOffset(w - ox2, 0), dstSize = IntSize(w, h), alpha = 0.16f, colorFilter = pink)
 
                     val fogProgress = (p / 0.55f).coerceIn(0f, 1f).pow(2f)
                     val progressCurve = 1f - (1f - fogProgress).pow(1.35f)
