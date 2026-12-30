@@ -28,7 +28,7 @@ def main():
     pixel = png_pixel()
 
     def create(path, content):
-        if not path.exists():
+        if not path.exists() and not path.with_suffix(".webp").exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
 
