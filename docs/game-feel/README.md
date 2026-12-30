@@ -46,29 +46,21 @@ Performance acceptance remains pending until three comparable baseline/candidate
 
 Do not close Issue #16 or merge this follow-up solely because CI passes. Complete the physical interaction checks and record any remaining external limitation explicitly.
 
-### OUKITEL WP26 `.benchmark` measurements (`9099629` vs `4e31da4`)
+### PR #19 acceptance recheck
 
-Device: OUKITEL WP26 (`OUKITELS11526013`, Android 14 / API 34, 1080×2408, 60 Hz).
-Package: `com.gxbriel.waifukiss.benchmark` (isolated from production `com.gxbriel.waifukiss`), run via `TapAcceptanceBenchmark` (3 iterations per scenario, `CompilationMode.Partial()`, no screen recording).
+The earlier comparison against `9099629` includes PR #17 and cannot isolate the effect of PR #19. Its reported performance gains remain unverified for this PR.
 
-| Scenario | Metric | Baseline (`9099629`) | Candidate (`4e31da4`) | Delta |
-| --- | --- | ---: | ---: | ---: |
-| 6 TPS (`sustained`) | `frameDurationCpuMs` P50 / P95 | 62.7 / 82.5 ms | 47.3 / 82.3 ms | -15.4 / -0.2 ms |
-| 6 TPS (`sustained`) | `frameOverrunMs` P50 / P95 | 113.8 / 144.9 ms | 64.8 / 135.4 ms | -49.0 / -9.5 ms |
-| 8 TPS (`fastSustained`) | `frameDurationCpuMs` P50 / P95 | 70.2 / 82.8 ms | 67.2 / 82.4 ms | -3.0 / -0.4 ms |
-| 8 TPS (`fastSustained`) | `frameOverrunMs` P50 / P95 | 124.9 / 147.1 ms | 117.5 / 145.6 ms | -7.4 / -1.5 ms |
-| 10 TPS (`intensive`) | `frameDurationCpuMs` P50 / P95 | 72.1 / 83.6 ms | 70.9 / 83.2 ms | -1.2 / -0.4 ms |
-| 10 TPS (`intensive`) | `frameOverrunMs` P50 / P95 | 128.8 / 147.6 ms | 126.3 / 147.0 ms | -2.5 / -0.6 ms |
+Separate clean archives of `a7332eb` and `f06129f` were built with the same SDK and isolated application ID `com.gxbriel.waifukiss.review19.benchmark`. The source files matched their Git revisions after line-ending normalization. The APKs contain different DEX files and identical game assets. Their embedded Baseline Profiles differ.
 
-Perfetto trace breakdown for 10 TPS (`intensive`, median of 3 iterations):
+| Build | APK SHA-256 |
+| --- | --- |
+| Main `a7332eb` | `178422B173BC8C202A132D11CA96235BD715B23A6D08437648220A5877005C3F` |
+| Candidate `f06129f` | `DF67D79037B6040B125EAE322D15A7C52F85401953071C7289EF38074746BB1A` |
 
-- Baseline (`9099629`): missed deadlines `318 / 318` (100.0%), Main Thread `1489.9 ms`, RenderThread `3276.5 ms`, GC `49` (`180.4 ms`).
-- Candidate (`4e31da4`): missed deadlines `328 / 328` (100.0%), Main Thread `1533.7 ms`, RenderThread `3340.3 ms`, GC `49` (`180.9 ms`).
+Both APKs passed signature verification with the same Android debug certificate. The isolated benchmark test APK used a separate test package ID.
 
-Result: Candidate shows no systematic regression vs baseline `9099629` and improves 6 TPS median CPU frame duration by 15.4 ms (-24.6%) and frame overrun by 49.0 ms (-43.1%). On this 60 Hz device, RenderThread GPU/shader cost (`~3.3 s` per 5 s window) still exceeds the 16.6 ms frame budget during active tap + fog rendering; stable 60 FPS is not claimed.
+The OUKITEL WP26 was connected over ADB. Two attempts at the existing `TapAcceptanceBenchmark` with its default `CompilationMode.Partial()` ended with `INSTRUMENTATION_ABORTED: System has crashed` during the first 6 TPS scenario. The device disconnected and rebooted. The cause was not established.
 
-### Fog, JankStats, physical QA and build status
+The three-iteration comparison at 6, 8 and 10 TPS remains **NOT VERIFIED**. No complete matched trace set was obtained. Frame pacing, jank, thread CPU, GC and GPU conclusions remain unverified for PR #19 alone. No stable 60 FPS claim is made.
 
-- `FogReveal.kt`: 80 ms drift cadence and `JankStats` (lightweight counter increment, logged only in `onStop()`) left unchanged.
-- Physical QA on `com.gxbriel.waifukiss.benchmark`: verified rapid taps, heart particles, outlined `+1` damage labels, stage completion (Reika and Satomi), next-character transition (`Reika` -> `Satomi`), and background/foreground recovery (`HOT` launch 90–96 ms).
-- Checks: `tools/validate_editions.py`, `testReleaseUnitTest`, `lintRelease`, `assembleRelease`, `assembleBenchmark`, and `:macrobenchmark:compileBenchmarkBenchmarkKotlin` passed. `compileDebugKotlin` fails locally because `app/src/debug/java/dev/gxbriel/lite/FontComparisonPreviews.kt` references `nunito_wght` and `onest_wght` font resources not present in `res/font/`. Production release keystore is not present locally; isolated `.benchmark` build was used.
+Builds and source CI passed. Game code and diagnostic settings remain unchanged. Keep PR #19 open and Issue #16 open pending a successful physical comparison.
