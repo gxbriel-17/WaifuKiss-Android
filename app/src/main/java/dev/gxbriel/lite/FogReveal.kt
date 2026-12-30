@@ -240,7 +240,7 @@ private fun FogLayer(
             val noise = remember(bitmap) { bitmap.asImageBitmap() }
             val layerPaint = remember { Paint() }
             val noiseCenters = remember {
-                listOf(Offset(0.28f, 0.32f), Offset(0.72f, 0.56f), Offset(0.43f, 0.82f))
+                listOf(Offset(0.50f, 0.36f), Offset(0.28f, 0.64f), Offset(0.72f, 0.64f))
             }
             Canvas(modifier = Modifier.fillMaxSize()) {
                 if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("FogReveal.draw")
@@ -265,7 +265,8 @@ private fun FogLayer(
                     val pink = ColorFilter.tint(Color(0xFFFF9DCB), BlendMode.SrcIn)
                     drawImage(noise, IntOffset(ox1 - w, 0), dstSize = IntSize(w, h), alpha = 0.12f, colorFilter = white)
                     drawImage(noise, IntOffset(ox1, 0), dstSize = IntSize(w, h), alpha = 0.12f, colorFilter = white)
-                    drawImage(noise, IntOffset(ox2, 0), dstSize = IntSize(w, h), alpha = 0.08f, colorFilter = pink)
+                    drawImage(noise, IntOffset(-ox2, 0), dstSize = IntSize(w, h), alpha = 0.08f, colorFilter = pink)
+                    drawImage(noise, IntOffset(w - ox2, 0), dstSize = IntSize(w, h), alpha = 0.08f, colorFilter = pink)
 
                     val fogProgress = (p / 0.55f).coerceIn(0f, 1f).pow(2f)
                     val progressCurve = 1f - (1f - fogProgress).pow(1.35f)
@@ -273,8 +274,9 @@ private fun FogLayer(
                     val cutColor = Color.White.copy(alpha = 0.98f)
                     noiseCenters.forEachIndexed { index, ratio ->
                         val center = Offset(size.width * ratio.x, size.height * ratio.y)
-                        val localProgress = progressCurve.pow(0.72f + index * 0.38f)
-                        val radius = diagonal * (0.22f + index * 0.035f) * localProgress
+                        val exponent = if (index == 0) 0.85f else 1.10f
+                        val localProgress = progressCurve.pow(exponent)
+                        val radius = diagonal * (0.22f + (if (index == 0) 0.04f else 0.02f)) * localProgress
                         if (isValidRadialGradientRadius(radius) && radius > 1f) {
                             drawCircle(
                                 brush = androidx.compose.ui.graphics.Brush.radialGradient(
