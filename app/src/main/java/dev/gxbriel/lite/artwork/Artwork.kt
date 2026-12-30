@@ -46,6 +46,8 @@ import dev.gxbriel.lite.Panel
 import dev.gxbriel.lite.Paper
 import kotlin.math.roundToInt
 
+internal fun galleryBlurPath(art: String): String = "gallery_blur/$art.webp"
+
 internal fun artworkBlurFraction(progress: Float): Float {
     val t = ((progress.coerceIn(0f, 1f) - 0.55f) / 0.45f).coerceIn(0f, 1f)
     return 1f - t * t * (3f - 2f * t)
@@ -60,12 +62,15 @@ internal fun Artwork(
     revealProgress: State<Float>? = null,
     contentScale: ContentScale = ContentScale.Crop,
     alignment: Alignment = Alignment.TopCenter,
-    requestSize: IntSize? = null
+    requestSize: IntSize? = null,
+    blurredThumbnail: Boolean = false,
+    decorate: Boolean = true
 ) {
     val stage = character.stages[index]
     val context = LocalContext.current
-    val model = remember(context, stage.art, requestSize) {
-        val assetUri = "file:///android_asset/" + stage.art
+    val artPath = stage.art?.let { if (blurredThumbnail) galleryBlurPath(it) else it }
+    val model = remember(context, artPath, requestSize) {
+        val assetUri = "file:///android_asset/" + artPath
         requestSize?.let { size ->
             ImageRequest.Builder(context)
                 .data(assetUri)
@@ -74,7 +79,9 @@ internal fun Artwork(
         } ?: assetUri
     }
     val colorFilter = remember(saturation) {
-        ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation.coerceIn(0f, 1f)) })
+        val value = saturation.coerceIn(0f, 1f)
+        if (value >= 0.999f) null
+        else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(value) })
     }
     val artworkModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && revealProgress != null) {
         val density = LocalDensity.current
@@ -111,9 +118,11 @@ internal fun Artwork(
     } else {
         artworkModifier
     }
-    Box(tracedArtworkModifier.clip(Corners).background(Panel), contentAlignment = Alignment.Center) {
+    val containerModifier = if (decorate) tracedArtworkModifier.clip(Corners).background(Panel)
+        else tracedArtworkModifier
+    Box(containerModifier, contentAlignment = Alignment.Center) {
         if (stage.art != null) {
-            var failed by remember(stage.art) { mutableStateOf(false) }
+            var failed by remember(artPath) { mutableStateOf(false) }
             AsyncImage(
                 model = model,
                 contentDescription = character.name + " · " + stage.title,
@@ -124,7 +133,12 @@ internal fun Artwork(
                 onError = { failed = true },
                 onSuccess = { failed = false }
             )
-            if (failed) Text("Изображение недоступно", color = Muted)
+            if (failed) {
+                // Never fall back to the original when the cover is locked.
+                Box(Modifier.fillMaxSize().background(Panel), contentAlignment = Alignment.Center) {
+                    Text(if (blurredThumbnail) "Закрыто" else "Изображение недоступно", color = Muted)
+                }
+            }
         } else {
             val color = Color(character.color)
             Canvas(Modifier.fillMaxSize()) {

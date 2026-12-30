@@ -36,10 +36,29 @@ val artworkSources = linkedMapOf<String, File>()
         }
     }
 
+// Generate on demand with Pillow; normal builds reuse the prepared local thumbnails.
+val generateGalleryBlur = tasks.register<Exec>("generateGalleryBlur") {
+    workingDir(rootProject.projectDir)
+    commandLine(
+        providers.gradleProperty("pythonExecutable").orElse("python").get(),
+        rootProject.file("tools/generate_gallery_blur.py"),
+        "--assets", editionAssets
+    )
+}
+
 // Sync is Gradle-incremental: unchanged inputs keep the output UP-TO-DATE;
 // on an art change, only selected catalog assets are synced, never originals/cache.
 val prepareEditionAssets = tasks.register<Sync>("prepareEditionAssets") {
     from(catalogFile) { rename { "catalog.json" } }
+    if (providers.gradleProperty("generateGalleryBlur").orNull == "true") {
+        dependsOn(generateGalleryBlur)
+    }
+    // Only catalog-selected thumbnails are packaged.
+    artworkSources.keys.forEach { art ->
+        from(editionAssets.resolve("gallery_blur/$art.webp")) {
+            into("gallery_blur/" + art.substringBeforeLast('/', ""))
+        }
+    }
     val musicDir = editionAssets.resolve("music")
     if (musicDir.isDirectory) {
         from(musicDir) {

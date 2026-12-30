@@ -33,6 +33,7 @@ signing/
 editions/**/originals/
 editions/**/removed-art/
 editions/**/source_audio/
+editions/**/assets/gallery_blur/
 editions/**/assets/webp/
 editions/**/assets/music/
 editions/**/assets/jpegtran/

@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
@@ -70,13 +69,12 @@ import dev.gxbriel.lite.classifyHeroineStatus
 import dev.gxbriel.lite.computeGalleryStats
 import dev.gxbriel.lite.galleryColumnCount
 import dev.gxbriel.lite.sortGalleryCharacters
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import dev.gxbriel.lite.artwork.galleryBlurPath
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-@OptIn(FlowPreview::class)
 @Composable
 internal fun Gallery(
     catalog: Catalog,
@@ -116,31 +114,38 @@ internal fun Gallery(
     }
 
     LaunchedEffect(sortedCharacters, progressSnapshot, gridState, columnCount, cardRequestSize) {
-        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
-            .distinctUntilChanged()
-            .debounce(140)
-            .collectLatest { lastVisibleIndex ->
-                if (sortedCharacters.isEmpty()) return@collectLatest
-                val startIndex = ((lastVisibleIndex ?: 0)).coerceIn(0, sortedCharacters.lastIndex)
-                val endIndex = (startIndex + columnCount - 1).coerceAtMost(sortedCharacters.lastIndex)
-                val requests = (startIndex..endIndex).mapNotNull { idx ->
+        snapshotFlow {
+            gridState.isScrollInProgress to
+                if (gridState.isScrollInProgress) null
+                else gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+        }.distinctUntilChanged().collectLatest { (scrolling, lastVisibleIndex) ->
+            if (scrolling || lastVisibleIndex == null) return@collectLatest
+            // Delay inside collectLatest so scrolling cancels immediately.
+            delay(140)
+            // Grid index 0 is the header. The next grid item maps to character
+            // index lastVisibleIndex, including when only the header is visible.
+            val start = lastVisibleIndex
+            if (start >= sortedCharacters.size) return@collectLatest
+            val requests = (start until (start + columnCount).coerceAtMost(sortedCharacters.size))
+                .mapNotNull { idx ->
                     val ch = sortedCharacters[idx]
                     val progress = (progressSnapshot[ch.id] ?: Progress()).normalized(ch.stages)
                     val stageIndex = progress.completed.coerceAtMost(ch.stages.lastIndex)
                     val art = ch.stages.getOrNull(stageIndex)?.art ?: return@mapNotNull null
+                    val path = if (progress.completed >= ch.stages.size) art else galleryBlurPath(art)
                     context.imageLoader.enqueue(
                         ImageRequest.Builder(context)
-                            .data("file:///android_asset/$art")
+                            .data("file:///android_asset/$path")
                             .size(cardRequestSize.width, cardRequestSize.height)
                             .build()
                     )
                 }
-                try {
-                    awaitCancellation()
-                } finally {
-                    requests.forEach { it.dispose() }
-                }
+            try {
+                awaitCancellation()
+            } finally {
+                requests.forEach { it.dispose() }
             }
+        }
     }
 
     LazyVerticalGrid(
@@ -295,12 +300,12 @@ internal fun Gallery(
                     Artwork(
                         character,
                         coverStage,
-                        Modifier.fillMaxSize().then(
-                            if (finished) Modifier else Modifier.blur(18.dp)
-                        ),
+                        Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
                         alignment = Alignment.TopCenter,
-                        requestSize = cardRequestSize
+                        requestSize = cardRequestSize,
+                        blurredThumbnail = !finished,
+                        decorate = false
                     )
                     Box(
                         Modifier.fillMaxWidth().height(92.dp).align(Alignment.BottomCenter)

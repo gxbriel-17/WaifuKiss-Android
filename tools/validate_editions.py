@@ -99,6 +99,8 @@ def validate(pack):
                 errors.append(f"{label}: invalid image header")
             if len(blob) > 350 * 1024:
                 warnings.append(f"{art}: {len(blob)//1024} KiB (target <= 350)")
+    # Generated thumbnails correspond only to catalog-selected artwork.
+    used.update(f"gallery_blur/{art}.webp" for art in tuple(used))
     # Candidate files under .optimized are an offline optimization workspace;
     # Gradle stages only paths referenced by catalog.json, so these never ship.
     extra = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".webp",".jpg",".jpeg",".png"} and ".optimized" not in p.relative_to(root).parts} - used

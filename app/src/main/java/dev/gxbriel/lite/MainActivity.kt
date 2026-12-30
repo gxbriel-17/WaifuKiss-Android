@@ -97,6 +97,7 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalContext
 import coil.imageLoader
 import coil.request.ImageRequest
+import coil.size.Scale
 import androidx.metrics.performance.JankStats
 import androidx.metrics.performance.PerformanceMetricsState
 import kotlinx.coroutines.Dispatchers
@@ -202,16 +203,25 @@ class MainActivity : ComponentActivity() {
                 startupMusic = localMusic
                 readinessProgress = 0.75f
 
-                val initialArt = local.pendingUnlockFromCharacterId
-                    ?.let { id -> loadedCatalog.characters.firstOrNull { it.id == id } }
-                    ?.stages?.firstOrNull()?.art
-                    ?: loadedCatalog.characters.firstOrNull()?.stages?.firstOrNull()?.art
+                val launchId = local.pendingUnlockFromCharacterId ?: local.activeCharacterId
+                    ?: nextUnfinished(loadedCatalog.characters, local.progress)?.id
+                val launchCharacter = loadedCatalog.characters.firstOrNull { it.id == launchId }
+                    ?: loadedCatalog.characters.first()
+                val completed = local.progress[launchCharacter.id]?.completed ?: 0
+                val initialArt = launchCharacter.stages
+                    .getOrNull(completed.coerceAtMost(launchCharacter.stages.lastIndex))?.art
                 if (initialArt != null) {
+                    val width = (resources.displayMetrics.widthPixels -
+                        (36 * resources.displayMetrics.density).toInt()).coerceAtLeast(1)
+                    val height = (width * 1.5f).toInt()
+                        .coerceAtMost(resources.displayMetrics.heightPixels).coerceAtLeast(1)
                     withContext(Dispatchers.IO) {
                         runCatching {
                             imageLoader.execute(
                                 ImageRequest.Builder(this@MainActivity)
                                     .data("file:///android_asset/$initialArt")
+                                    .size(width, height)
+                                    .scale(Scale.FILL)
                                     .build()
                             )
                         }
