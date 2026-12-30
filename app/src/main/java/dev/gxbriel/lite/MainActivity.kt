@@ -2629,30 +2629,32 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
     val artSaturation = 0.35f + 0.65f * smoothReveal
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scope = rememberCoroutineScope()
     val tapZoom = remember { Animatable(1f) }
-    val zoomJob = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
     val artworkBaseScale = 1.05f
     var artSize by remember { mutableStateOf(IntSize.Zero) }
     // Non-snapshot holder: tracking the pointer itself does not invalidate composition.
     val touch = remember { arrayOfNulls<Offset>(1) }
-    val zoomOrigin = if (pressed && enabled && artSize.width > 0 && artSize.height > 0) {
-        val p = touch[0]
-        if (p != null) TransformOrigin(
-            (p.x / artSize.width).coerceIn(0.15f, 0.85f),
-            (p.y / artSize.height).coerceIn(0.15f, 0.85f)
-        ) else TransformOrigin.Center
-    } else TransformOrigin.Center
-    val tiltTarget = if (pressed && enabled && artSize.width > 0 && artSize.height > 0) {
-        val p = touch[0] ?: Offset(artSize.width / 2f, artSize.height / 2f)
-        val nx = ((p.x / artSize.width) - 0.5f) * 2f
-        val ny = ((p.y / artSize.height) - 0.5f) * 2f
-        Offset(-ny * 3.5f, nx * 3.5f)
-    } else Offset.Zero
-    val tiltXState = animateFloatAsState(tiltTarget.x,
+    var tiltTarget by remember { mutableStateOf(Offset.Zero) }
+    LaunchedEffect(pressed, enabled, motionReduced) {
+        if (motionReduced || !enabled) {
+            tapZoom.snapTo(1f)
+        } else if (pressed) {
+            tapZoom.animateTo(
+                targetValue = 0.985f,
+                animationSpec = spring(dampingRatio = 0.85f, stiffness = 900f)
+            )
+        } else {
+            tapZoom.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = 0.58f, stiffness = 560f)
+            )
+        }
+    }
+    val activeTiltTarget = if (pressed && enabled && !motionReduced) tiltTarget else Offset.Zero
+    val tiltXState = animateFloatAsState(activeTiltTarget.x,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
         label = "tiltX")
-    val tiltYState = animateFloatAsState(tiltTarget.y,
+    val tiltYState = animateFloatAsState(activeTiltTarget.y,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
         label = "tiltY")
     val bursts = remember(character.id, index) { mutableListOf<Burst>() }
@@ -2696,9 +2698,37 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
     Box(modifier.clip(Corners).background(Panel)
         .border(1.dp, accent.copy(alpha = 0.26f), Corners)
         .onSizeChanged { artSize = it }
-        .pointerInput(Unit) {
+        .pointerInput(enabled, motionReduced) {
             awaitEachGesture {
-                touch[0] = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val downPos = down.position
+                touch[0] = downPos
+                fun updateTilt(pos: Offset) {
+                    if (!enabled || motionReduced || artSize.width <= 0 || artSize.height <= 0) {
+                        tiltTarget = Offset.Zero
+                        return
+                    }
+                    val nx = (((pos.x / artSize.width) - 0.5f) * 2f).coerceIn(-1f, 1f)
+                    val ny = (((pos.y / artSize.height) - 0.5f) * 2f).coerceIn(-1f, 1f)
+                    tiltTarget = Offset(-ny * 1.8f, nx * 1.8f)
+                }
+                updateTilt(downPos)
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!change.pressed) {
+                        tiltTarget = Offset.Zero
+                        break
+                    }
+                    val pos = change.position
+                    val inBounds = pos.x in 0f..artSize.width.toFloat() && pos.y in 0f..artSize.height.toFloat()
+                    if (inBounds) {
+                        touch[0] = pos
+                        updateTilt(pos)
+                    } else {
+                        tiltTarget = Offset.Zero
+                    }
+                }
             }
         }
         .clickable(interactionSource = interaction, indication = null, enabled = enabled,
@@ -2713,19 +2743,6 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                 )
             }
             touch[0] = null
-            if (!motionReduced) {
-                zoomJob[0]?.cancel()
-                zoomJob[0] = scope.launch {
-                    tapZoom.snapTo(1.03f)
-                    tapZoom.animateTo(
-                        targetValue = 1f,
-                        animationSpec = spring(
-                            dampingRatio = 0.52f,
-                            stiffness = 680f
-                        )
-                    )
-                }
-            }
             if (!motionReduced) {
                 val time = System.nanoTime()
                 if (bursts.size >= 5) bursts.removeAt(0)
@@ -2746,7 +2763,7 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                 modifier = Modifier.fillMaxSize().graphicsLayer {
                     scaleX = artworkBaseScale * tapZoom.value
                     scaleY = artworkBaseScale * tapZoom.value
-                    transformOrigin = zoomOrigin
+                    transformOrigin = TransformOrigin.Center
                     rotationX = tiltXState.value
                     rotationY = tiltYState.value
                     cameraDistance = 14f * density
