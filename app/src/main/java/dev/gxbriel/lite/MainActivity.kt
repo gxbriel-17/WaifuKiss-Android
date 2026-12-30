@@ -43,8 +43,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,6 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -135,9 +134,11 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
-        jankStats = JankStats.createAndTrack(window) { frame ->
-            sessionFrames += 1
-            if (frame.isJank) sessionJankFrames += 1
+        if (BuildConfig.BENCHMARK_JANK_STATS) {
+            jankStats = JankStats.createAndTrack(window) { frame ->
+                sessionFrames += 1
+                if (frame.isJank) sessionJankFrames += 1
+            }
         }
         setContent {
             var startupCatalog by remember { mutableStateOf<Catalog?>(null) }
@@ -1651,7 +1652,16 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
-        modifier = Modifier.fillMaxSize()
+        modifier = if (BuildConfig.BENCHMARK_TRACE) {
+            Modifier.fillMaxSize().drawWithContent {
+                if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("Gallery.draw")
+                try {
+                    drawContent()
+                } finally {
+                    if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
+                }
+            }
+        } else Modifier.fillMaxSize()
     ) {
         item(
             span = { GridItemSpan(maxLineSpan) },
@@ -2575,7 +2585,17 @@ private fun Artwork(character: Character, index: Int, modifier: Modifier = Modif
     } else {
         modifier
     }
-    Box(artworkModifier.clip(Corners).background(Panel), contentAlignment = Alignment.Center) {
+    val tracedArtworkModifier = if (BuildConfig.BENCHMARK_TRACE) {
+        artworkModifier.drawWithContent {
+            if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("Artwork.draw")
+            try {
+                drawContent()
+            } finally {
+                if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
+            }
+        }
+    } else artworkModifier
+    Box(tracedArtworkModifier.clip(Corners).background(Panel), contentAlignment = Alignment.Center) {
         if (stage.art != null) {
             var failed by remember(stage.art) { mutableStateOf(false) }
             AsyncImage(model = model,
@@ -2682,24 +2702,8 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
         }
     }
     val labelDensity = LocalDensity.current
-    val damageLabelStrokePaint = remember(labelDensity) {
-        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            textAlign = android.graphics.Paint.Align.CENTER
-            textSize = with(labelDensity) { 17.sp.toPx() }
-            style = android.graphics.Paint.Style.STROKE
-            strokeWidth = with(labelDensity) { 3.dp.toPx() }
-            color = android.graphics.Color.rgb(35, 15, 37)
-        }
-    }
-    val damageLabelFillPaint = remember(labelDensity) {
-        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            textAlign = android.graphics.Paint.Align.CENTER
-            textSize = with(labelDensity) { 17.sp.toPx() }
-            style = android.graphics.Paint.Style.FILL
-            color = android.graphics.Color.rgb(255, 224, 238)
-        }
+    val damageLabels = remember(labelDensity) {
+        android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(8)
     }
     var celebrationPlayed by remember(character.id, index) { mutableStateOf(false) }
     LaunchedEffect(completionPulse, artSize) {
@@ -2780,31 +2784,32 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                 )
             }
         }
-    // Build the tiny particle sprite during composition, not on the first Canvas draw.
-    val heartBitmap = remember {
-        val sizePx = 48
-        val bmp = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
-        val c = android.graphics.Canvas(bmp)
-        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            style = android.graphics.Paint.Style.FILL
-        }
-        val cx = sizePx / 2f
-        val cy = sizePx / 2f
-        val s = sizePx * 0.26f
-        val path = android.graphics.Path().apply {
-            moveTo(cx, cy + s)
-            cubicTo(cx - s * 2f, cy - s * 0.5f, cx - s * 0.8f, cy - s * 1.7f, cx, cy - s * 0.35f)
-            cubicTo(cx + s * 0.8f, cy - s * 1.7f, cx + s * 2f, cy - s * 0.5f, cx, cy + s)
-            close()
-        }
-        c.drawPath(path, p)
-        bmp.asImageBitmap()
-    }
+    val heartBitmap = remember { lazy {
+                val sizePx = 48
+                val bmp = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
+                val c = android.graphics.Canvas(bmp)
+                val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    style = android.graphics.Paint.Style.FILL
+                }
+                val cx = sizePx / 2f
+                val cy = sizePx / 2f
+                val s = sizePx * 0.26f
+                val path = android.graphics.Path().apply {
+                    moveTo(cx, cy + s)
+                    cubicTo(cx - s * 2f, cy - s * 0.5f, cx - s * 0.8f, cy - s * 1.7f, cx, cy - s * 0.35f)
+                    cubicTo(cx + s * 0.8f, cy - s * 1.7f, cx + s * 2f, cy - s * 0.5f, cx, cy + s)
+                    close()
+                }
+                c.drawPath(path, p)
+                bmp.asImageBitmap()
+            } }
     val accentFilter = remember(accent) { androidx.compose.ui.graphics.ColorFilter.tint(accent) }
     val paperFilter = remember { androidx.compose.ui.graphics.ColorFilter.tint(Paper) }
         if (hasActiveBursts) {
             Canvas(Modifier.matchParentSize()) {
+                if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("Particles.draw")
+                try {
                 val time = now.longValue
                 for (burst in bursts) {
                     val duration = if (burst.isCelebration) 1_050_000_000f else 380_000_000f
@@ -2825,20 +2830,33 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                         val x = burst.point.x.coerceIn(22.dp.toPx(), (size.width - 22.dp.toPx()).coerceAtLeast(22.dp.toPx()))
                         val y = (burst.point.y - (18f + 38f * t).dp.toPx()).coerceAtLeast(20.dp.toPx())
                         val label = burst.damageLabel ?: continue
-                        val scale = 1f - 0.1f * t
-                        val baseline = -(damageLabelFillPaint.ascent() + damageLabelFillPaint.descent()) / 2f
-                        val labelAlpha = (alpha * 255f).roundToInt().coerceIn(0, 255)
-                        damageLabelStrokePaint.alpha = labelAlpha
-                        damageLabelFillPaint.alpha = labelAlpha
-                        drawIntoCanvas { canvas ->
-                            val nativeCanvas = canvas.nativeCanvas
-                            nativeCanvas.save()
-                            nativeCanvas.translate(x, y)
-                            nativeCanvas.scale(scale, scale)
-                            nativeCanvas.drawText(label, 0f, baseline, damageLabelStrokePaint)
-                            nativeCanvas.drawText(label, 0f, baseline, damageLabelFillPaint)
-                            nativeCanvas.restore()
+                        val bitmap = damageLabels.get(label) ?: run {
+                            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                                textAlign = android.graphics.Paint.Align.CENTER
+                                textSize = 17.sp.toPx()
+                            }
+                            val padding = 4.dp.toPx()
+                            val image = android.graphics.Bitmap.createBitmap(
+                                (paint.measureText(label) + padding * 2).toInt().coerceAtLeast(1),
+                                (paint.textSize * 1.5f + padding * 2).toInt().coerceAtLeast(1),
+                                android.graphics.Bitmap.Config.ARGB_8888
+                            )
+                            val canvas = android.graphics.Canvas(image)
+                            val baseline = image.height / 2f - (paint.ascent() + paint.descent()) / 2f
+                            paint.style = android.graphics.Paint.Style.STROKE
+                            paint.strokeWidth = 3.dp.toPx()
+                            paint.color = android.graphics.Color.rgb(35, 15, 37)
+                            canvas.drawText(label, image.width / 2f, baseline, paint)
+                            paint.style = android.graphics.Paint.Style.FILL
+                            paint.color = android.graphics.Color.rgb(255, 224, 238)
+                            canvas.drawText(label, image.width / 2f, baseline, paint)
+                            image.asImageBitmap().also { damageLabels.put(label, it) }
                         }
+                        val w = (bitmap.width * (1f - 0.1f * t)).toInt().coerceAtLeast(1)
+                        val h = (bitmap.height * (1f - 0.1f * t)).toInt().coerceAtLeast(1)
+                        drawImage(bitmap, dstOffset = androidx.compose.ui.unit.IntOffset((x - w / 2f).toInt(), (y - h / 2f).toInt()),
+                            dstSize = androidx.compose.ui.unit.IntSize(w, h), alpha = alpha)
                     }
                     repeat(count) { i ->
                         val angle = (startAngle + i * step) * Math.PI.toFloat() / 180f
@@ -2850,13 +2868,16 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                         val drawSize = (s * 4f).toInt().coerceAtLeast(1)
                         val half = drawSize / 2
                         drawImage(
-                            image = heartBitmap,
+                            image = heartBitmap.value,
                             dstOffset = androidx.compose.ui.unit.IntOffset(x.toInt() - half, y.toInt() - half),
                             dstSize = androidx.compose.ui.unit.IntSize(drawSize, drawSize),
                             alpha = alpha,
                             colorFilter = if (i % 2 == 0) accentFilter else paperFilter
                         )
                     }
+                }
+                } finally {
+                    if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
                 }
             }
         }
