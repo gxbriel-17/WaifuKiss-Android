@@ -863,8 +863,8 @@ internal fun PrimaryButton(
                     color = Ink,
                     fontWeight = FontWeight.Bold,
                     fontSize = fontSize,
-                    maxLines = 1,
-                    softWrap = false
+                    maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
                 Text(
                     text = subtitle,
@@ -881,8 +881,8 @@ internal fun PrimaryButton(
                 color = Ink,
                 fontWeight = FontWeight.Bold,
                 fontSize = fontSize,
-                maxLines = 1,
-                softWrap = false,
+                maxLines = 2,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
         }
