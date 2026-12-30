@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.imageLoader
 import coil.request.ImageRequest
-import dev.gxbriel.lite.Artwork
+import dev.gxbriel.lite.artwork.Artwork
 import dev.gxbriel.lite.BuildConfig
 import dev.gxbriel.lite.Catalog
 import dev.gxbriel.lite.Character

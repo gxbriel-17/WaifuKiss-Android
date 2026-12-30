@@ -2,6 +2,7 @@ package dev.gxbriel.lite
 
 import dev.gxbriel.lite.components.GameHeader
 import dev.gxbriel.lite.components.GameHeaderSlot
+import dev.gxbriel.lite.screens.GameScreen
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

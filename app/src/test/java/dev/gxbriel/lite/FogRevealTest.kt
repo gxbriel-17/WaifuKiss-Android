@@ -1,5 +1,6 @@
 package dev.gxbriel.lite
 
+import dev.gxbriel.lite.artwork.artworkBlurFraction
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

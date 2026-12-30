@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import dev.gxbriel.lite.Artwork
+import dev.gxbriel.lite.artwork.Artwork
 import dev.gxbriel.lite.Character
 import dev.gxbriel.lite.Corners
 import dev.gxbriel.lite.Ink
