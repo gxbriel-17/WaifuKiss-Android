@@ -48,39 +48,23 @@ uniform float4 iAccentColor;
 
 half4 main(float2 fragCoord) {
     float2 uv = fragCoord / max(iResolution, float2(1.0));
-    // Keep motion slow and broad so the fog drifts like a soft cloud instead
-    // of rippling like liquid.
-    float2 d1 = float2(iTime * 0.008, -iTime * 0.005);
-    float2 d2 = float2(-iTime * 0.006, iTime * 0.004);
-
-    // Two low-frequency samples create large billows. Fine noise is retained
-    // only as a slight surface variation, not as the cloud's main shape.
-    half4 broad = iNoise.eval((uv * 0.42 + d1) * 128.0);
-    float2 warp = (float2(broad.r, broad.g) - 0.5) * 0.20;
-    half4 detail = iNoise.eval((uv * 0.54 + warp * 0.25 + d2) * 128.0);
-    float cloud = clamp(broad.r * 0.48 + broad.g * 0.27 + detail.g * 0.21 + detail.b * 0.04,
-        0.0, 1.0);
-
-    // Continuous spatial dissolve: progress moves the coverage threshold across
-    // the cloud field instead of fading the whole fog layer uniformly.
-    float dist = distance(uv, iTouch);
-    // All cloud coverage is gone by 55% HP. The remaining progress is reserved
-    // for the image blur to dissipate in the Compose artwork layer.
-    float normalizedFogProgress = clamp(iReveal / 0.55, 0.0, 1.0);
-    float revealCurve = pow(normalizedFogProgress, 2.0);
-    float densityCurve = pow(max(1.0 - revealCurve, 0.0), 0.72);
-    // Each cloud region has its own dissolve point. This keeps the reveal
-    // moving across the full 0–55% interval instead of clearing almost all
-    // pixels together when a single global noise threshold crosses the field.
-    float dissolveField = smoothstep(0.16, 0.84, cloud);
-    float localThreshold = mix(0.13, 0.70, dissolveField);
-    float edgeSoftness = mix(0.085, 0.19, 1.0 - densityCurve);
-    float localReveal = smoothstep(localThreshold - edgeSoftness,
-        localThreshold + edgeSoftness, revealCurve);
-    float alpha = 1.0 - localReveal;
-    float localRadius = mix(0.045, 0.30, iTouchPulse);
-    float localClear = (1.0 - smoothstep(localRadius * 0.35, localRadius, dist))
-        * (1.0 - iTouchPulse) * revealCurve * 0.72;
+    // Periodic, two-axis motion samples a full tile in both directions.
+    float2 d1 = float2(sin(iTime * 0.85) * 0.18, cos(iTime * 0.67) * 0.14);
+    float2 d2 = float2(cos(iTime * 0.72) * 0.15, sin(iTime * 0.91) * 0.17);
+    half4 broad = iNoise.eval((uv * 1.10 + d1) * 256.0);
+    float2 warp = (float2(broad.r, broad.g) - 0.5) * 0.10;
+    half4 detail = iNoise.eval((uv * 1.35 + warp + d2) * 256.0);
+    float cloud = clamp(broad.r * 0.48 + broad.g * 0.27 + detail.g * 0.21 + detail.b * 0.04, 0.0, 1.0);
+    float p = clamp(iReveal / 0.55, 0.0, 1.0);
+    float globalClear = smoothstep(0.0, 1.0, p);
+    // Bound spatial variation so no single side clears first.
+    float variation = (cloud - 0.5) * 0.45 * sin(p * 3.14159265);
+    float alpha = clamp(1.0 - globalClear + variation, 0.0, 1.0);
+    float2 delta = (uv - iTouch) * float2(iResolution.x / max(iResolution.y, 1.0), 1.0);
+    float pulse = 1.0 - iTouchPulse;
+    float radius = mix(0.025, 0.19, pulse);
+    float localClear = (1.0 - smoothstep(radius * 0.25, radius, length(delta)))
+        * pulse * 0.85;
     alpha *= 1.0 - localClear;
 
     // Volumetric white-pink-violet cloud palette
@@ -259,62 +243,22 @@ private fun FogLayer(
                     // from this layer instead of lowering a global overlay alpha.
                     drawRect(Color(0xFF47345F))
                     val t = (timeState?.value ?: 0f) * FOG_DRIFT_SPEED
-                    val ox1 = ((t * 4f) % w).roundToInt()
-                    val ox2 = ((t * 2.5f) % w).roundToInt()
-                    val white = ColorFilter.tint(Color(0xFFFFF8FD), BlendMode.SrcIn)
-                    val pink = ColorFilter.tint(Color(0xFFFF9DCB), BlendMode.SrcIn)
-                    drawImage(noise, IntOffset(ox1 - w, 0), dstSize = IntSize(w, h), alpha = 0.12f, colorFilter = white)
-                    drawImage(noise, IntOffset(ox1, 0), dstSize = IntSize(w, h), alpha = 0.12f, colorFilter = white)
-                    drawImage(noise, IntOffset(-ox2, 0), dstSize = IntSize(w, h), alpha = 0.08f, colorFilter = pink)
-                    drawImage(noise, IntOffset(w - ox2, 0), dstSize = IntSize(w, h), alpha = 0.08f, colorFilter = pink)
-
-                    val fogProgress = (p / 0.55f).coerceIn(0f, 1f).pow(2f)
-                    val progressCurve = 1f - (1f - fogProgress).pow(1.35f)
-                    val diagonal = kotlin.math.hypot(size.width, size.height)
-                    val cutColor = Color.White.copy(alpha = 0.98f)
-                    noiseCenters.forEachIndexed { index, ratio ->
-                        val center = Offset(size.width * ratio.x, size.height * ratio.y)
-                        val exponent = if (index == 0) 0.85f else 1.10f
-                        val localProgress = progressCurve.pow(exponent)
-                        val radius = diagonal * (0.22f + (if (index == 0) 0.04f else 0.02f)) * localProgress
-                        if (isValidRadialGradientRadius(radius) && radius > 1f) {
-                            drawCircle(
-                                brush = androidx.compose.ui.graphics.Brush.radialGradient(
-                                    listOf(cutColor, Color.Transparent), center, radius
-                                ),
-                                radius = radius,
-                                center = center,
-                                blendMode = BlendMode.DstOut
-                            )
-                        }
+                    val dx = (sin(t * 0.85f) * w * 0.18f).roundToInt()
+                    val dy = (kotlin.math.cos(t * 0.67f) * h * 0.14f).roundToInt()
+                    // Wrap both axes so the tile never leaves a seam.
+                    for (x in -1..1) for (y in -1..1) {
+                        drawImage(noise, IntOffset(dx + x * w, dy + y * h),
+                            dstSize = IntSize(w, h), alpha = 0.20f)
                     }
-                    // A broad final opening guarantees total clearance at 100%.
-                    val finalRadius = diagonal * progressCurve
-                    if (isValidRadialGradientRadius(finalRadius)) {
-                        drawCircle(
-                            brush = androidx.compose.ui.graphics.Brush.radialGradient(
-                                listOf(cutColor, Color.Transparent),
-                                Offset(size.width * 0.5f, size.height * 0.5f), finalRadius
-                            ),
-                            radius = finalRadius,
-                            center = Offset(size.width * 0.5f, size.height * 0.5f),
-                            blendMode = BlendMode.DstOut
-                        )
-                    }
-
-                    val pulse = touchPulse()
-                    if (pulse > 0.01f && reveal > 0f) {
+                    val global = smoothstep(0f, 1f, (p / 0.55f).coerceIn(0f, 1f))
+                    drawRect(Color.White.copy(alpha = global), blendMode = BlendMode.DstOut)
+                    val pulse = 1f - touchPulse()
+                    if (pulse > 0.01f) {
                         val center = Offset(lastTouchNormalized.x * size.width, lastTouchNormalized.y * size.height)
-                        val radius = size.width * 0.22f * pulse
-                        if (isValidRadialGradientRadius(radius)) {
-                            drawCircle(
-                                brush = androidx.compose.ui.graphics.Brush.radialGradient(
-                                    listOf(cutColor.copy(alpha = 0.6f * reveal), Color.Transparent),
-                                    center, radius
-                                ), radius = radius, center = center,
-                                blendMode = BlendMode.DstOut
-                            )
-                        }
+                        val radius = size.width * (0.05f + 0.30f * pulse)
+                        drawCircle(brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                            listOf(Color.White.copy(alpha = 0.85f * pulse), Color.Transparent), center, radius
+                        ), radius = radius, center = center, blendMode = BlendMode.DstOut)
                     }
                     drawContext.canvas.restore()
                 }
