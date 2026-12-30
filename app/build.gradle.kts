@@ -91,6 +91,8 @@ android {
         buildConfigField("String", "APPMETRICA_API_KEY", "\"$metricaKey\"")
         buildConfigField("boolean", "USE_YANDEX_DEMO_ADS", "false")
         buildConfigField("boolean", "BENCHMARK_TRACE", "false")
+        buildConfigField("boolean", "BENCHMARK_JANK_STATS", "true")
+        buildConfigField("int", "FOG_DRIFT_MS", "80")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     sourceSets["main"].assets.setSrcDirs(listOf(stagedEditionAssets))
@@ -136,6 +138,10 @@ android {
         create("benchmark") {
             initWith(getByName("release"))
             buildConfigField("boolean", "BENCHMARK_TRACE", "true")
+            buildConfigField("boolean", "BENCHMARK_JANK_STATS", providers.gradleProperty("benchmarkJankStats").orElse("true").get().toBooleanStrict().toString())
+            val fogInterval = providers.gradleProperty("benchmarkFogMs").orElse("80").get().toInt()
+            require(fogInterval in setOf(0, 16, 80))
+            buildConfigField("int", "FOG_DRIFT_MS", fogInterval.toString())
             applicationIdSuffix = ".benchmark"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")

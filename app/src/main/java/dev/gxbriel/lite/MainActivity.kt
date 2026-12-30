@@ -68,6 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -133,9 +134,11 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
-        jankStats = JankStats.createAndTrack(window) { frame ->
-            sessionFrames += 1
-            if (frame.isJank) sessionJankFrames += 1
+        if (BuildConfig.BENCHMARK_JANK_STATS) {
+            jankStats = JankStats.createAndTrack(window) { frame ->
+                sessionFrames += 1
+                if (frame.isJank) sessionJankFrames += 1
+            }
         }
         setContent {
             var startupCatalog by remember { mutableStateOf<Catalog?>(null) }
@@ -1649,7 +1652,16 @@ private fun Gallery(catalog: Catalog, store: GameStore, accent: Color,
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
-        modifier = Modifier.fillMaxSize()
+        modifier = if (BuildConfig.BENCHMARK_TRACE) {
+            Modifier.fillMaxSize().drawWithContent {
+                if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("Gallery.draw")
+                try {
+                    drawContent()
+                } finally {
+                    if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
+                }
+            }
+        } else Modifier.fillMaxSize()
     ) {
         item(
             span = { GridItemSpan(maxLineSpan) },
@@ -2573,7 +2585,17 @@ private fun Artwork(character: Character, index: Int, modifier: Modifier = Modif
     } else {
         modifier
     }
-    Box(artworkModifier.clip(Corners).background(Panel), contentAlignment = Alignment.Center) {
+    val tracedArtworkModifier = if (BuildConfig.BENCHMARK_TRACE) {
+        artworkModifier.drawWithContent {
+            if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("Artwork.draw")
+            try {
+                drawContent()
+            } finally {
+                if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
+            }
+        }
+    } else artworkModifier
+    Box(tracedArtworkModifier.clip(Corners).background(Panel), contentAlignment = Alignment.Center) {
         if (stage.art != null) {
             var failed by remember(stage.art) { mutableStateOf(false) }
             AsyncImage(model = model,
@@ -2796,6 +2818,8 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
     val paperFilter = remember { androidx.compose.ui.graphics.ColorFilter.tint(Paper) }
         if (hasActiveBursts) {
             Canvas(Modifier.matchParentSize()) {
+                if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("Particles.draw")
+                try {
                 val time = now.longValue
                 for (burst in bursts) {
                     val duration = if (burst.isCelebration) 1_050_000_000f else 380_000_000f
@@ -2861,6 +2885,9 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                             colorFilter = if (i % 2 == 0) accentFilter else paperFilter
                         )
                     }
+                }
+                } finally {
+                    if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
                 }
             }
         }

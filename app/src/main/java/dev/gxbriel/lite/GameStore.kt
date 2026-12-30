@@ -354,9 +354,9 @@ class GameStore(context: Context, private val catalog: Catalog) {
         }
         val snapshot = obj.toString()
         return if (asynchronous) {
-            secureSave.enqueue(snapshot)
+            benchmarkTraceSection("SavePipeline.enqueue") { secureSave.enqueue(snapshot) }
             true
-        } else secureSave.writeSnapshot(snapshot)
+        } else benchmarkTraceSection("SavePipeline.writeSnapshot") { secureSave.writeSnapshot(snapshot) }
     }
 
     fun setHapticsEnabled(enabled: Boolean) {
@@ -394,43 +394,51 @@ class GameStore(context: Context, private val catalog: Catalog) {
         if (!canAdvance) {
             return TapCalculationResult(0, 0, 0)
         }
-        if (BuildConfig.BENCHMARK_TRACE) {
-            android.os.Trace.beginSection("WaifuTapAccepted")
-            android.os.Trace.endSection()
-        }
-        gameplayAnalytics.startStage(character.id, old.completed)
-        val nowNs = System.nanoTime()
-        comboEngine.registerTap(nowNs)
-        updateComboVisualState(nowNs)
-        val combo = comboMultiplier
-        gameplayAnalytics.tap(combo)
+        if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("WaifuTapAccepted")
+        try {
+            gameplayAnalytics.startStage(character.id, old.completed)
+            val nowNs = System.nanoTime()
+            benchmarkTraceSection("ComboEngine.registerTap") { comboEngine.registerTap(nowNs) }
+            updateComboVisualState(nowNs)
+            val combo = comboMultiplier
+            gameplayAnalytics.tap(combo)
 
-        val tapCalc = boostManager.processTap(
-            canAdvanceProgress = true,
-            comboMultiplier = combo,
-            baseTapPowerMilli = permanentPowerMilli
-        )
-        val next = if (tapCalc.totalMilliHp > 0) old.advanceMilli(character.stages, tapCalc.totalMilliHp.toLong()) else old
-        if (old != next) {
-            if (BuildConfig.BENCHMARK_TRACE) {
-                android.os.Trace.beginSection("WaifuTapChanged")
-                android.os.Trace.endSection()
+            val tapCalc = benchmarkTraceSection("BoostManager.processTap") {
+                boostManager.processTap(
+                    canAdvanceProgress = true,
+                    comboMultiplier = combo,
+                    baseTapPowerMilli = permanentPowerMilli
+                )
             }
-            state[character.id] = next
-            dirty.add(character.id)
-            if (old.completed != next.completed || old.awaitingNext != next.awaitingNext) {
-                if (next.completed >= character.stages.size) {
-                    val idx = catalog.characters.indexOfFirst { it.id == character.id }
-                    if (idx >= 0) MonetizationAnalytics.characterCompleted(idx)
-                    recordHeroineCompleted(character.id)
+            val next = benchmarkTraceSection("GameStore.progressUpdate") {
+                if (tapCalc.totalMilliHp > 0) old.advanceMilli(character.stages, tapCalc.totalMilliHp.toLong()) else old
+            }
+            if (old != next) {
+                if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("WaifuTapChanged")
+                try {
+                    benchmarkTraceSection("GameStore.progressCommit") {
+                        state[character.id] = next
+                        dirty.add(character.id)
+                    }
+                    if (old.completed != next.completed || old.awaitingNext != next.awaitingNext) {
+                        if (next.completed >= character.stages.size) {
+                            val idx = catalog.characters.indexOfFirst { it.id == character.id }
+                            if (idx >= 0) MonetizationAnalytics.characterCompleted(idx)
+                            recordHeroineCompleted(character.id)
+                        }
+                        flush()
+                    } else if (!saveScheduled) {
+                        saveScheduled = true
+                        handler.postDelayed(saveTask, 350)
+                    }
+                } finally {
+                    if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
                 }
-                flush()
-            } else if (!saveScheduled) {
-                saveScheduled = true
-                handler.postDelayed(saveTask, 350)
             }
+            return tapCalc
+        } finally {
+            if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
         }
-        return tapCalc
     }
 
     fun tickTendernessWave(character: Character): Int {

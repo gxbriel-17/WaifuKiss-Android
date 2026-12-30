@@ -166,6 +166,8 @@ private fun AgslCloudLayer(
     }
     val brush = remember(shader) { ShaderBrush(shader) }
     Canvas(modifier = Modifier.fillMaxSize()) {
+        if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("FogReveal.draw")
+        try {
         val reveal = progress.value.coerceIn(0f, 1f)
         shader.setFloatUniform("iResolution", size.width, size.height)
         shader.setFloatUniform("iTime", (timeState?.value ?: 0f) * FOG_DRIFT_SPEED)
@@ -174,6 +176,9 @@ private fun AgslCloudLayer(
         shader.setFloatUniform("iTouchPulse", touchPulse())
         shader.setFloatUniform("iAccentColor", accent.red, accent.green, accent.blue, 1f)
         drawRect(brush = brush)
+        } finally {
+            if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
+        }
     }
 }
 
@@ -217,7 +222,9 @@ private fun FogLayer(
     val timeState = if (!reducedEffects) produceState(0f) {
         val start = android.os.SystemClock.elapsedRealtime()
         while (true) {
-            value = ((android.os.SystemClock.elapsedRealtime() - start) % 1_000_000L) / 1000f
+            value = benchmarkTraceSection("FogReveal.update") {
+                ((android.os.SystemClock.elapsedRealtime() - start) % 1_000_000L) / 1000f
+            }
             delay(80)
         }
     } else null
@@ -236,6 +243,8 @@ private fun FogLayer(
                 listOf(Offset(0.28f, 0.32f), Offset(0.72f, 0.56f), Offset(0.43f, 0.82f))
             }
             Canvas(modifier = Modifier.fillMaxSize()) {
+                if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("FogReveal.draw")
+                try {
                 if (!size.width.isFinite() || !size.height.isFinite() || size.width <= 0f || size.height <= 0f) {
                     return@Canvas
                 }
@@ -306,6 +315,9 @@ private fun FogLayer(
                         }
                     }
                     drawContext.canvas.restore()
+                }
+                } finally {
+                    if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.endSection()
                 }
             }
         }

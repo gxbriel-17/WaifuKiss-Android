@@ -1,9 +1,12 @@
+@file:OptIn(androidx.benchmark.macro.ExperimentalMetricApi::class)
+
 package dev.gxbriel.lite.macrobenchmark
 
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.FrameTimingMetric
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
+import androidx.benchmark.macro.TraceSectionMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -21,6 +24,13 @@ private const val GAME_TAP_HINT = "Касайся изображения, что
 internal val targetAppId: String
     get() = InstrumentationRegistry.getArguments().getString("targetAppId")
         ?: "com.gxbriel.waifukiss.benchmark"
+
+private fun traceSectionMetrics(vararg sectionNames: String) = sectionNames.flatMap { name ->
+    listOf(
+        TraceSectionMetric(name, TraceSectionMetric.Mode.Sum),
+        TraceSectionMetric(name, TraceSectionMetric.Mode.Count)
+    )
+}
 
 @RunWith(AndroidJUnit4::class)
 class StartupBenchmark {
@@ -53,7 +63,7 @@ class GalleryScrollBenchmark {
 
     private fun measureGallery(compilationMode: CompilationMode) = benchmarkRule.measureRepeated(
         packageName = targetAppId,
-        metrics = listOf(FrameTimingMetric()),
+        metrics = listOf(FrameTimingMetric()) + traceSectionMetrics("Gallery.draw", "Artwork.draw"),
         iterations = 7,
         startupMode = StartupMode.WARM,
         compilationMode = compilationMode,
@@ -78,6 +88,7 @@ class GalleryScrollBenchmark {
 class TapAcceptanceBenchmark {
     @get:Rule val benchmarkRule = MacrobenchmarkRule()
 
+    @Test fun calm() = measure(4, 5_000)
     @Test fun sustained() = measure(6, 5_000)
     @Test fun fastSustained() = measure(8, 5_000)
     @Test fun intensive() = measure(10, 5_000)
@@ -86,7 +97,23 @@ class TapAcceptanceBenchmark {
 
     private fun measure(tps: Int, durationMs: Int, repeats: Int = 3) = benchmarkRule.measureRepeated(
         packageName = targetAppId,
-        metrics = listOf(FrameTimingMetric()),
+        metrics = listOf(FrameTimingMetric()) + traceSectionMetrics(
+            "WaifuTapAccepted",
+            "WaifuTapChanged",
+            "ComboEngine.registerTap",
+            "BoostManager.processTap",
+            "GameStore.progressUpdate",
+            "GameStore.progressCommit",
+            "SavePipeline.enqueue",
+            "SavePipeline.writeSnapshot",
+            "SavePipeline.diskWrite",
+            "FogReveal.draw",
+            "FogReveal.update",
+            "Artwork.draw",
+            "Particles.draw",
+            "LiquidCombo.animation",
+            "LiquidCombo.waveDraw"
+        ),
         iterations = repeats,
         startupMode = StartupMode.WARM,
         compilationMode = CompilationMode.Partial(),
