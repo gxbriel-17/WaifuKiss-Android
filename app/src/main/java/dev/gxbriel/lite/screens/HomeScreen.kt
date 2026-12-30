@@ -36,7 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.gxbriel.lite.Artwork
+import dev.gxbriel.lite.artwork.Artwork
 import dev.gxbriel.lite.Catalog
 import dev.gxbriel.lite.Corners
 import dev.gxbriel.lite.GameStore
