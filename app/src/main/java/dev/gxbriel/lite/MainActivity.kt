@@ -2629,32 +2629,24 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
     val artSaturation = 0.35f + 0.65f * smoothReveal
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scope = rememberCoroutineScope()
-    val tapZoom = remember { Animatable(1f) }
-    val zoomJob = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
+    val tapScale = remember { Animatable(1f) }
     val artworkBaseScale = 1.05f
     var artSize by remember { mutableStateOf(IntSize.Zero) }
-    // Non-snapshot holder: tracking the pointer itself does not invalidate composition.
+    val pointerPosition = remember { mutableStateOf<Offset?>(null) }
+    // Keep the latest position for the click callback without invalidating composition.
     val touch = remember { arrayOfNulls<Offset>(1) }
-    val zoomOrigin = if (pressed && enabled && artSize.width > 0 && artSize.height > 0) {
-        val p = touch[0]
-        if (p != null) TransformOrigin(
-            (p.x / artSize.width).coerceIn(0.15f, 0.85f),
-            (p.y / artSize.height).coerceIn(0.15f, 0.85f)
-        ) else TransformOrigin.Center
-    } else TransformOrigin.Center
-    val tiltTarget = if (pressed && enabled && artSize.width > 0 && artSize.height > 0) {
-        val p = touch[0] ?: Offset(artSize.width / 2f, artSize.height / 2f)
-        val nx = ((p.x / artSize.width) - 0.5f) * 2f
-        val ny = ((p.y / artSize.height) - 0.5f) * 2f
-        Offset(-ny * 3.5f, nx * 3.5f)
-    } else Offset.Zero
-    val tiltXState = animateFloatAsState(tiltTarget.x,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
-        label = "tiltX")
-    val tiltYState = animateFloatAsState(tiltTarget.y,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
-        label = "tiltY")
+    LaunchedEffect(pressed, enabled, motionReduced) {
+        if (!enabled || motionReduced) {
+            tapScale.snapTo(1f)
+        } else if (pressed) {
+            tapScale.snapTo(0.985f)
+        } else {
+            tapScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = 0.58f, stiffness = 700f)
+            )
+        }
+    }
     val bursts = remember(character.id, index) { mutableListOf<Burst>() }
     var hasActiveBursts by remember(character.id, index) { mutableStateOf(false) }
     val now = remember(character.id, index) { mutableLongStateOf(0L) }
@@ -2696,9 +2688,31 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
     Box(modifier.clip(Corners).background(Panel)
         .border(1.dp, accent.copy(alpha = 0.26f), Corners)
         .onSizeChanged { artSize = it }
-        .pointerInput(Unit) {
+        .pointerInput(enabled) {
+            if (!enabled) return@pointerInput
             awaitEachGesture {
-                touch[0] = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position
+                val down = awaitFirstDown(
+                    requireUnconsumed = false,
+                    pass = PointerEventPass.Initial
+                )
+                var released = false
+                pointerPosition.value = down.position
+                touch[0] = down.position
+                try {
+                    while (true) {
+                        val change = awaitPointerEvent(PointerEventPass.Initial)
+                            .changes.firstOrNull { it.id == down.id } ?: break
+                        pointerPosition.value = change.position
+                        touch[0] = change.position
+                        if (!change.pressed) {
+                            released = true
+                            break
+                        }
+                    }
+                } finally {
+                    pointerPosition.value = null
+                    if (!released) touch[0] = null
+                }
             }
         }
         .clickable(interactionSource = interaction, indication = null, enabled = enabled,
@@ -2713,19 +2727,6 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
                 )
             }
             touch[0] = null
-            if (!motionReduced) {
-                zoomJob[0]?.cancel()
-                zoomJob[0] = scope.launch {
-                    tapZoom.snapTo(1.03f)
-                    tapZoom.animateTo(
-                        targetValue = 1f,
-                        animationSpec = spring(
-                            dampingRatio = 0.52f,
-                            stiffness = 680f
-                        )
-                    )
-                }
-            }
             if (!motionReduced) {
                 val time = System.nanoTime()
                 if (bursts.size >= 5) bursts.removeAt(0)
@@ -2744,11 +2745,20 @@ private fun TapArtwork(character: Character, index: Int, accent: Color,
         ) {
             Crossfade(targetState = index, animationSpec = tween(180), label = "art transition",
                 modifier = Modifier.fillMaxSize().graphicsLayer {
-                    scaleX = artworkBaseScale * tapZoom.value
-                    scaleY = artworkBaseScale * tapZoom.value
-                    transformOrigin = zoomOrigin
-                    rotationX = tiltXState.value
-                    rotationY = tiltYState.value
+                    val point = pointerPosition.value
+                    val canTilt = point != null && enabled && !motionReduced &&
+                        artSize.width > 0 && artSize.height > 0
+                    val nx = if (canTilt) {
+                        ((point!!.x / artSize.width).coerceIn(0f, 1f) - 0.5f) * 2f
+                    } else 0f
+                    val ny = if (canTilt) {
+                        ((point!!.y / artSize.height).coerceIn(0f, 1f) - 0.5f) * 2f
+                    } else 0f
+                    scaleX = artworkBaseScale * tapScale.value
+                    scaleY = artworkBaseScale * tapScale.value
+                    transformOrigin = TransformOrigin.Center
+                    rotationX = -ny * 1.75f
+                    rotationY = nx * 1.75f
                     cameraDistance = 14f * density
                 }) {
                 stage -> Artwork(
