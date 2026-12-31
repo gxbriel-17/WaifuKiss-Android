@@ -194,15 +194,43 @@ fun FogRevealBox(
     touchPulse: () -> Float, reducedEffects: Boolean,
     modifier: Modifier = Modifier, content: @Composable () -> Unit
 ) {
-    val bitmap = produceState<Bitmap?>(null) { value = FogNoiseCache.bitmap.await() }
     val visible = produceState(true, progress) {
         snapshotFlow { progress.value < 0.55f }.distinctUntilChanged().collect { value = it }
     }
+    if (reducedEffects) {
+        Box(modifier) {
+            Box(Modifier.fillMaxSize()) { content() }
+            if (visible.value) {
+                SimplifiedFogLayer(progress = progress, modifier = Modifier.fillMaxSize())
+            }
+        }
+        return
+    }
+    val bitmap = produceState<Bitmap?>(null) { value = FogNoiseCache.bitmap.await() }
     Box(modifier) {
         Box(Modifier.fillMaxSize()) { content() }
         val ready = bitmap.value
         if (visible.value && ready != null) {
             FogLayer(ready, progress, accent, lastTouchNormalized, touchPulse, reducedEffects, Modifier.fillMaxSize()) {}
+        }
+    }
+}
+
+@Composable
+private fun SimplifiedFogLayer(
+    progress: State<Float>,
+    modifier: Modifier = Modifier
+) {
+    val fogBrush = remember {
+        androidx.compose.ui.graphics.Brush.verticalGradient(
+            listOf(Color(0xFF563C70), Color(0xFF47345F), Color(0xFF39284E))
+        )
+    }
+    Canvas(modifier = modifier) {
+        val reveal = smoothstep(0f, 0.55f, progress.value.coerceIn(0f, 1f))
+        val alpha = (1f - reveal).coerceIn(0f, 1f)
+        if (alpha > 0.01f) {
+            drawRect(brush = fogBrush, alpha = alpha)
         }
     }
 }

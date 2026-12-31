@@ -138,17 +138,22 @@ fun AffinityProgressBar(
 ) {
     val context = LocalContext.current
     val reducedMotion = remember(context) { isSystemReducedMotion(context) }
-    val heartImage = remember(context) {
-        BitmapFactory.decodeResource(context.resources, R.drawable.ic_hud_heart).asImageBitmap()
+    val showParticles = particlesEnabled && !reducedMotion
+    val heartImage = remember(context, showParticles) {
+        if (showParticles) {
+            BitmapFactory.decodeResource(context.resources, R.drawable.ic_hud_heart).asImageBitmap()
+        } else {
+            null
+        }
     }
     val target = progress.coerceIn(0f, 1f)
     val animatedProgress = remember { Animatable(target) }
     val lastStageKey = remember { mutableStateOf(stageKey) }
 
-    LaunchedEffect(stageKey, target, reducedMotion, animateProgressChanges) {
+    LaunchedEffect(stageKey, target, showParticles, animateProgressChanges) {
         val stageChanged = lastStageKey.value != stageKey
         lastStageKey.value = stageKey
-        if (stageChanged || reducedMotion || !animateProgressChanges || target < animatedProgress.value) {
+        if (stageChanged || !showParticles || !animateProgressChanges || target < animatedProgress.value) {
             animatedProgress.snapTo(target)
         } else {
             animatedProgress.animateTo(
@@ -158,12 +163,12 @@ fun AffinityProgressBar(
         }
     }
 
-    val fillFraction = if (animateProgressChanges) {
+    val fillFraction = if (animateProgressChanges && showParticles) {
         animatedProgress.value.coerceIn(0f, 1f)
     } else {
         target
     }
-    val phaseState = if (particlesEnabled && !reducedMotion && fillFraction > 0.015f) {
+    val phaseState = if (showParticles && fillFraction > 0.015f) {
         val infiniteTransition = rememberInfiniteTransition(label = "affinity_bar")
         infiniteTransition.animateFloat(
             initialValue = 0f,
@@ -200,7 +205,7 @@ fun AffinityProgressBar(
             )
         }
 
-        if (particlesEnabled && !reducedMotion && fillFraction > 0.015f) {
+        if (showParticles && heartImage != null && fillFraction > 0.015f) {
             Canvas(Modifier.fillMaxSize()) {
                 val totalWidth = size.width
                 val totalHeight = size.height
