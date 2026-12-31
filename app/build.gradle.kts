@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -6,12 +7,40 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("androidx.baselineprofile")
 }
+
+fun readGitOutput(vararg args: String): String? = runCatching {
+    val result = providers.exec {
+        workingDir = rootProject.projectDir
+        commandLine(*args)
+        isIgnoreExitValue = true
+    }
+    if (result.result.get().exitValue == 0) {
+        result.standardOutput.asText.get().trim()
+    } else {
+        null
+    }
+}.getOrNull()
+
+val gitSha = providers.gradleProperty("gitSha")
+    .orElse(readGitOutput("git", "rev-parse", "--short=7", "HEAD")?.takeIf { it.isNotEmpty() } ?: "unknown")
+    .get()
+val gitDirty = providers.gradleProperty("gitDirty")
+    .map { it.toBooleanStrict() }
+    .orElse(readGitOutput("git", "status", "--porcelain", "--untracked-files=no")?.isNotEmpty() ?: false)
+    .get()
+val versionCodeValue = providers.gradleProperty("gameVersionCode").orElse("4").get().toInt()
+val versionNameValue = providers.gradleProperty("gameVersionName").orElse("1.1").get()
+val requireReleaseSigning = providers.gradleProperty("requireReleaseSigning")
+    .map { it.toBooleanStrict() }
+    .orElse(false)
+    .get()
 val edition = providers.gradleProperty("edition").orElse("hentai-clicker-desu").get()
 require(edition.matches(Regex("[a-z0-9_-]+"))) { "Invalid edition" }
 val pack = rootProject.file("editions/$edition")
 val editionAssets = pack.resolve("assets")
 val stagedEditionAssets = layout.buildDirectory.dir("generated/editionAssets/main")
 val stagedEditionThumbs = layout.buildDirectory.dir("generated/editionThumbs/main")
+val stagedEditionProvenance = layout.buildDirectory.dir("generated/editionProvenance/main")
 val gameId = providers.gradleProperty("gameId").orElse(
     if (edition == "hentai-clicker-desu") "com.gxbriel.waifukiss" else "dev.gxbriel.lite.${edition.replace('-', '_')}"
 ).get()
@@ -72,6 +101,51 @@ val prepareEditionAssets = tasks.register<Sync>("prepareEditionAssets") {
     includeEmptyDirs = false
 }
 
+val contentManifestDigest = MessageDigest.getInstance("SHA-256").apply {
+    update(catalogFile.readBytes())
+    artworkSources.forEach { (art, source) ->
+        update(art.toByteArray(Charsets.UTF_8))
+        update(source.length().toString().toByteArray(Charsets.UTF_8))
+    }
+    val musicDir = editionAssets.resolve("music")
+    if (musicDir.isDirectory) {
+        musicDir.listFiles { f -> f.isFile && f.extension.equals("mp3", ignoreCase = true) }
+            ?.sortedBy { it.name }
+            ?.forEach { track ->
+                update(track.name.toByteArray(Charsets.UTF_8))
+                update(track.length().toString().toByteArray(Charsets.UTF_8))
+            }
+    }
+}.digest().joinToString("") { "%02x".format(it) }.take(12)
+
+val generateApkProvenance = tasks.register("generateApkProvenance") {
+    val outDir = stagedEditionProvenance
+    inputs.property("versionName", versionNameValue)
+    inputs.property("versionCode", versionCodeValue)
+    inputs.property("applicationId", gameId)
+    inputs.property("edition", edition)
+    inputs.property("gitSha", gitSha)
+    inputs.property("gitDirty", gitDirty)
+    inputs.property("contentHash", contentManifestDigest)
+    outputs.dir(outDir)
+    doLast {
+        val dir = outDir.get().asFile
+        dir.mkdirs()
+        val json = """
+            |{
+            |  "versionName": "$versionNameValue",
+            |  "versionCode": $versionCodeValue,
+            |  "applicationId": "$gameId",
+            |  "edition": "$edition",
+            |  "gitSha": "$gitSha",
+            |  "gitDirty": $gitDirty,
+            |  "contentHash": "$contentManifestDigest"
+            |}
+            |""".trimMargin()
+        dir.resolve("apk-provenance.json").writeText(json, Charsets.UTF_8)
+    }
+}
+
 // Explicit opt-in JPEG pass only; normal assemble tasks never run encoders.
 tasks.register<Exec>("optimizeEditionAssets") {
     workingDir(rootProject.projectDir)
@@ -88,12 +162,15 @@ tasks.register<Exec>("optimizeEditionAssets") {
 android {
     namespace = "dev.gxbriel.lite"
     compileSdk = 35
+    val apkSlug = if (edition == "hentai-clicker-desu") "waifu-kiss" else edition
+    val dirtySuffix = if (gitDirty) "-dirty" else ""
+    base.archivesName.set("$apkSlug-v$versionNameValue-vc$versionCodeValue-$gitSha$dirtySuffix")
     defaultConfig {
         applicationId = gameId
         minSdk = 26
         targetSdk = 35
-        versionCode = providers.gradleProperty("gameVersionCode").orElse("4").get().toInt()
-        versionName = providers.gradleProperty("gameVersionName").orElse("1.1").get()
+        versionCode = versionCodeValue
+        versionName = versionNameValue
         resValue("string", "app_name", providers.gradleProperty("gameName").orElse("Waifu Kiss").get())
         val localConfig = Properties().apply {
             rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
@@ -107,21 +184,38 @@ android {
         buildConfigField("boolean", "BENCHMARK_TRACE", "false")
         buildConfigField("boolean", "BENCHMARK_JANK_STATS", "true")
         buildConfigField("int", "FOG_DRIFT_MS", "80")
+        buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
+        buildConfigField("boolean", "GIT_DIRTY", "$gitDirty")
+        buildConfigField("String", "BUILD_EDITION", "\"$edition\"")
+        buildConfigField("String", "CONTENT_HASH", "\"$contentManifestDigest\"")
+        manifestPlaceholders["gitSha"] = gitSha
+        manifestPlaceholders["gitDirty"] = gitDirty.toString()
+        manifestPlaceholders["buildEdition"] = edition
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    sourceSets["main"].assets.setSrcDirs(listOf(stagedEditionAssets, stagedEditionThumbs))
+    sourceSets["main"].assets.setSrcDirs(listOf(stagedEditionAssets, stagedEditionThumbs, stagedEditionProvenance))
     buildFeatures {
         compose = true
         buildConfig = true
     }
-    val signingPropertiesFile = rootProject.file("signing/signing.properties")
+    val customSigningPath = providers.gradleProperty("signingPropertiesFile").orNull
+    val signingPropertiesFile = if (!customSigningPath.isNullOrBlank()) {
+        file(customSigningPath)
+    } else {
+        rootProject.file("signing/signing.properties")
+    }
     if (signingPropertiesFile.isFile) {
         val signingProps = Properties().apply {
             signingPropertiesFile.inputStream().use { load(it) }
         }
         signingConfigs {
             create("release") {
-                storeFile = rootProject.file(signingProps.getProperty("storeFile"))
+                val rawStoreFile = signingProps.getProperty("storeFile")
+                val resolvedStore = File(rawStoreFile).takeIf { it.isAbsolute }
+                    ?: signingPropertiesFile.parentFile.resolve(rawStoreFile).takeIf { it.isFile }
+                    ?: signingPropertiesFile.parentFile.parentFile?.resolve(rawStoreFile)?.takeIf { it.isFile }
+                    ?: rootProject.file(rawStoreFile)
+                storeFile = resolvedStore
                 storePassword = signingProps.getProperty("storePassword")
                 keyAlias = signingProps.getProperty("keyAlias")
                 keyPassword = signingProps.getProperty("keyPassword")
@@ -146,6 +240,8 @@ android {
                 signingConfig = signingConfigs.getByName("debug")
             } else if (signingConfigs.findByName("release") != null) {
                 signingConfig = signingConfigs.getByName("release")
+            } else if (requireReleaseSigning) {
+                error("Missing signing/signing.properties for production release build.")
             }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -176,7 +272,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
-tasks.named("preBuild").configure { dependsOn(prepareEditionAssets, generateBlurredThumbs) }
+tasks.named("preBuild").configure { dependsOn(prepareEditionAssets, generateBlurredThumbs, generateApkProvenance) }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.1")

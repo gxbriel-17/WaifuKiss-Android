@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.gxbriel.lite.BackgroundMusic
+import dev.gxbriel.lite.BuildConfig
 import dev.gxbriel.lite.GameDialog
 import dev.gxbriel.lite.GameDialogIcon
 import dev.gxbriel.lite.GameStore
@@ -392,6 +393,21 @@ internal fun GameSettingsDialog(
                         style = UiTypographyTokens.caption
                     )
                 }
+                val buildStamp = buildString {
+                    append("v")
+                    append(BuildConfig.VERSION_NAME)
+                    append(" (")
+                    append(BuildConfig.VERSION_CODE)
+                    append(") · ")
+                    append(BuildConfig.GIT_SHA)
+                    if (BuildConfig.GIT_DIRTY) append("*")
+                }
+                Text(
+                    text = buildStamp,
+                    color = Muted.copy(alpha = 0.72f),
+                    style = UiTypographyTokens.caption.copy(fontSize = 11.sp),
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
             }
         }
     )
