@@ -107,9 +107,9 @@ internal fun Gallery(
     }
 
     val cardRequestSize = with(density) {
-        val horizontalPadding = 32.dp
+        val horizontalPadding = 36.dp
         val spacing = (12 * (columnCount - 1)).dp
-        val cardWidth = ((screenWidthDp.dp - horizontalPadding - spacing) / columnCount)
+        val cardWidth = ((screenWidthDp.dp.coerceAtMost(600.dp) - horizontalPadding - spacing) / columnCount)
             .coerceAtLeast(80.dp)
             .roundToPx()
         IntSize(cardWidth, (cardWidth * 1.5f).toInt())
@@ -156,7 +156,7 @@ internal fun Gallery(
         state = gridState,
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
+        contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp),
         modifier = if (BuildConfig.BENCHMARK_TRACE) {
             Modifier.fillMaxSize().drawWithContent {
                 if (BuildConfig.BENCHMARK_TRACE) android.os.Trace.beginSection("Gallery.draw")
