@@ -126,6 +126,16 @@ internal fun GameDialog(
                     animationSpec = tween(140)
                 )
             }
+            val shadowMod = if (reducedEffects) {
+                Modifier
+            } else {
+                Modifier.shadow(
+                    elevation = 24.dp,
+                    shape = cardShape,
+                    ambientColor = accent.copy(alpha = 0.24f),
+                    spotColor = accent.copy(alpha = 0.20f)
+                )
+            }
             AnimatedVisibility(
                 visible = visible,
                 enter = enterTransition,
@@ -136,12 +146,7 @@ internal fun GameDialog(
                         .widthIn(max = 420.dp)
                         .fillMaxWidth()
                         .heightIn(max = maxHeight * 0.88f)
-                        .shadow(
-                            elevation = if (reducedEffects) 8.dp else 24.dp,
-                            shape = cardShape,
-                            ambientColor = accent.copy(alpha = 0.24f),
-                            spotColor = accent.copy(alpha = 0.20f)
-                        )
+                        .then(shadowMod)
                         .clip(cardShape)
                         .background(cardBrush)
                         .border(1.dp, accent.copy(alpha = 0.50f), cardShape)
@@ -171,14 +176,22 @@ internal fun GameDialog(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Column(
+                    val scrollState = rememberScrollState()
+                    val scrollFadeBrush = remember {
+                        Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF1A1424)))
+                    }
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(scrollState),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
                         if (value != null) {
                             Text(
                                 text = value,
@@ -222,6 +235,16 @@ internal fun GameDialog(
                                     maxLines = 2
                                 )
                             }
+                        }
+                        }
+                        if (scrollState.canScrollForward) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .height(18.dp)
+                                    .background(scrollFadeBrush)
+                            )
                         }
                     }
                     Row(

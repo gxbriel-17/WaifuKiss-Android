@@ -189,12 +189,29 @@ internal fun JellySwitch(
             .padding(thumbPadding),
         contentAlignment = Alignment.CenterStart
     ) {
+        if (!reducedEffects) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.45f)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                paper.copy(alpha = if (checked) 0.24f else 0.10f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
+        }
         val travelPx = with(androidx.compose.ui.platform.LocalDensity.current) {
             (maxWidth - thumbSize).toPx()
         }
         val thumbBrush = if (checked) {
             Brush.verticalGradient(
-                colors = listOf(paper, paper.copy(alpha = 0.88f))
+                colors = listOf(Color.White, paper, paper.copy(alpha = 0.86f))
             )
         } else {
             Brush.verticalGradient(
@@ -260,7 +277,8 @@ internal fun MusicVolumeSlider(
         interactionSource = interactionSource,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 36.dp),
+            .heightIn(min = 36.dp)
+            .alpha(if (enabled) 1f else 0.45f),
         thumb = {
             Box(
                 modifier = Modifier
@@ -269,7 +287,7 @@ internal fun MusicVolumeSlider(
                     .clip(CircleShape)
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(paper, paper.copy(alpha = 0.88f))
+                            colors = listOf(Color.White, paper, paper.copy(alpha = 0.86f))
                         )
                     )
                     .border(
