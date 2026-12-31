@@ -27,7 +27,7 @@ Gradle previously staged only the catalog and selected art; `assets/music` was a
 - Debug unit tests, lint and assembly also passed. The debug APK contained the same catalog, art and music; it was not installed on the phone.
 - All 380 images decoded successfully; no duplicate image hashes.
 - Release APK content matched the reference byte for byte, with all six music tracks matching source files.
-- Release package: `com.gxbriel.waifukiss`, version 1.1 (3). Certificate matches the installed app.
+- Release package: `com.gxbriel.waifukiss`, version 1.1 (3). Certificate matches the installed app. (Note: commit `52b8502` later bumped the default `versionCode` in `app/build.gradle.kts` to `4` for the next `1.1 (4)` build while keeping `versionCode` monotonic.)
 - Physical device: `adb install -r` succeeded without uninstalling or clearing data. First install time remained unchanged. Game opened and 27/200 remained after restart. Android reported the app's music player started with music audio attributes. Audibility was not independently recorded.
 - Fresh isolated API 35 emulator: install, launch, first story completion, next character selection and restart succeeded; collection showed 1/380.
 - APK: `app/build/outputs/apk/release/app-release.apk`.

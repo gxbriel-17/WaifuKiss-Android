@@ -38,6 +38,12 @@ def main() -> int:
         raise FileNotFoundError(f"Missing catalog: {catalog_path}")
 
     arts = collect_unique_arts(catalog_path)
+    expected_thumbs = {out_root / Path(art).with_suffix(".webp") for art in arts}
+    if out_root.is_dir():
+        for existing in out_root.rglob("*.webp"):
+            if existing not in expected_thumbs:
+                existing.unlink()
+
     pending: list[tuple[Path, Path]] = []
     for art in arts:
         src = assets_dir / art

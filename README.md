@@ -4,7 +4,33 @@ Technical source for the Android application. The application module is `app`, w
 
 ## Environment and build
 
-Use JDK 17, Android SDK 35 and Gradle 8.13. Install Gradle locally or restore the Gradle wrapper JAR from a trusted Gradle distribution. Run `gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` after restoring local resources.
+Use JDK 17, Android SDK 35 and Gradle 8.13. Install Gradle locally or restore the Gradle wrapper JAR from a trusted Gradle distribution.
+
+### Production Release workflow (recommended)
+
+Default configuration targets `com.gxbriel.waifukiss` (`versionName = 1.1`, `versionCode = 4`, following the `1.1 (3)` reference in `docs/waifu-kiss-1.1-release.md`). Release APKs embed `GIT_SHA`, `GIT_DIRTY` and `BUILD_EDITION` in both `BuildConfig` and `AndroidManifest.xml`, and output to:
+
+`app/build/outputs/apk/release/waifu-kiss-v<versionName>-vc<versionCode>-<gitSha>[-dirty]-release.apk`
+
+Run the unified preflight + test + lint + release build script:
+
+```bash
+python tools/build_release.py
+```
+
+Useful flags:
+- `--version-code 4 --version-name 1.1` to override release version metadata.
+- `--allow-dirty` for local test builds with uncommitted changes (marks the APK as `-dirty`).
+- `--allow-unsigned` when `signing/signing.properties` is unavailable (non-production check only).
+
+Verify the APK currently installed on a connected ADB device against local `HEAD`:
+
+```bash
+python tools/verify_installed_apk.py
+```
+
+For local debug iteration only:
+`gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` after restoring local resources.
 
 ## Local resources
 
