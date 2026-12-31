@@ -74,7 +74,6 @@ internal fun SettingToggleRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(CircleShape)
             .toggleable(
                 value = checked,
                 enabled = enabled,
