@@ -73,7 +73,7 @@ internal fun SettingToggleRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
             .toggleable(
                 value = checked,
@@ -135,8 +135,8 @@ internal fun JellySwitch(
             snap()
         } else {
             spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMediumLow
+                dampingRatio = 0.82f,
+                stiffness = 650f
             )
         },
         label = "jellySwitchProgress"
@@ -189,29 +189,12 @@ internal fun JellySwitch(
             .padding(thumbPadding),
         contentAlignment = Alignment.CenterStart
     ) {
-        if (!reducedEffects) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.45f)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                paper.copy(alpha = if (checked) 0.24f else 0.10f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-        }
         val travelPx = with(androidx.compose.ui.platform.LocalDensity.current) {
             (maxWidth - thumbSize).toPx()
         }
         val thumbBrush = if (checked) {
             Brush.verticalGradient(
-                colors = listOf(Color.White, paper, paper.copy(alpha = 0.86f))
+                colors = listOf(paper, paper.copy(alpha = 0.88f))
             )
         } else {
             Brush.verticalGradient(
@@ -230,7 +213,13 @@ internal fun JellySwitch(
                     color = if (checked) paper.copy(alpha = 0.55f) else paper.copy(alpha = 0.16f),
                     shape = CircleShape
                 )
-        )
+        ) {
+            Box(
+                Modifier.fillMaxWidth(0.56f).height(3.dp)
+                    .align(Alignment.TopCenter).padding(top = 1.dp)
+                    .background(Color.White.copy(alpha = 0.55f), CircleShape)
+            )
+        }
     }
 }
 
@@ -257,7 +246,7 @@ internal fun MusicVolumeSlider(
     val active = (isPressed || isDragged) && enabled && !reducedEffects
 
     val thumbScale by animateFloatAsState(
-        targetValue = if (active) 1.14f else 1f,
+        targetValue = if (active) 1.08f else 1f,
         animationSpec = if (reducedEffects) {
             snap()
         } else {
@@ -277,8 +266,7 @@ internal fun MusicVolumeSlider(
         interactionSource = interactionSource,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 36.dp)
-            .alpha(if (enabled) 1f else 0.45f),
+            .heightIn(min = 48.dp),
         thumb = {
             Box(
                 modifier = Modifier
@@ -287,7 +275,7 @@ internal fun MusicVolumeSlider(
                     .clip(CircleShape)
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.White, paper, paper.copy(alpha = 0.86f))
+                            colors = listOf(paper, paper.copy(alpha = 0.88f))
                         )
                     )
                     .border(

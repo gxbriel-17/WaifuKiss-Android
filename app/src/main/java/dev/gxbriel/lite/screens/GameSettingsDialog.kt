@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -29,10 +30,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.gxbriel.lite.BackgroundMusic
 import dev.gxbriel.lite.BuildConfig
+import dev.gxbriel.lite.BackgroundMusic
 import dev.gxbriel.lite.GameDialog
 import dev.gxbriel.lite.GameDialogIcon
 import dev.gxbriel.lite.GameStore
@@ -60,6 +63,8 @@ internal fun GameSettingsDialog(
         title = "Настройки",
         accent = accent,
         icon = GameDialogIcon.Settings,
+        compactHeader = true,
+        showScrollHint = true,
         confirmLabel = "Готово",
         onConfirm = onDismiss,
         hapticsEnabled = store.haptics,
@@ -67,27 +72,10 @@ internal fun GameSettingsDialog(
         body = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Panel.copy(alpha = 0.70f),
-                                    Ink.copy(alpha = 0.52f)
-                                )
-                            )
-                        )
-                        .border(1.dp, Paper.copy(alpha = 0.09f), RoundedCornerShape(16.dp))
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(
-                        "Отклик и звук",
-                        style = UiTypographyTokens.sectionTitle,
-                        color = accent,
-                        modifier = Modifier.padding(bottom = 2.dp)
-                    )
+                    SettingsHeading("Отклик", accent)
                     SettingToggleRow(
                         label = "Вибрация при касании",
                         checked = store.haptics,
@@ -100,6 +88,7 @@ internal fun GameSettingsDialog(
                         hapticsEnabled = store.haptics,
                         reducedEffects = store.reducedEffects
                     )
+                    SettingsHeading("Звуки", accent)
                     SettingToggleRow(
                         label = "Звуки при касании",
                         checked = store.sounds,
@@ -125,7 +114,7 @@ internal fun GameSettingsDialog(
                         reducedEffects = store.reducedEffects
                     )
                     Column(
-                        modifier = Modifier.padding(vertical = 2.dp),
+                        modifier = Modifier.padding(vertical = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Row(
@@ -133,16 +122,9 @@ internal fun GameSettingsDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                "Громкость голоса",
-                                style = UiTypographyTokens.caption,
-                                color = if (store.voiceEnabled) Muted else Muted.copy(alpha = 0.55f)
-                            )
-                            Text(
-                                "${(store.voiceVolume * 100).toInt()}%",
-                                style = UiTypographyTokens.caption,
-                                color = if (store.voiceEnabled) Paper else Muted
-                            )
+                            Text("Громкость голоса", style = UiTypographyTokens.caption, color = Muted)
+                            Text("${(store.voiceVolume * 100).toInt()}%", style = UiTypographyTokens.caption, color = Paper,
+                                modifier = Modifier.widthIn(min = 42.dp), textAlign = TextAlign.End)
                         }
                         val sliderCtx = LocalContext.current
                         val sliderHaptic = remember(sliderCtx) { HapticEngine(sliderCtx) }
@@ -182,7 +164,7 @@ internal fun GameSettingsDialog(
                         reducedEffects = store.reducedEffects
                     )
                     Column(
-                        modifier = Modifier.padding(vertical = 2.dp),
+                        modifier = Modifier.padding(vertical = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Row(
@@ -190,16 +172,9 @@ internal fun GameSettingsDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                "Громкость музыки",
-                                style = UiTypographyTokens.caption,
-                                color = if (store.musicEnabled) Muted else Muted.copy(alpha = 0.55f)
-                            )
-                            Text(
-                                "${(store.musicVolume * 100).toInt()}%",
-                                style = UiTypographyTokens.caption,
-                                color = if (store.musicEnabled) Paper else Muted
-                            )
+                            Text("Громкость музыки", style = UiTypographyTokens.caption, color = Muted)
+                            Text("${(store.musicVolume * 100).toInt()}%", style = UiTypographyTokens.caption, color = Paper,
+                                modifier = Modifier.widthIn(min = 42.dp), textAlign = TextAlign.End)
                         }
                         val sliderCtx = LocalContext.current
                         val sliderHaptic = remember(sliderCtx) { HapticEngine(sliderCtx) }
@@ -223,30 +198,7 @@ internal fun GameSettingsDialog(
                             reducedEffects = store.reducedEffects
                         )
                     }
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Panel.copy(alpha = 0.70f),
-                                    Ink.copy(alpha = 0.52f)
-                                )
-                            )
-                        )
-                        .border(1.dp, Paper.copy(alpha = 0.09f), RoundedCornerShape(16.dp))
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        "Производительность",
-                        style = UiTypographyTokens.sectionTitle,
-                        color = accent,
-                        modifier = Modifier.padding(bottom = 2.dp)
-                    )
+                    SettingsHeading("Визуальные эффекты", accent)
                     SettingToggleRow(
                         label = "Упрощённый режим",
                         checked = store.reducedEffects,
@@ -257,17 +209,18 @@ internal fun GameSettingsDialog(
                         ink = Ink,
                         panel = Panel,
                         hapticsEnabled = store.haptics,
-                        reducedEffects = store.reducedEffects
+                        reducedEffects = store.reducedEffects,
+                        labelStyle = UiTypographyTokens.settingLabel.copy(
+                            fontSize = 12.5.sp,
+                            letterSpacing = (-0.2).sp
+                        ),
+                        labelEndPadding = 8.dp
                     )
                     Text(
-                        text = if (store.reducedEffects) {
-                            "Отключает частицы, сложные тени, динамический туман и волны комбо для плавной работы на слабых устройствах."
-                        } else {
-                            "Полноценные Jelly-эффекты, частицы, объёмный туман и анимации."
-                        },
+                        "Снижает нагрузку от анимаций и визуальных эффектов",
                         style = UiTypographyTokens.caption,
                         color = Muted,
-                        modifier = Modifier.padding(bottom = 2.dp)
+                        modifier = Modifier.padding(bottom = 4.dp)
                     )
                 }
 
@@ -279,16 +232,6 @@ internal fun GameSettingsDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Panel.copy(alpha = 0.60f),
-                                    Ink.copy(alpha = 0.52f)
-                                )
-                            )
-                        )
-                        .border(1.dp, Paper.copy(alpha = 0.09f), RoundedCornerShape(16.dp))
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -399,32 +342,60 @@ internal fun GameSettingsDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Сохранение на устройстве",
+                        "Сохранение",
+                        style = UiTypographyTokens.sectionTitle,
+                        color = accent
+                    )
+                    Text(
+                        "Прогресс на устройстве",
                         color = Muted,
                         style = UiTypographyTokens.caption
                     )
-                    val buildStamp = buildString {
-                        append("v")
-                        append(BuildConfig.VERSION_NAME)
-                        append(" (")
-                        append(BuildConfig.VERSION_CODE)
-                        append(") · ")
-                        append(BuildConfig.GIT_SHA)
-                        if (BuildConfig.GIT_DIRTY) append("*")
-                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Favorite,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = accent
+                    )
                     Text(
-                        text = buildStamp,
-                        color = Muted.copy(alpha = 0.72f),
-                        style = UiTypographyTokens.caption.copy(fontSize = 11.sp)
+                        "Спасибо за поддержку! Вы помогаете нам выпускать обновления и новые истории.",
+                        style = UiTypographyTokens.caption,
+                        color = Paper.copy(alpha = 0.90f)
                     )
                 }
+
                 Text(
-                    "Спасибо за поддержку! Вы помогаете нам выпускать обновления и новые истории.",
-                    style = UiTypographyTokens.caption,
-                    color = Muted.copy(alpha = 0.80f),
-                    modifier = Modifier.padding(horizontal = 4.dp)
+                    "Версия ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · " +
+                        BuildConfig.GIT_SHA.take(8) + if (BuildConfig.GIT_DIRTY) " · dev" else "",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    color = Muted,
+                    style = UiTypographyTokens.caption
                 )
             }
         }
     )
+}
+
+@Composable
+private fun SettingsHeading(title: String, accent: Color) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(title, style = UiTypographyTokens.sectionTitle, color = accent)
+        Box(
+            Modifier.weight(1f).height(1.dp).background(
+                Brush.horizontalGradient(listOf(accent.copy(alpha = 0.45f), accent.copy(alpha = 0.04f)))
+            )
+        )
+    }
 }
