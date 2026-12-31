@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.gxbriel.lite.AffinityProgressBar
@@ -105,8 +106,18 @@ internal fun StageActionSlot(
                     }
                 }
                 StageActionSlotState.REVEALING -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Героиня полностью проявляется…", color = Muted, fontSize = 12.sp)
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "Героиня полностью проявляется…",
+                            color = Muted,
+                            fontSize = 12.sp,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
                 StageActionSlotState.STAGE_COMPLETED,
@@ -114,9 +125,9 @@ internal fun StageActionSlot(
                 StageActionSlotState.POST_STORY_NEXT -> {
                     PrimaryButton(
                         text = when (state) {
-                            StageActionSlotState.POST_STORY_NEXT -> "Перейти к следующей героине"
+                            StageActionSlotState.POST_STORY_NEXT -> "Следующая героиня"
                             StageActionSlotState.HEROINE_COMPLETED -> "Завершить историю"
-                            StageActionSlotState.STAGE_COMPLETED -> "Перейти на следующий уровень близости"
+                            StageActionSlotState.STAGE_COMPLETED -> "Следующий этап"
                             else -> ""
                         },
                         onClick = {

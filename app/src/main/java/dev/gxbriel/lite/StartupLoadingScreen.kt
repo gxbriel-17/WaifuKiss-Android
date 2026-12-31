@@ -219,7 +219,8 @@ fun StartupLoadingScreen(
                     }
                 }
 
-                val markerOffsetX = ((trackWidthPx * fillFraction) - markerSizePx * 0.5f).roundToInt()
+                val maxOffsetPx = (trackWidthPx - markerSizePx).coerceAtLeast(0f)
+                val markerOffsetX = (maxOffsetPx * fillFraction).roundToInt()
 
                 Image(
                     painter = painterResource(id = R.drawable.loading_heart_marker),
