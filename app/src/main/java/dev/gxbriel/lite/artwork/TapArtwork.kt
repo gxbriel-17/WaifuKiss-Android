@@ -220,13 +220,11 @@ internal fun TapArtwork(
                     )
                 }
                 touch[0] = null
-                if (!motionReduced) {
-                    val time = System.nanoTime()
-                    if (bursts.size >= 5) bursts.removeAt(0)
-                    bursts.add(Burst(origin, time, damageMilli = result.totalMilliHp))
-                    hasActiveBursts = true
-                    now.longValue = time
-                }
+                val time = System.nanoTime()
+                if (bursts.size >= 5) bursts.removeAt(0)
+                bursts.add(Burst(origin, time, damageMilli = result.totalMilliHp))
+                hasActiveBursts = true
+                now.longValue = time
             }
     ) {
         FogRevealBox(
@@ -239,7 +237,7 @@ internal fun TapArtwork(
         ) {
             Crossfade(
                 targetState = index,
-                animationSpec = tween(180),
+                animationSpec = tween(if (motionReduced) 70 else 180),
                 label = "art transition",
                 modifier = Modifier.fillMaxSize().graphicsLayer {
                     val point = pointerPosition.value
@@ -264,35 +262,43 @@ internal fun TapArtwork(
                     index = stage,
                     modifier = Modifier.fillMaxSize(),
                     saturation = artSaturation,
-                    revealProgress = progress,
+                    revealProgress = if (motionReduced) null else progress,
                     contentScale = ContentScale.Crop,
                     alignment = Alignment.TopCenter
                 )
             }
         }
-        // Build the tiny particle sprite during composition, not on the first Canvas draw.
-        val heartBitmap = remember {
-            val sizePx = 48
-            val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-            val c = AndroidCanvas(bmp)
-            val p = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
-                color = AndroidColor.WHITE
-                style = AndroidPaint.Style.FILL
+        // Build the tiny particle sprite during composition only when particles are enabled.
+        val heartBitmap = remember(motionReduced) {
+            if (motionReduced) null else {
+                val sizePx = 48
+                val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+                val c = AndroidCanvas(bmp)
+                val p = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                    color = AndroidColor.WHITE
+                    style = AndroidPaint.Style.FILL
+                }
+                val cx = sizePx / 2f
+                val cy = sizePx / 2f
+                val s = sizePx * 0.26f
+                val path = AndroidPath().apply {
+                    moveTo(cx, cy + s)
+                    cubicTo(cx - s * 2f, cy - s * 0.5f, cx - s * 0.8f, cy - s * 1.7f, cx, cy - s * 0.35f)
+                    cubicTo(cx + s * 0.8f, cy - s * 1.7f, cx + s * 2f, cy - s * 0.5f, cx, cy + s)
+                    close()
+                }
+                c.drawPath(path, p)
+                bmp.asImageBitmap()
             }
-            val cx = sizePx / 2f
-            val cy = sizePx / 2f
-            val s = sizePx * 0.26f
-            val path = AndroidPath().apply {
-                moveTo(cx, cy + s)
-                cubicTo(cx - s * 2f, cy - s * 0.5f, cx - s * 0.8f, cy - s * 1.7f, cx, cy - s * 0.35f)
-                cubicTo(cx + s * 0.8f, cy - s * 1.7f, cx + s * 2f, cy - s * 0.5f, cx, cy + s)
-                close()
-            }
-            c.drawPath(path, p)
-            bmp.asImageBitmap()
         }
-        val accentFilter = remember(accent) { ColorFilter.tint(accent) }
-        val paperFilter = remember { ColorFilter.tint(Paper) }
+        val accentFilter = remember(accent, motionReduced) { if (motionReduced) null else ColorFilter.tint(accent) }
+        val paperFilter = remember(motionReduced) { if (motionReduced) null else ColorFilter.tint(Paper) }
+        val damageLabelBaseline = remember(damageLabelFillPaint) {
+            -(damageLabelFillPaint.ascent() + damageLabelFillPaint.descent()) / 2f
+        }
+        val burstRingStroke = remember(labelDensity) {
+            Stroke(width = with(labelDensity) { 2.4.dp.toPx() })
+        }
         if (hasActiveBursts) {
             Canvas(Modifier.matchParentSize()) {
                 if (BuildConfig.BENCHMARK_TRACE) Trace.beginSection("Particles.draw")
@@ -302,20 +308,19 @@ internal fun TapArtwork(
                         val duration = if (burst.isCelebration) 1_050_000_000f else 380_000_000f
                         val t = ((time - burst.born) / duration).coerceIn(0f, 1f)
                         val alpha = (1f - t) * 0.85f
-                        drawCircle(
-                            color = accent.copy(alpha = alpha * 0.22f),
-                            radius = (26f + 32f * t).dp.toPx(),
-                            center = burst.point
-                        )
-                        drawCircle(
-                            accent.copy(alpha = alpha * 0.7f),
-                            radius = (12f + 64f * t).dp.toPx(),
-                            center = burst.point,
-                            style = Stroke(width = 2.4.dp.toPx())
-                        )
-                        val count = if (burst.isCelebration) 8 else 3
-                        val step = if (burst.isCelebration) 36f else 40f
-                        val startAngle = if (burst.isCelebration) 0f else -150f
+                        if (!motionReduced) {
+                            drawCircle(
+                                color = accent.copy(alpha = alpha * 0.22f),
+                                radius = (26f + 32f * t).dp.toPx(),
+                                center = burst.point
+                            )
+                            drawCircle(
+                                accent.copy(alpha = alpha * 0.7f),
+                                radius = (12f + 64f * t).dp.toPx(),
+                                center = burst.point,
+                                style = burstRingStroke
+                            )
+                        }
                         if (burst.damageMilli > 0) {
                             val x = burst.point.x.coerceIn(
                                 22.dp.toPx(),
@@ -323,8 +328,7 @@ internal fun TapArtwork(
                             )
                             val y = (burst.point.y - (18f + 38f * t).dp.toPx()).coerceAtLeast(20.dp.toPx())
                             val label = burst.damageLabel ?: continue
-                            val scale = 1f - 0.1f * t
-                            val baseline = -(damageLabelFillPaint.ascent() + damageLabelFillPaint.descent()) / 2f
+                            val scale = if (motionReduced) 1f else 1f - 0.1f * t
                             val labelAlpha = (alpha * 255f).roundToInt().coerceIn(0, 255)
                             damageLabelStrokePaint.alpha = labelAlpha
                             damageLabelFillPaint.alpha = labelAlpha
@@ -332,28 +336,33 @@ internal fun TapArtwork(
                                 val nativeCanvas = canvas.nativeCanvas
                                 nativeCanvas.save()
                                 nativeCanvas.translate(x, y)
-                                nativeCanvas.scale(scale, scale)
-                                nativeCanvas.drawText(label, 0f, baseline, damageLabelStrokePaint)
-                                nativeCanvas.drawText(label, 0f, baseline, damageLabelFillPaint)
+                                if (scale != 1f) nativeCanvas.scale(scale, scale)
+                                nativeCanvas.drawText(label, 0f, damageLabelBaseline, damageLabelStrokePaint)
+                                nativeCanvas.drawText(label, 0f, damageLabelBaseline, damageLabelFillPaint)
                                 nativeCanvas.restore()
                             }
                         }
-                        repeat(count) { i ->
-                            val angle = (startAngle + i * step) * Math.PI.toFloat() / 180f
-                            val maxDist = if (burst.isCelebration) 96f else 54f
-                            val distance = (12f + maxDist * t).dp.toPx()
-                            val x = burst.point.x + cos(angle) * distance
-                            val y = burst.point.y + sin(angle) * distance - 15.dp.toPx() * t
-                            val s = (5f + 2f * (1f - t)).dp.toPx()
-                            val drawSize = (s * 4f).toInt().coerceAtLeast(1)
-                            val half = drawSize / 2
-                            drawImage(
-                                image = heartBitmap,
-                                dstOffset = IntOffset(x.toInt() - half, y.toInt() - half),
-                                dstSize = IntSize(drawSize, drawSize),
-                                alpha = alpha,
-                                colorFilter = if (i % 2 == 0) accentFilter else paperFilter
-                            )
+                        if (!motionReduced && heartBitmap != null) {
+                            val count = if (burst.isCelebration) 8 else 3
+                            val step = if (burst.isCelebration) 36f else 40f
+                            val startAngle = if (burst.isCelebration) 0f else -150f
+                            repeat(count) { i ->
+                                val angle = (startAngle + i * step) * Math.PI.toFloat() / 180f
+                                val maxDist = if (burst.isCelebration) 96f else 54f
+                                val distance = (12f + maxDist * t).dp.toPx()
+                                val x = burst.point.x + cos(angle) * distance
+                                val y = burst.point.y + sin(angle) * distance - 15.dp.toPx() * t
+                                val s = (5f + 2f * (1f - t)).dp.toPx()
+                                val drawSize = (s * 4f).toInt().coerceAtLeast(1)
+                                val half = drawSize / 2
+                                drawImage(
+                                    image = heartBitmap,
+                                    dstOffset = IntOffset(x.toInt() - half, y.toInt() - half),
+                                    dstSize = IntSize(drawSize, drawSize),
+                                    alpha = alpha,
+                                    colorFilter = if (i % 2 == 0) accentFilter else paperFilter
+                                )
+                            }
                         }
                     }
                 } finally {

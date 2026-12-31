@@ -129,16 +129,17 @@ fun LiquidComboIndicator(
         AnimatedVisibility(
             visible = comboVisible.value,
             modifier = Modifier.matchParentSize(),
-            enter = fadeIn(tween(130)) + scaleIn(
+            enter = if (reducedEffects) fadeIn(tween(70)) else fadeIn(tween(130)) + scaleIn(
                 initialScale = 0.82f,
                 animationSpec = spring(dampingRatio = 0.62f, stiffness = 420f)
             ),
-            exit = fadeOut(tween(190)) + scaleOut(
+            exit = if (reducedEffects) fadeOut(tween(90)) else fadeOut(tween(190)) + scaleOut(
                 targetScale = 0.92f,
                 animationSpec = tween(190)
             )
         ) {
             Box(Modifier.fillMaxSize()) {
+        if (!reducedEffects) {
         Canvas(
             modifier = Modifier
                 .matchParentSize()
@@ -174,6 +175,7 @@ fun LiquidComboIndicator(
                     }
                 }
         ) { }
+        }
 
         Canvas(
             modifier = Modifier
@@ -201,19 +203,26 @@ fun LiquidComboIndicator(
                         nativeCanvas.scale(size.width / VIEWBOX_WIDTH, size.width / VIEWBOX_WIDTH)
                         nativeCanvas.drawPath(style.glyphPath, DARK_GLYPH_PAINT)
 
-                        if (energy <= 0f) {
-                            wavePath.rewind()
-                        } else if (energy >= 1f) {
-                            wavePath.rewind()
-                            wavePath.addRect(-48f, 0f, 440f, VIEWBOX_HEIGHT, NativePath.Direction.CW)
+                        if (reducedEffects) {
+                            if (energy > 0f) {
+                                nativeCanvas.drawPath(style.glyphPath, style.liquidPaint)
+                            }
+                            nativeCanvas.drawPath(style.glyphPath, style.outlinePaint)
                         } else {
-                            buildWavePath(wavePath, energy, if (reducedEffects || !isForeground) 0f else liquidPhase.value)
+                            if (energy <= 0f) {
+                                wavePath.rewind()
+                            } else if (energy >= 1f) {
+                                wavePath.rewind()
+                                wavePath.addRect(-48f, 0f, 440f, VIEWBOX_HEIGHT, NativePath.Direction.CW)
+                            } else {
+                                buildWavePath(wavePath, energy, if (!isForeground) 0f else liquidPhase.value)
+                            }
+                            nativeCanvas.save()
+                            nativeCanvas.clipPath(style.glyphPath)
+                            nativeCanvas.drawPath(wavePath, style.liquidPaint)
+                            nativeCanvas.restore()
+                            nativeCanvas.drawPath(style.glyphPath, style.outlinePaint)
                         }
-                        nativeCanvas.save()
-                        nativeCanvas.clipPath(style.glyphPath)
-                        nativeCanvas.drawPath(wavePath, style.liquidPaint)
-                        nativeCanvas.restore()
-                        nativeCanvas.drawPath(style.glyphPath, style.outlinePaint)
 
                         if (animationEnabled) {
                             val tierIntensity = when (tierIndex) {
