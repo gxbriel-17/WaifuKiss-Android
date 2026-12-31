@@ -216,18 +216,30 @@ internal fun JellyButton(
         }
     )
 
+    val shadowModifier = if (reducedEffects) {
+        Modifier
+    } else {
+        Modifier.shadow(
+            elevation = shadowElevation,
+            shape = shape,
+            clip = false,
+            ambientColor = shadowColor,
+            spotColor = shadowColor
+        )
+    }
+
     Box(
         modifier = modifier
-            .shadow(
-                elevation = shadowElevation,
-                shape = shape,
-                clip = false,
-                ambientColor = shadowColor,
-                spotColor = shadowColor
-            )
+            .then(shadowModifier)
             .graphicsLayer {
-                scaleX = 1f + press * 0.022f
-                scaleY = 1f - press * 0.042f
+                if (reducedEffects) {
+                    scaleX = 1f
+                    scaleY = 1f
+                    alpha = if (pressed && enabled) 0.86f else 1f
+                } else {
+                    scaleX = 1f + press * 0.022f
+                    scaleY = 1f - press * 0.042f
+                }
             }
             .clip(shape)
             .drawWithCache {

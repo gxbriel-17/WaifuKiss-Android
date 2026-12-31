@@ -245,7 +245,7 @@ class MainActivity : ComponentActivity() {
                 val readyMusic = startupMusic
                 Crossfade(
                     targetState = isReady && readyCatalog != null && readyStore != null && readySfx != null && readyMusic != null,
-                    animationSpec = tween(durationMillis = 260),
+                    animationSpec = tween(durationMillis = if (readyStore?.reducedEffects == true) 80 else 260),
                     label = "startup_crossfade"
                 ) { ready ->
                     if (ready && readyCatalog != null && readyStore != null && readySfx != null && readyMusic != null) {
@@ -447,7 +447,7 @@ private fun LiteGame(catalog: Catalog, store: GameStore, sfx: SoundEffects, musi
                 else -> defaultPalette
             }
             Box(Modifier.fillMaxSize()) {
-                AmbientGlowBackground(palette = targetPalette)
+                AmbientGlowBackground(palette = targetPalette, reducedEffects = store.reducedEffects)
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                 Column(Modifier.widthIn(max = 600.dp).fillMaxSize().align(Alignment.TopCenter)
                     .padding(horizontal = 18.dp)) {
@@ -797,24 +797,31 @@ private fun GalleryPreviewRoute(character: Character, store: GameStore, preview:
 }
 
 @Composable
-private fun AmbientGlowBackground(palette: List<Color>) {
-    val c0 by animateColorAsState(palette.getOrElse(0) { Ink }, tween(600), label = "glow0")
-    val c1 by animateColorAsState(palette.getOrElse(1) { Ink }, tween(600), label = "glow1")
-    val c2 by animateColorAsState(palette.getOrElse(2) { Ink }, tween(600), label = "glow2")
-    val c3 by animateColorAsState(palette.getOrElse(3) { Ink }, tween(600), label = "glow3")
-    val c4 by animateColorAsState(palette.getOrElse(4) { Ink }, tween(600), label = "glow4")
+private fun AmbientGlowBackground(palette: List<Color>, reducedEffects: Boolean) {
+    if (reducedEffects) {
+        val accentTint = palette.firstOrNull()?.copy(alpha = 0.14f) ?: Panel
+        val staticBg = remember(accentTint) {
+            Brush.verticalGradient(listOf(accentTint, Ink))
+        }
+        Box(modifier = Modifier.fillMaxSize().background(staticBg))
+        return
+    }
+    val c0 = animateColorAsState(palette.getOrElse(0) { Ink }, tween(600), label = "glow0")
+    val c1 = animateColorAsState(palette.getOrElse(1) { Ink }, tween(600), label = "glow1")
+    val c2 = animateColorAsState(palette.getOrElse(2) { Ink }, tween(600), label = "glow2")
+    val c3 = animateColorAsState(palette.getOrElse(3) { Ink }, tween(600), label = "glow3")
+    val c4 = animateColorAsState(palette.getOrElse(4) { Ink }, tween(600), label = "glow4")
     Canvas(modifier = Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        val a = 0f
         val rx = w * 0.08f
         val ry = h * 0.04f
         val blobs = arrayOf(
-            Triple(Offset(w * 0.22f + cos(a) * rx, h * 0.08f + sin(a) * ry), w * 0.72f, c0.copy(alpha = 0.38f)),
-            Triple(Offset(w * 0.82f + cos(a + 1.3f) * rx, h * 0.14f + sin(a + 1.3f) * ry), w * 0.68f, c1.copy(alpha = 0.34f)),
-            Triple(Offset(w * 0.52f + cos(a + 2.6f) * rx, h * 0.22f + sin(a + 2.6f) * ry), w * 0.62f, c2.copy(alpha = 0.26f)),
-            Triple(Offset(w * 0.74f + cos(a + 3.9f) * rx, h * 0.04f + sin(a + 3.9f) * ry), w * 0.45f, c3.copy(alpha = 0.20f)),
-            Triple(Offset(w * 0.14f + cos(a + 5.1f) * rx, h * 0.26f + sin(a + 5.1f) * ry), w * 0.50f, c4.copy(alpha = 0.22f))
+            Triple(Offset(w * 0.22f + rx, h * 0.08f), w * 0.72f, c0.value.copy(alpha = 0.38f)),
+            Triple(Offset(w * 0.82f + cos(1.3f) * rx, h * 0.14f + sin(1.3f) * ry), w * 0.68f, c1.value.copy(alpha = 0.34f)),
+            Triple(Offset(w * 0.52f + cos(2.6f) * rx, h * 0.22f + sin(2.6f) * ry), w * 0.62f, c2.value.copy(alpha = 0.26f)),
+            Triple(Offset(w * 0.74f + cos(3.9f) * rx, h * 0.04f + sin(3.9f) * ry), w * 0.45f, c3.value.copy(alpha = 0.20f)),
+            Triple(Offset(w * 0.14f + cos(5.1f) * rx, h * 0.26f + sin(5.1f) * ry), w * 0.50f, c4.value.copy(alpha = 0.22f))
         )
         for ((center, radius, color) in blobs) {
             drawCircle(
