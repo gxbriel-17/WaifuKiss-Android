@@ -72,8 +72,11 @@ internal fun Artwork(
 ) {
     val stage = character.stages[index]
     val context = LocalContext.current
-    val resolvedAsset = remember(stage.art, useBlurredThumb) {
-        stage.art?.let { art -> if (useBlurredThumb) blurredThumbAssetPath(art) else art }
+    // RenderEffect requires Android 12. On older versions use the packaged
+    // blurred thumbnail until the original is progressively revealed.
+    val legacyBlur = Build.VERSION.SDK_INT < Build.VERSION_CODES.S && revealProgress != null
+    val resolvedAsset = remember(stage.art, useBlurredThumb, legacyBlur) {
+        stage.art?.let { art -> if (useBlurredThumb || legacyBlur) blurredThumbAssetPath(art) else art }
     }
     val model = remember(context, resolvedAsset, requestSize) {
         resolvedAsset?.let { asset ->
@@ -170,6 +173,23 @@ internal fun Artwork(
             Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
                 Text("DEMO  /  0${index + 1}", color = Paper, fontSize = 10.sp, letterSpacing = 2.sp)
                 Text(stage.title, color = Paper, fontWeight = FontWeight.Medium)
+            }
+        }
+        if (legacyBlur && revealProgress != null && stage.art != null) {
+            val showOriginal = remember(revealProgress) {
+                derivedStateOf { revealProgress.value > 0.55f }
+            }
+            if (showOriginal.value) {
+                AsyncImage(
+                    model = "file:///android_asset/${stage.art}",
+                    contentDescription = null,
+                    contentScale = contentScale,
+                    alignment = alignment,
+                    colorFilter = colorFilter,
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        alpha = 1f - artworkBlurFraction(revealProgress.value)
+                    }
+                )
             }
         }
     }

@@ -262,7 +262,7 @@ internal fun TapArtwork(
                     index = stage,
                     modifier = Modifier.fillMaxSize(),
                     saturation = artSaturation,
-                    revealProgress = if (motionReduced) null else progress,
+                    revealProgress = progress,
                     contentScale = ContentScale.Crop,
                     alignment = Alignment.TopCenter
                 )

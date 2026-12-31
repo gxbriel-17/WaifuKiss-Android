@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collect
@@ -73,8 +74,8 @@ half4 main(float2 fragCoord) {
     // moving across the full 0–55% interval instead of clearing almost all
     // pixels together when a single global noise threshold crosses the field.
     float dissolveField = smoothstep(0.16, 0.84, cloud);
-    float localThreshold = mix(0.13, 0.70, dissolveField);
-    float edgeSoftness = mix(0.085, 0.19, 1.0 - densityCurve);
+    float localThreshold = mix(0.08, 0.96, dissolveField);
+    float edgeSoftness = mix(0.06, 0.12, 1.0 - densityCurve);
     float localReveal = smoothstep(localThreshold - edgeSoftness,
         localThreshold + edgeSoftness, revealCurve);
     float alpha = 1.0 - localReveal;
@@ -194,9 +195,9 @@ fun FogRevealBox(
     touchPulse: () -> Float, reducedEffects: Boolean,
     modifier: Modifier = Modifier, content: @Composable () -> Unit
 ) {
-    val visible = produceState(true, progress) {
-        snapshotFlow { progress.value < 0.55f }.distinctUntilChanged().collect { value = it }
-    }
+    // Read the threshold synchronously so a restored stage cannot briefly
+    // render without its cover while a flow collector starts.
+    val visible = remember(progress) { derivedStateOf { progress.value < 0.55f } }
     if (reducedEffects) {
         Box(modifier) {
             Box(Modifier.fillMaxSize()) { content() }
@@ -210,8 +211,52 @@ fun FogRevealBox(
     Box(modifier) {
         Box(Modifier.fillMaxSize()) { content() }
         val ready = bitmap.value
-        if (visible.value && ready != null) {
-            FogLayer(ready, progress, accent, lastTouchNormalized, touchPulse, reducedEffects, Modifier.fillMaxSize()) {}
+        if (visible.value) {
+            if (ready != null) {
+                FogLayer(ready, progress, accent, lastTouchNormalized, touchPulse, reducedEffects, Modifier.fillMaxSize()) {}
+            } else {
+                SimplifiedFogLayer(progress, Modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
+internal fun staticFogOpening(progress: Float, cloud: Float): Float {
+    val normalized = (progress / 0.55f).coerceIn(0f, 1f)
+    if (normalized <= 0f) return 0f
+    if (normalized >= 1f) return 1f
+    val curve = normalized * normalized
+    val threshold = 0.08f + 0.88f * smoothstep(0.16f, 0.84f, cloud)
+    val softness = 0.06f + (0.12f - 0.06f) * (1f - (1f - curve).pow(0.72f))
+    return smoothstep(threshold - softness, threshold + softness, curve)
+}
+
+// Small, static cloud masks are prepared off the UI thread. Each step keeps
+// unrevealed pixels opaque and only opens spatial regions. Until ready, cover
+// the artwork completely. No shader or animation loop is needed in this mode.
+private object StaticFogMasks {
+    private val scope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default
+    )
+    val frames = scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+        val width = 96
+        val height = 144
+        val field = FloatArray(width * height) { i ->
+            val x = (i % width).toFloat() / width
+            val y = (i / width).toFloat() / height
+            (tileableNoise(x * 5f, y * 7f, 35) * 0.65f +
+                tileableNoise(x * 13f, y * 19f, 247) * 0.35f)
+        }
+        Array(55) { step ->
+            val progress = step / 100f
+            val pixels = IntArray(width * height) { i ->
+                val opening = staticFogOpening(progress, field[i])
+                val alpha = ((1f - opening) * 255f).roundToInt().coerceIn(0, 255)
+                val light = (field[i] * 24f).roundToInt()
+                (alpha shl 24) or ((67 + light) shl 16) or
+                    ((46 + light) shl 8) or (85 + light)
+            }
+            Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888).asImageBitmap()
         }
     }
 }
@@ -221,16 +266,21 @@ private fun SimplifiedFogLayer(
     progress: State<Float>,
     modifier: Modifier = Modifier
 ) {
-    val fogBrush = remember {
-        androidx.compose.ui.graphics.Brush.verticalGradient(
-            listOf(Color(0xFF563C70), Color(0xFF47345F), Color(0xFF39284E))
-        )
+    val frames = produceState<Array<ImageBitmap>?>(null) {
+        value = StaticFogMasks.frames.await()
     }
     Canvas(modifier = modifier) {
-        val reveal = smoothstep(0f, 0.55f, progress.value.coerceIn(0f, 1f))
-        val alpha = (1f - reveal).coerceIn(0f, 1f)
-        if (alpha > 0.01f) {
-            drawRect(brush = fogBrush, alpha = alpha)
+        val p = progress.value.coerceIn(0f, 1f)
+        if (p >= 0.55f) return@Canvas
+        val masks = frames.value
+        if (masks == null) {
+            drawRect(Color(0xFF47345F))
+        } else {
+            val step = (p * 100f).toInt().coerceIn(0, 54)
+            drawImage(
+                image = masks[step],
+                dstSize = IntSize(size.width.roundToInt().coerceAtLeast(1), size.height.roundToInt().coerceAtLeast(1))
+            )
         }
     }
 }
