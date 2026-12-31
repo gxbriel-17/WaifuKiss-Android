@@ -392,6 +392,15 @@ internal fun GameSettingsDialog(
                         style = UiTypographyTokens.caption
                     )
                 }
+
+                Text(
+                    text = "v${dev.gxbriel.lite.BuildConfig.VERSION_NAME} (${dev.gxbriel.lite.BuildConfig.VERSION_CODE}) - " +
+                        dev.gxbriel.lite.BuildConfig.BUILD_GIT_SHA.take(8) +
+                        if (dev.gxbriel.lite.BuildConfig.BUILD_DIRTY) " - local" else "",
+                    style = UiTypographyTokens.caption,
+                    color = Muted,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
             }
         }
     )

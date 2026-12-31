@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.io.File
 
 plugins {
     id("com.android.application")
@@ -6,6 +7,21 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("androidx.baselineprofile")
 }
+// Source identity is embedded in BuildConfig and the release asset manifest.
+fun gitOutput(vararg args: String): String = runCatching {
+    val process = ProcessBuilder(listOf("git") + args).directory(rootDir).redirectErrorStream(true).start()
+    val output = process.inputStream.bufferedReader().use { it.readText() }.trim()
+    check(process.waitFor() == 0)
+    output
+}.getOrDefault("")
+val detectedGitSha = gitOutput("rev-parse", "HEAD").takeIf { it.matches(Regex("[0-9a-f]{40}")) }
+val gitSha = providers.gradleProperty("buildGitSha").orNull?.also {
+    require(it.matches(Regex("[0-9a-f]{40}"))) { "Invalid buildGitSha" }
+} ?: detectedGitSha ?: "unknown"
+val gitDirty = providers.gradleProperty("buildGitDirty").orNull?.toBooleanStrict()
+    ?: (gitSha == "unknown" || gitOutput("status", "--porcelain", "--untracked-files=normal").isNotEmpty())
+val versionLabel = providers.gradleProperty("gameVersionName").orElse("1.1").get()
+val versionNumber = providers.gradleProperty("gameVersionCode").orElse("4").get().toInt()
 val edition = providers.gradleProperty("edition").orElse("hentai-clicker-desu").get()
 require(edition.matches(Regex("[a-z0-9_-]+"))) { "Invalid edition" }
 val pack = rootProject.file("editions/$edition")
@@ -72,6 +88,26 @@ val prepareEditionAssets = tasks.register<Sync>("prepareEditionAssets") {
     includeEmptyDirs = false
 }
 
+val releaseProvenanceDir = layout.buildDirectory.dir("generated/releaseProvenance")
+val generateReleaseProvenance = tasks.register<Exec>("generateReleaseProvenance") {
+    inputs.file(catalogFile)
+    inputs.files(artworkSources.values)
+    inputs.files(fileTree(editionAssets.resolve("music")) { include("*.mp3") })
+    inputs.file(rootProject.file("tools/build_provenance.py"))
+    inputs.dir("src/main/res")
+    inputs.property("identity", listOf(edition, gameId, versionLabel, versionNumber.toString(), gitSha, gitDirty.toString()))
+    outputs.dir(releaseProvenanceDir)
+    workingDir(rootProject.projectDir)
+    commandLine(
+        providers.gradleProperty("pythonExecutable").orElse("python").get(),
+        rootProject.file("tools/build_provenance.py"), "generate",
+        "--edition", edition, "--application-id", gameId,
+        "--version-name", versionLabel, "--version-code", versionNumber.toString(),
+        "--sha", gitSha, "--dirty", gitDirty.toString(),
+        "--output", releaseProvenanceDir.get().asFile.absolutePath
+    )
+}
+
 // Explicit opt-in JPEG pass only; normal assemble tasks never run encoders.
 tasks.register<Exec>("optimizeEditionAssets") {
     workingDir(rootProject.projectDir)
@@ -92,8 +128,11 @@ android {
         applicationId = gameId
         minSdk = 26
         targetSdk = 35
-        versionCode = providers.gradleProperty("gameVersionCode").orElse("4").get().toInt()
-        versionName = providers.gradleProperty("gameVersionName").orElse("1.1").get()
+        versionCode = versionNumber
+        versionName = versionLabel
+        buildConfigField("String", "BUILD_GIT_SHA", "\"$gitSha\"")
+        buildConfigField("boolean", "BUILD_DIRTY", gitDirty.toString())
+        buildConfigField("String", "BUILD_EDITION", "\"$edition\"")
         resValue("string", "app_name", providers.gradleProperty("gameName").orElse("Waifu Kiss").get())
         val localConfig = Properties().apply {
             rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
@@ -110,18 +149,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     sourceSets["main"].assets.setSrcDirs(listOf(stagedEditionAssets, stagedEditionThumbs))
+    sourceSets["release"].assets.srcDir(generateReleaseProvenance)
     buildFeatures {
         compose = true
         buildConfig = true
     }
-    val signingPropertiesFile = rootProject.file("signing/signing.properties")
-    if (signingPropertiesFile.isFile) {
+    val signingPropertiesFile = providers.environmentVariable("WAIFU_SIGNING_PROPERTIES").orNull
+        ?.let { file(it) } ?: rootProject.file("signing/signing.properties")
+    if (providers.gradleProperty("unsignedRelease").orNull != "true" && signingPropertiesFile.isFile) {
         val signingProps = Properties().apply {
             signingPropertiesFile.inputStream().use { load(it) }
         }
         signingConfigs {
             create("release") {
-                storeFile = rootProject.file(signingProps.getProperty("storeFile"))
+                val configuredStore = File(signingProps.getProperty("storeFile"))
+                storeFile = if (configuredStore.isAbsolute) configuredStore else {
+                    val local = rootProject.file(configuredStore.path)
+                    if (local.isFile) local else signingPropertiesFile.parentFile.parentFile.resolve(configuredStore.path)
+                }
                 storePassword = signingProps.getProperty("storePassword")
                 keyAlias = signingProps.getProperty("keyAlias")
                 keyPassword = signingProps.getProperty("keyPassword")
@@ -177,6 +222,9 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 tasks.named("preBuild").configure { dependsOn(prepareEditionAssets, generateBlurredThumbs) }
+tasks.matching { it.name == "mergeReleaseAssets" }.configureEach { dependsOn(generateReleaseProvenance) }
+tasks.matching { it.name.contains("Release", ignoreCase = true) && it.name.contains("lint", ignoreCase = true) }
+    .configureEach { dependsOn(generateReleaseProvenance) }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.1")

@@ -4,11 +4,11 @@ Technical source for the Android application. The application module is `app`, w
 
 ## Environment and build
 
-Use JDK 17, Android SDK 35 and Gradle 8.13. Install Gradle locally or restore the Gradle wrapper JAR from a trusted Gradle distribution. Run `gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` after restoring local resources.
+Use JDK 17, Android SDK 35 and the checked-in Gradle 8.13 wrapper. For the production APK follow [Production release build](docs/build-release.md).
 
 ## Local resources
 
-The catalog is in `editions/hentai-clicker-desu/assets/catalog.json`. Supply the matching `assets/webp` and `assets/music` directories locally. Restore original app resource binaries under `app/src` including fonts, icons and `res/raw` sound effects. Restore `gradle/wrapper/gradle-wrapper.jar` if using the wrapper. These files are excluded from Git. Release signing requires a local `signing/signing.properties` and its referenced keystore. Never commit credentials.
+The catalog is in `editions/hentai-clicker-desu/assets/catalog.json`. Supply the matching `assets/webp` and `assets/music` directories locally. Restore original app resource binaries under `app/src` including fonts, icons and `res/raw` sound effects. These files are excluded from Git. Release signing requires a local `signing/signing.properties` and its referenced keystore. Never commit credentials.
 
 ## Development
 

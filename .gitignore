@@ -38,3 +38,5 @@ editions/**/assets/music/
 editions/**/assets/jpegtran/
 app/src/**/res/raw/
 app/src/**/res/drawable-nodpi/
+!gradle/wrapper/gradle-wrapper.jar
+.release-artifacts/
