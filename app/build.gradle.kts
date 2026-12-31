@@ -211,7 +211,7 @@ android {
         signingConfigs {
             create("release") {
                 val rawStoreFile = signingProps.getProperty("storeFile")
-                val resolvedStore = java.io.File(rawStoreFile).takeIf { it.isAbsolute }
+                val resolvedStore = File(rawStoreFile).takeIf { it.isAbsolute }
                     ?: signingPropertiesFile.parentFile.resolve(rawStoreFile).takeIf { it.isFile }
                     ?: signingPropertiesFile.parentFile.parentFile?.resolve(rawStoreFile)?.takeIf { it.isFile }
                     ?: rootProject.file(rawStoreFile)
