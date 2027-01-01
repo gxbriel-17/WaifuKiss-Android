@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -75,6 +76,8 @@ internal fun GameDialog(
     hapticsEnabled: Boolean = true,
     reducedEffects: Boolean = false,
     videoDisclosure: Boolean = false,
+    compactHeader: Boolean = false,
+    showScrollHint: Boolean = false,
     body: @Composable ColumnScope.() -> Unit = {}
 ) {
     var visible by remember { mutableStateOf(false) }
@@ -157,25 +160,41 @@ internal fun GameDialog(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(if (isCompact) 10.dp else 12.dp)
                 ) {
-                    val badgeSize = if (isCompact) 44.dp else 48.dp
-                    val glyphSize = if (isCompact) 22.dp else 24.dp
-                    Box(
-                        Modifier
-                            .size(badgeSize)
-                            .background(accent.copy(alpha = 0.16f), CircleShape)
-                            .border(1.dp, accent.copy(alpha = 0.52f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        GameDialogGlyph(icon, accent, Modifier.size(glyphSize))
+                    val badgeSize = if (compactHeader || isCompact) 40.dp else 48.dp
+                    val glyphSize = if (compactHeader || isCompact) 20.dp else 24.dp
+                    if (compactHeader) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                Modifier.size(badgeSize)
+                                    .background(accent.copy(alpha = 0.16f), CircleShape)
+                                    .border(1.dp, accent.copy(alpha = 0.52f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) { GameDialogGlyph(icon, accent, Modifier.size(glyphSize)) }
+                            Text(title, style = UiTypographyTokens.dialogTitle, color = Color(0xFFFFF8FF),
+                                maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    } else {
+                        Box(
+                            Modifier
+                                .size(badgeSize)
+                                .background(accent.copy(alpha = 0.16f), CircleShape)
+                                .border(1.dp, accent.copy(alpha = 0.52f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            GameDialogGlyph(icon, accent, Modifier.size(glyphSize))
+                        }
+                        Text(
+                            text = title,
+                            style = UiTypographyTokens.dialogTitle,
+                            color = Color(0xFFFFF8FF),
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
-                    Text(
-                        text = title,
-                        style = UiTypographyTokens.dialogTitle,
-                        color = Color(0xFFFFF8FF),
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
                     val scrollState = rememberScrollState()
                     val scrollFadeBrush = remember {
                         Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF1A1424)))
@@ -247,15 +266,44 @@ internal fun GameDialog(
                             )
                         }
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        if (cancelLabel != null && onCancel != null) {
+                    if (showScrollHint && scrollState.canScrollForward) {
+                        Text(
+                            "Ещё настройки ↓",
+                            style = UiTypographyTokens.caption,
+                            color = accent
+                        )
+                    }
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val stacked = cancelLabel != null && onCancel != null &&
+                            (maxWidth < 300.dp || LocalDensity.current.fontScale > 1.3f)
+                        val actionModifier = if (stacked) Modifier.fillMaxWidth() else Modifier
+                        val cancel: @Composable (Modifier) -> Unit = { buttonModifier ->
+                            if (cancelLabel != null && onCancel != null) {
+                                JellyButton(
+                                    onClick = { closeThen(onCancel) },
+                                    modifier = buttonModifier.heightIn(min = 48.dp),
+                                    style = JellyButtonStyle.Secondary,
+                                    accent = accent,
+                                    hapticsEnabled = hapticsEnabled,
+                                    reducedEffects = reducedEffects,
+                                    shineDelayMillis = 0,
+                                    shape = RoundedCornerShape(15.dp)
+                                ) {
+                                    Text(
+                                        cancelLabel,
+                                        style = UiTypographyTokens.secondaryButton.copy(fontSize = 14.sp),
+                                        color = Color(0xFFFFF8FF),
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
+                                    )
+                                }
+                            }
+                        }
+                        val confirm: @Composable (Modifier) -> Unit = { buttonModifier ->
                             JellyButton(
-                                onClick = { closeThen(onCancel) },
-                                modifier = Modifier.weight(1f).height(48.dp),
-                                style = JellyButtonStyle.Secondary,
+                                onClick = { closeThen(onConfirm) },
+                                modifier = buttonModifier.heightIn(min = 48.dp),
+                                style = JellyButtonStyle.Primary,
                                 accent = accent,
                                 hapticsEnabled = hapticsEnabled,
                                 reducedEffects = reducedEffects,
@@ -263,33 +311,24 @@ internal fun GameDialog(
                                 shape = RoundedCornerShape(15.dp)
                             ) {
                                 Text(
-                                    cancelLabel,
+                                    confirmLabel,
                                     style = UiTypographyTokens.secondaryButton.copy(fontSize = 14.sp),
-                                    color = Color(0xFFFFF8FF),
+                                    color = Color(0xFF1F1222),
                                     textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
                                 )
                             }
                         }
-                        JellyButton(
-                            onClick = { closeThen(onConfirm) },
-                            modifier = Modifier.weight(1f).height(48.dp),
-                            style = JellyButtonStyle.Primary,
-                            accent = accent,
-                            hapticsEnabled = hapticsEnabled,
-                            reducedEffects = reducedEffects,
-                            shineDelayMillis = 0,
-                            shape = RoundedCornerShape(15.dp)
-                        ) {
-                            Text(
-                                confirmLabel,
-                                style = UiTypographyTokens.secondaryButton.copy(fontSize = 14.sp),
-                                color = Color(0xFF1F1222),
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                        if (stacked) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                cancel(actionModifier)
+                                confirm(actionModifier)
+                            }
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                cancel(Modifier.weight(1f))
+                                confirm(Modifier.weight(1f))
+                            }
                         }
                     }
                 }
