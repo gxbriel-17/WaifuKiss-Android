@@ -1,7 +1,11 @@
 import unittest
+import csv
+import hashlib
+import tempfile
 from pathlib import Path
 
-from build_release import expected_apk_name, verify_local_resources
+from build_release import (REQUIRED_TAP_WAVS, REQUIRED_VOICE_WAVS, expected_apk_name,
+                           verify_audio_sources, verify_local_resources, verify_signing)
 from verify_installed_apk import parse_dumpsys_package
 
 
@@ -53,6 +57,40 @@ Packages:
     def test_verify_local_resources_detects_missing_root(self):
         errors = verify_local_resources(Path("/nonexistent/waifu-kiss-root"), "hentai-clicker-desu")
         self.assertTrue(len(errors) >= 1)
+
+    def test_required_audio_counts(self):
+        self.assertEqual(len(REQUIRED_TAP_WAVS), 12)
+        self.assertEqual(len(REQUIRED_VOICE_WAVS), 74)
+
+    def test_audio_hashes_detect_tampering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw = root / "app/src/main/res/raw"
+            raw.mkdir(parents=True)
+            manifest = root / "docs/voice-audit/resource-sha256.csv"
+            manifest.parent.mkdir(parents=True)
+            with manifest.open("w", newline="", encoding="utf8") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(["name", "sha256"])
+                for stem in REQUIRED_VOICE_WAVS + REQUIRED_TAP_WAVS:
+                    name = stem + ".wav"
+                    data = name.encode()
+                    (raw / name).write_bytes(data)
+                    writer.writerow([name, hashlib.sha256(data).hexdigest()])
+            self.assertEqual(verify_audio_sources(root), [])
+            (raw / (REQUIRED_TAP_WAVS[0] + ".wav")).write_bytes(b"changed")
+            self.assertTrue(any("SHA-256 mismatch" in e for e in verify_audio_sources(root)))
+
+    def test_signing_resolves_relative_to_properties(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            signing = root / "signing"
+            signing.mkdir()
+            (signing / "key.p12").write_bytes(b"fixture")
+            (signing / "signing.properties").write_text(
+                "storeFile=key.p12\nstorePassword=test\nkeyAlias=test\nkeyPassword=test\n",
+                encoding="utf8")
+            self.assertTrue(verify_signing(root)[0])
 
 
 if __name__ == "__main__":
